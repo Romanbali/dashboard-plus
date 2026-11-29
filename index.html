@@ -651,6 +651,128 @@ body{color:#f7f5ff}
   .day.selected .date{width:clamp(36px,9vw,46px)!important;height:clamp(36px,9vw,46px)!important;min-width:clamp(36px,9vw,46px)!important;min-height:clamp(36px,9vw,46px)!important}
 }
 @media(prefers-reduced-motion:reduce){.stage:before{animation:none!important}}
+
+/* Neon terminal layout inspired by the supplied mobile reference */
+html,body{background:#070611!important}
+body{color:#f6f5ff!important}
+.stage{
+  background:radial-gradient(ellipse 78% 34% at 50% 43%,rgba(31,46,31,.24),transparent 76%),linear-gradient(180deg,#090812 0%,#0b0916 60%,#080711 100%)!important;
+  isolation:isolate;
+}
+.stage:before{
+  inset:0!important;z-index:0!important;pointer-events:none;
+  background:radial-gradient(ellipse 65% 26% at 50% 39%,rgba(160,255,0,.055),transparent 80%),radial-gradient(ellipse 38% 26% at 0% 8%,rgba(70,85,180,.09),transparent 80%)!important;
+}
+.stage:after{
+  content:"";position:absolute;left:-8%;right:-8%;top:43%;height:40%;z-index:0;pointer-events:none;
+  transform-origin:50% 0;transform:perspective(250px) rotateX(57deg) scaleX(1.12);
+  background:
+    linear-gradient(to bottom,rgba(190,255,0,.2),transparent 16%),
+    repeating-linear-gradient(to bottom,rgba(183,255,0,.55) 0 1px,transparent 1px 31px),
+    repeating-linear-gradient(to right,rgba(183,255,0,.5) 0 1px,transparent 1px 54px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.9) 18%,rgba(0,0,0,.85) 78%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.9) 18%,rgba(0,0,0,.85) 78%,transparent 100%);
+  filter:drop-shadow(0 0 4px rgba(175,255,0,.35));opacity:.7;
+}
+.month-navigation{top:5.2%!important;height:5.4%!important;z-index:5!important}
+.month-navigation .month{font-size:clamp(23px,5.7vw,48px)!important;font-weight:550!important;letter-spacing:-.035em!important;color:#f8f7ff!important}
+.month-arrow{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#caff00!important;font-size:clamp(34px,8vw,56px)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.month-arrow:active{color:#efffa1!important;transform:translateY(-50%) scale(.9)!important}
+.chart{top:13.2%!important;height:16.5%!important;z-index:2!important;overflow:visible!important}
+.chart:before{display:none!important}
+.chart svg{overflow:visible!important}
+.glow{stroke:#baff00!important;stroke-width:14!important;opacity:.65!important;filter:url(#blur)!important}
+.line{stroke:#caff00!important;stroke-width:4!important;filter:url(#lineGlow)!important}
+.future{stroke:rgba(240,246,220,.68)!important;stroke-width:2.6!important}
+.marker-halo{fill:#caff00!important;opacity:.5!important}
+.marker{fill:#dfff55!important}
+.forecast-marker{fill:#dfff55!important;stroke:#dfff55!important}
+.marker-line{stroke:rgba(235,244,210,.55)!important}
+.pill{left:76%!important;top:11.5%!important;width:13.5%!important;height:3.2%!important;min-height:23px!important;border-radius:13px!important;background:rgba(105,108,120,.48)!important;color:#fff!important;font-size:clamp(13px,3vw,22px)!important;z-index:4!important}
+.forecast-value{left:87%!important;top:17.1%!important;color:#f4f3fa!important;font-size:clamp(11px,2.7vw,19px)!important}
+.days-window{
+  left:7%!important;top:31.2%!important;width:86%!important;height:8.4%!important;
+  overflow-x:auto!important;overflow-y:visible!important;z-index:4!important;
+}
+.days{width:100%!important;min-width:100%!important;justify-content:space-between!important;gap:0!important;padding:0 0 2px!important}
+.day{
+  flex:1 1 0!important;width:auto!important;min-width:0!important;height:100%!important;
+  padding:0 1px!important;margin:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;overflow:visible!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+  gap:0!important;color:#f5f4fa!important;
+}
+.day .weekday{flex:0 0 auto!important;height:auto!important;margin:0 0 7px!important;padding:0!important;font-size:clamp(10px,2.8vw,17px)!important;line-height:1.15!important;color:#e5e3eb!important}
+.day .date{
+  flex:0 0 auto!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+  margin:0 0 4px!important;padding:5px 9px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;color:#f7f5fc!important;
+  font-size:clamp(19px,4.5vw,31px)!important;font-weight:500!important;line-height:1.12!important;
+}
+.day .amount{display:block!important;margin:0!important;font-size:clamp(10px,2.7vw,16px)!important;line-height:1.1!important;color:rgba(238,236,246,.8)!important;text-shadow:none!important}
+.day .amount.positive{color:rgba(238,236,246,.82)!important}
+.day .amount.negative{color:#ff7395!important;text-shadow:0 0 8px rgba(255,73,128,.2)!important}
+.day .transactions{display:none!important}
+.day.selected{border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important}
+.day.selected .weekday{color:#caff00!important}
+.day.selected .date{
+  width:clamp(48px,10vw,68px)!important;height:clamp(34px,7.4vw,49px)!important;
+  min-width:clamp(48px,10vw,68px)!important;min-height:clamp(34px,7.4vw,49px)!important;
+  display:grid!important;place-items:center!important;padding:0!important;margin:0 0 4px!important;
+  border:0!important;border-radius:999px!important;
+  background:linear-gradient(145deg,#e0ff21,#b9ed00)!important;color:#10120a!important;
+  box-shadow:0 0 16px rgba(197,255,0,.3),0 0 32px rgba(197,255,0,.16)!important;
+}
+.day.selected .amount{color:#e8ff9b!important}
+.day.dim,.day.future{opacity:.34!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.day.dim .weekday,.day.dim .date,.day.future .weekday,.day.future .date{color:rgba(231,230,239,.45)!important}
+.day.dim .amount{color:rgba(231,230,239,.28)!important}
+.stage.date-selection-active .days .day.in-range .date,
+.stage.date-selection-active .days .day.range-start .date,
+.stage.date-selection-active .days .day.range-end .date{
+  background:rgba(185,237,0,.18)!important;border:1px solid rgba(202,255,0,.58)!important;
+  border-radius:999px!important;color:#f2ffc5!important;box-shadow:0 0 13px rgba(202,255,0,.16)!important;
+}
+.daily-goal{
+  position:absolute;left:25%;top:40.4%;width:50%;z-index:3;text-align:center;
+  color:rgba(229,226,238,.72);font-size:clamp(12px,3vw,18px);font-weight:400;white-space:nowrap;
+}
+.daily-goal:before,.daily-goal:after{content:"";display:inline-block;width:16%;height:1px;vertical-align:middle;margin:0 10px;background:rgba(222,220,235,.35)}
+.bottom-actions{
+  position:absolute;left:6.5%;right:6.5%;top:77.5%;z-index:5;
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;align-items:center;
+}
+.action-button{
+  min-width:0;height:clamp(46px,10vw,66px);padding:0 7px;border:0;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  background:linear-gradient(145deg,#dfff16,#b9f000)!important;color:#11140a!important;
+  font:600 clamp(10px,2.8vw,16px)/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  box-shadow:0 0 16px rgba(192,255,0,.18),inset 0 1px 0 rgba(255,255,255,.5);white-space:nowrap;
+}
+.action-button:active{filter:brightness(1.13);transform:scale(.97)}
+.action-icon{font-size:clamp(18px,4.5vw,27px);line-height:1}
+.edit-selection-button{display:none!important}
+.deposit-backdrop{background:rgba(3,3,12,.8)!important;backdrop-filter:blur(13px)!important}
+.deposit-dialog{background:linear-gradient(155deg,#191927,#0d0d18 78%)!important;border:1px solid rgba(202,255,0,.2)!important;border-radius:23px!important}
+.deposit-dialog input,.transaction-controls select,.transaction-controls input{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.17)!important;color:#fff!important}
+.transaction-controls select option{background:#111;color:#fff}
+.deposit-actions{background:linear-gradient(180deg,rgba(15,15,26,.95),#11111c 30%)!important}
+.deposit-actions .save,.transaction-controls button{background:linear-gradient(145deg,#dfff16,#b9f000)!important;color:#10130a!important}
+.deposit-actions button{background:rgba(255,255,255,.07)!important;color:#fff!important}
+@media(max-width:420px){
+  .month-navigation{top:5.3%!important}
+  .chart{top:13.7%!important;height:15.8%!important}
+  .days-window{top:31.8%!important;height:8.1%!important}
+  .daily-goal{top:40.9%!important}
+  .bottom-actions{top:77%!important;left:5%;right:5%;gap:6px}
+  .action-button{height:46px;gap:5px;padding:0 4px;font-size:10px}
+  .action-icon{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.stage:before{animation:none!important}}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
@@ -681,6 +803,12 @@ body{color:#f7f5ff}
   <div class="forecast-value" id="forecastValue" aria-label="Projected month-end balance">≈ $0</div>
   <div class="days-window" id="daysWindow" aria-label="Scroll dates horizontally">
     <div class="days" id="days"></div>
+  </div>
+  <div class="daily-goal" id="dailyGoal">Today's goal: $15</div>
+  <div class="bottom-actions" aria-label="Dashboard actions">
+    <button type="button" id="balanceAction" class="action-button edit-action"><span class="action-icon">✎</span><span>Редактировать</span></button>
+    <button type="button" id="topUpAction" class="action-button"><span class="action-icon">＋</span><span>Пополнить</span></button>
+    <button type="button" id="withdrawAction" class="action-button"><span class="action-icon">↧</span><span>Вывести</span></button>
   </div>
   <button class="edit-selection-button" id="editSelectionButton" type="button">
     <span class="edit-selection-icon" aria-hidden="true">✎</span>
@@ -778,6 +906,20 @@ function closeDepositEditor(){
 }
 value.addEventListener('click',()=>openDepositEditor(false));
 document.getElementById('editSelectionButton').addEventListener('click',()=>openDepositEditor(true));
+document.getElementById('balanceAction').addEventListener('click',()=>{
+  const hasRange=document.querySelector('.stage').classList.contains('date-selection-active')&&rangeMode;
+  openDepositEditor(Boolean(hasRange));
+});
+document.getElementById('topUpAction').addEventListener('click',()=>{
+  document.getElementById('transactionType').value='deposit';
+  document.getElementById('transactionAmount').value='';
+  openDepositEditor(false);
+});
+document.getElementById('withdrawAction').addEventListener('click',()=>{
+  document.getElementById('transactionType').value='withdrawal';
+  document.getElementById('transactionAmount').value='';
+  openDepositEditor(false);
+});
 document.getElementById('cancelDeposit').addEventListener('click',closeDepositEditor);
 depositBackdrop.addEventListener('click',event=>{if(event.target===depositBackdrop)closeDepositEditor();});
 
@@ -1123,6 +1265,8 @@ function selectCalendarDate(i){
 }
 function choose(i){
   selectedDay=i;
+  const goal=document.getElementById('dailyGoal');
+  if(goal)goal.textContent="Today's goal: "+(amounts[i]<0?"-"+String.fromCharCode(36):String.fromCharCode(36))+String(Math.abs(amounts[i]));
   renderDateSelection();
   // Refresh each visible daily amount immediately after in-memory edits.
   [...days.children].forEach((day,index)=>{
