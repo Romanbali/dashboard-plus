@@ -1235,8 +1235,10 @@ function closeDepositEditor(){
 value.addEventListener('click',()=>openDepositEditor(false));
 document.getElementById('editSelectionButton').addEventListener('click',()=>openDepositEditor(true));
 document.getElementById('balanceAction').addEventListener('click',()=>{
-  const hasRange=document.querySelector('.stage').classList.contains('date-selection-active')&&rangeMode;
-  openDepositEditor(Boolean(hasRange));
+  // The main Edit action edits the daily amount for the selected date,
+  // or the per-day amount when a date range is active. Deposit editing
+  // remains available through its dedicated balance control.
+  openDepositEditor(true);
 });
 document.getElementById('topUpAction').addEventListener('click',()=>{
   document.getElementById('transactionType').value='deposit';
