@@ -509,6 +509,148 @@ body{background:radial-gradient(ellipse at 50% 0%,#18243a 0%,#0b1220 58%,#070c15
 @media(prefers-reduced-motion:reduce){
   .stage:before{animation:none!important}
 }
+
+/* Complete visual refresh — premium dark trading terminal */
+html,body{background:#070611!important}
+body{color:#f7f5ff}
+.stage{
+  background:
+    radial-gradient(ellipse 74% 32% at 50% 37%,rgba(67,47,105,.18),transparent 78%),
+    linear-gradient(180deg,#100d20 0%,#0a0b17 48%,#080d17 100%)!important;
+  isolation:isolate;
+}
+.stage:before{
+  inset:-16%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 26% 22% at 10% 20%,rgba(111,72,205,.22),transparent 78%),
+    radial-gradient(ellipse 28% 24% at 84% 28%,rgba(147,208,37,.13),transparent 80%),
+    radial-gradient(ellipse 34% 26% at 54% 82%,rgba(40,125,102,.14),transparent 80%);
+  filter:blur(35px);opacity:.8;
+  animation:walletAura 24s ease-in-out infinite alternate;
+}
+@keyframes walletAura{
+  0%{transform:translate(-2%,1%) scale(1);opacity:.65}
+  50%{transform:translate(2%,-1%) scale(1.08);opacity:.95}
+  100%{transform:translate(-1%,2%) scale(1.03);opacity:.72}
+}
+.stage:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(130deg,rgba(255,255,255,.025),transparent 32%,rgba(255,255,255,.012) 72%,transparent)}
+.month-navigation{z-index:5}
+.month-navigation .month{
+  color:#f8f6ff!important;font-weight:300!important;letter-spacing:-.035em!important;
+  text-shadow:0 2px 24px rgba(173,146,255,.16);
+}
+.month-arrow{
+  width:clamp(34px,7.5vw,54px)!important;height:clamp(34px,7.5vw,54px)!important;
+  border-radius:16px!important;border:1px solid rgba(208,203,232,.14)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025))!important;
+  color:rgba(244,241,255,.85)!important;box-shadow:0 8px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+.month-arrow:active{background:rgba(185,235,65,.16)!important;border-color:rgba(195,241,76,.5)!important}
+.chart{z-index:1;overflow:visible}
+.chart:before{
+  content:"";position:absolute;z-index:0;pointer-events:none;left:-5%;right:-5%;top:58%;height:190%;
+  transform-origin:50% 0;transform:perspective(230px) rotateX(58deg) scaleX(1.16);
+  background:
+    linear-gradient(to bottom,rgba(182,232,65,.12),transparent 24%),
+    repeating-linear-gradient(to bottom,rgba(176,205,94,.18) 0 1px,transparent 1px 24px),
+    repeating-linear-gradient(to right,rgba(176,205,94,.15) 0 1px,transparent 1px 43px);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.88),transparent 92%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.88),transparent 92%);
+  opacity:.72;
+}
+.chart svg{position:relative;z-index:1}
+.glow{stroke:#c7f45b!important;stroke-width:12!important;opacity:.42!important;filter:url(#blur)}
+.line{stroke:#d7ff72!important;stroke-width:3.5!important;filter:url(#lineGlow)}
+.future{stroke:rgba(242,239,255,.7)!important}
+.forecast-marker{fill:#f5f3ff!important}
+.marker-halo{fill:#d9ff77!important;opacity:.3!important}
+.marker{fill:#eaffb0!important}
+.pill{
+  background:linear-gradient(145deg,rgba(201,245,83,.2),rgba(155,191,65,.1))!important;
+  border:1px solid rgba(205,245,99,.3)!important;border-radius:13px!important;
+  color:#efffc4!important;box-shadow:0 7px 24px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.forecast-value{color:rgba(225,226,240,.7)!important}
+.days-window{z-index:3}
+.days{align-items:stretch!important;gap:calc(min(100vw,1024px)*.012)!important}
+.day{
+  border:1px solid transparent!important;border-radius:16px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+  padding-top:10px!important;gap:7px!important;
+  transition:background .2s,border-color .2s,transform .2s!important;
+}
+.day .weekday{color:rgba(216,214,233,.64)!important;font-weight:450!important;letter-spacing:.015em}
+.day .date{color:#f6f4ff!important;font-weight:550!important}
+.day .amount{color:#d8d6e8!important;text-shadow:none!important;font-weight:450!important}
+.day .amount.positive{color:#d8d6e8!important;text-shadow:none!important}
+.day .amount.negative{color:#ff9b83!important;text-shadow:0 0 10px rgba(255,117,93,.16)!important}
+.day.selected{
+  border-color:rgba(203,244,87,.22)!important;
+  background:linear-gradient(180deg,rgba(191,233,69,.11),rgba(191,233,69,.025))!important;
+  box-shadow:inset 0 1px 0 rgba(230,255,164,.12),0 8px 24px rgba(0,0,0,.15)!important;
+}
+.day.selected .weekday{color:#d8f77b!important}
+.day.selected .date{
+  color:#11130b!important;border:0!important;border-radius:50%!important;
+  width:clamp(38px,9vw,54px)!important;height:clamp(38px,9vw,54px)!important;
+  min-width:clamp(38px,9vw,54px)!important;min-height:clamp(38px,9vw,54px)!important;
+  padding:0!important;margin:0 0 3px!important;flex:0 0 auto!important;
+  background:linear-gradient(145deg,#e2ff83,#b9e84a)!important;
+  box-shadow:0 0 0 5px rgba(194,239,77,.09),0 5px 18px rgba(167,222,49,.2)!important;
+}
+.day.selected .amount{color:#e4f7b5!important;text-shadow:none!important}
+.day.dim{opacity:.42}
+.day.dim .weekday,.day.dim .date,.day.dim .amount{color:rgba(210,208,224,.42)!important}
+.day .transactions{filter:saturate(.9)}
+.stage.date-selection-active .days .day.in-range,
+.stage.date-selection-active .days .day.range-start,
+.stage.date-selection-active .days .day.range-end{background:rgba(203,244,87,.07)!important}
+.stage.date-selection-active .days .day.range-start .date,
+.stage.date-selection-active .days .day.range-end .date,
+.stage.date-selection-active .days .day.in-range .date{
+  border:1px solid rgba(203,244,87,.5)!important;border-radius:12px!important;
+  background:linear-gradient(145deg,rgba(203,244,87,.25),rgba(143,178,54,.16))!important;
+  color:#f3ffd5!important;box-shadow:0 0 13px rgba(186,231,68,.1)!important;
+}
+.edit-selection-button{
+  border:1px solid rgba(207,244,103,.38)!important;
+  background:linear-gradient(120deg,rgba(192,232,73,.18),rgba(117,133,66,.17))!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  color:#f2ffd0!important;backdrop-filter:blur(16px)!important;
+}
+.edit-selection-icon{background:rgba(200,239,91,.15)!important;color:#dfff8b!important}
+.deposit-backdrop{background:rgba(4,4,12,.76)!important;backdrop-filter:blur(14px)!important}
+.deposit-dialog{
+  border:1px solid rgba(215,235,155,.17)!important;border-radius:24px!important;
+  background:linear-gradient(155deg,#1b1b2a,#101321 75%)!important;
+  box-shadow:0 24px 80px rgba(0,0,0,.6)!important;color:#f6f4ff!important;
+}
+.deposit-dialog h2{color:#fff!important}
+.deposit-dialog p,.deposit-dialog label{color:rgba(226,224,240,.68)!important}
+.deposit-dialog input,.transaction-controls select,.transaction-controls input{
+  background:rgba(255,255,255,.055)!important;border:1px solid rgba(220,220,235,.14)!important;
+  border-radius:12px!important;color:#fff!important;
+}
+.deposit-dialog input:focus{border-color:rgba(203,244,87,.65)!important;box-shadow:0 0 0 3px rgba(203,244,87,.1)!important}
+.transaction-editor,.selection-editor{
+  background:rgba(255,255,255,.035)!important;border:1px solid rgba(220,220,235,.1)!important;border-radius:16px!important;
+}
+.transaction-controls button,.deposit-actions .save{
+  background:linear-gradient(135deg,#dfff82,#b8e64a)!important;color:#171a0d!important;
+  border:0!important;border-radius:12px!important;font-weight:650!important;
+}
+.deposit-actions{background:linear-gradient(180deg,rgba(17,19,32,.94),#101321 35%)!important}
+.deposit-actions button{
+  background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;
+  border-radius:12px!important;color:#f4f1ff!important;
+}
+.selection-clear{color:#d5f77d!important}
+@media(max-width:420px){
+  .day{border-radius:13px!important;padding-top:8px!important;gap:6px!important}
+  .day.selected .date{width:clamp(36px,9vw,46px)!important;height:clamp(36px,9vw,46px)!important;min-width:clamp(36px,9vw,46px)!important;min-height:clamp(36px,9vw,46px)!important}
+}
+@media(prefers-reduced-motion:reduce){.stage:before{animation:none!important}}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
