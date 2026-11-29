@@ -806,6 +806,85 @@ body{color:#f6f5ff!important}
  .bottom-actions{top:76.7%!important;left:4%!important;right:4%!important;gap:6px!important}
  .action-button{height:48px!important;font-size:10px!important}
 }
+
+/* Calendar layout repair: keep the original seven-day horizontal viewport */
+.days-window{
+  left:7%!important;right:7%!important;width:86%!important;
+  top:28.6%!important;height:9.6%!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  display:block!important;white-space:nowrap!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+.days{
+  display:flex!important;flex-flow:row nowrap!important;
+  width:max-content!important;min-width:0!important;height:100%!important;
+  gap:1.45vw!important;padding:0 0 3px!important;
+  justify-content:flex-start!important;align-items:stretch!important;
+}
+.day{
+  flex:0 0 calc(min(100vw,768px)*.108)!important;
+  width:calc(min(100vw,768px)*.108)!important;
+  min-width:calc(min(100vw,768px)*.108)!important;
+  max-width:calc(min(100vw,768px)*.108)!important;
+  height:100%!important;box-sizing:border-box!important;
+  padding:0!important;margin:0!important;gap:0!important;
+  overflow:visible!important;white-space:nowrap!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:flex-start!important;
+}
+.day .weekday{
+  display:block!important;position:static!important;
+  width:100%!important;height:auto!important;min-height:1.2em!important;
+  margin:0 0 6px!important;padding:0!important;
+  text-align:center!important;white-space:nowrap!important;
+  font-size:clamp(11px,2.65vw,17px)!important;line-height:1.2!important;
+}
+.day .date{
+  display:block!important;position:static!important;
+  width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+  margin:0 0 4px!important;padding:0!important;
+  text-align:center!important;white-space:nowrap!important;
+  font-size:clamp(20px,4.6vw,31px)!important;line-height:1.15!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.day.selected .date{
+  display:grid!important;place-items:center!important;
+  width:calc(min(100vw,768px)*.105)!important;
+  height:calc(min(100vw,768px)*.075)!important;
+  min-width:calc(min(100vw,768px)*.105)!important;
+  min-height:calc(min(100vw,768px)*.075)!important;
+  margin:0 0 4px!important;padding:0!important;
+  border-radius:999px!important;background:#caff00!important;
+  color:#10120a!important;box-shadow:0 0 17px rgba(202,255,0,.34)!important;
+}
+.day .amount{
+  display:block!important;position:static!important;
+  width:100%!important;margin:0!important;padding:0!important;
+  text-align:center!important;white-space:nowrap!important;
+  font-size:clamp(11px,2.6vw,16px)!important;line-height:1.2!important;
+  color:rgba(241,239,248,.86)!important;text-shadow:none!important;
+}
+.day .amount.negative{color:#ff7897!important;text-shadow:0 0 7px rgba(255,88,130,.2)!important}
+.day.selected .amount{color:#eaff9c!important}
+.day .transactions{display:none!important}
+.day.dim,.day.future{opacity:.32!important}
+.forecast-value{
+  left:auto!important;right:3.5%!important;width:auto!important;
+  top:21.7%!important;text-align:right!important;
+  z-index:5!important;white-space:nowrap!important;
+  padding-left:8px!important;background:rgba(9,8,18,.45)!important;
+  border-radius:6px!important;
+}
+#transactionPoints{overflow:visible!important}
+.daily-goal{top:38.8%!important;z-index:3!important}
+@media(max-width:420px){
+ .days-window{left:7%!important;right:7%!important;width:86%!important;top:28.6%!important;height:9.6%!important}
+ .days{gap:1.45vw!important}
+ .day{flex-basis:10.8vw!important;width:10.8vw!important;min-width:10.8vw!important;max-width:10.8vw!important}
+ .day.selected .date{width:10.5vw!important;height:7.5vw!important;min-width:10.5vw!important;min-height:7.5vw!important}
+ .daily-goal{top:38.8%!important}
+ .forecast-value{right:3.5%!important;top:21.7%!important;font-size:12px!important}
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
