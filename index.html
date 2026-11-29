@@ -885,6 +885,73 @@ body{color:#f6f5ff!important}
  .daily-goal{top:38.8%!important}
  .forecast-value{right:3.5%!important;top:21.7%!important;font-size:12px!important}
 }
+
+/* Final alignment pass: every date uses one shared baseline, including days with transactions */
+.days-window{top:28.7%!important;height:9.1%!important;left:7%!important;width:86%!important;right:7%!important;overflow-x:auto!important;overflow-y:hidden!important}
+.days{height:100%!important;align-items:flex-start!important;gap:1.45vw!important}
+.day{
+  height:100%!important;min-height:0!important;max-height:100%!important;
+  padding:0!important;margin:0!important;transform:none!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;gap:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;position:relative!important;
+}
+.day.selected,.day.range-start,.day.range-end,.day.in-range{
+  transform:none!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+.day > .weekday,.day > .date,.day > .amount{
+  position:static!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+  float:none!important;transform:none!important;align-self:center!important;
+  flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;text-align:center!important;white-space:nowrap!important;
+}
+.day > .weekday{
+  order:1!important;height:19px!important;min-height:19px!important;
+  margin:0 0 5px!important;padding:0!important;
+  font-size:clamp(11px,2.65vw,17px)!important;line-height:19px!important;
+}
+.day > .date{
+  order:2!important;height:38px!important;min-height:38px!important;
+  margin:0 0 4px!important;padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  font-size:clamp(21px,4.5vw,31px)!important;line-height:1!important;
+  font-weight:500!important;color:#f7f5fc!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.day.selected > .date{
+  width:clamp(48px,10.2vw,68px)!important;min-width:clamp(48px,10.2vw,68px)!important;
+  height:clamp(36px,7.5vw,50px)!important;min-height:clamp(36px,7.5vw,50px)!important;
+  margin-bottom:4px!important;border-radius:999px!important;
+  background:#caff00!important;color:#10120a!important;
+  box-shadow:0 0 17px rgba(202,255,0,.34)!important;
+}
+.day > .amount{
+  order:3!important;height:17px!important;min-height:17px!important;
+  margin:0!important;padding:0!important;font-size:clamp(11px,2.6vw,16px)!important;
+  line-height:17px!important;color:rgba(241,239,248,.86)!important;
+}
+.day > .amount.negative{color:#ff7897!important}
+.day.selected > .amount{color:#eaff9c!important}
+.day > .transactions{
+  position:absolute!important;left:0!important;right:0!important;bottom:-15px!important;
+  top:auto!important;transform:none!important;width:100%!important;height:12px!important;
+  min-height:12px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  overflow:visible!important;font-size:8px!important;line-height:12px!important;
+}
+.day.dim{opacity:.36!important}
+.day.dim > .weekday,.day.dim > .date{color:rgba(231,230,239,.48)!important}
+.forecast-value{top:21.4%!important;right:4%!important;left:auto!important;z-index:8!important}
+.daily-goal{top:39.2%!important}
+@media(max-width:420px){
+ .days-window{top:28.7%!important;height:9.1%!important}
+ .day > .weekday{height:19px!important;min-height:19px!important;margin-bottom:5px!important;font-size:12px!important}
+ .day > .date{height:38px!important;min-height:38px!important;font-size:23px!important}
+ .day.selected > .date{width:10.2vw!important;min-width:10.2vw!important;height:7.5vw!important;min-height:7.5vw!important}
+ .day > .amount{height:17px!important;min-height:17px!important;font-size:12px!important}
+ .daily-goal{top:39.2%!important}
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
