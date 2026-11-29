@@ -773,6 +773,39 @@ body{color:#f6f5ff!important}
   .action-icon{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){.stage:before{animation:none!important}}
+
+/* Pixel-proportioned mobile composition: 1:2 artboard like the supplied reference */
+.stage{width:min(100vw,768px)!important;aspect-ratio:1/2!important;margin:0 auto!important;background:#090812!important}
+@media(min-width:769px){.stage{width:min(100vw,768px)!important}}
+.month-navigation{top:5.1%!important;height:5.6%!important}
+.month-navigation .month{font-size:clamp(25px,5.4vw,42px)!important;font-weight:500!important;letter-spacing:-.035em!important}
+.month-arrow{font-size:clamp(36px,7.8vw,54px)!important}
+.chart{left:6.5%!important;top:14.4%!important;width:87%!important;height:11.2%!important}
+.chart:after{content:"";position:absolute;left:-1.2%;right:-1.2%;bottom:-20%;height:1px;background:rgba(205,202,220,.19)}
+.glow{stroke-width:12!important;opacity:.64!important}
+.line{stroke-width:3.6!important}
+.pill{left:78%!important;top:13.5%!important;width:13%!important;height:2.7%!important;font-size:clamp(14px,2.8vw,22px)!important;border-radius:14px!important}
+.forecast-value{left:85%!important;top:20%!important;font-size:clamp(12px,2.5vw,18px)!important}
+.days-window{left:10%!important;top:28.6%!important;width:80%!important;height:8.1%!important}
+.days{justify-content:space-between!important}
+.day .weekday{margin-bottom:7px!important;font-size:clamp(11px,2.6vw,17px)!important}
+.day .date{font-size:clamp(20px,4.3vw,30px)!important;margin-bottom:2px!important}
+.day.selected .date{width:clamp(52px,10vw,70px)!important;height:clamp(40px,7.4vw,52px)!important;min-width:clamp(52px,10vw,70px)!important;min-height:clamp(40px,7.4vw,52px)!important}
+.day .amount{font-size:clamp(11px,2.4vw,16px)!important}
+.daily-goal{top:38.4%!important;font-size:clamp(13px,2.8vw,18px)!important}
+.daily-goal:before,.daily-goal:after{width:13%!important}
+.stage:after{top:42%!important;height:42%!important;transform:perspective(250px) rotateX(57deg) scaleX(1.12)!important}
+.bottom-actions{top:76.7%!important;left:6.5%!important;right:6.5%!important;gap:9px!important}
+.action-button{height:clamp(48px,9.5vw,66px)!important;font-size:clamp(10px,2.7vw,16px)!important}
+@media(max-width:420px){
+ .stage{width:100vw!important;aspect-ratio:1/2!important}
+ .month-navigation{top:5.1%!important}
+ .chart{top:14.4%!important;height:11.2%!important}
+ .days-window{top:28.6%!important;height:8.1%!important}
+ .daily-goal{top:38.4%!important}
+ .bottom-actions{top:76.7%!important;left:4%!important;right:4%!important;gap:6px!important}
+ .action-button{height:48px!important;font-size:10px!important}
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
