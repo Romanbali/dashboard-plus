@@ -457,6 +457,58 @@ body{background:radial-gradient(ellipse at 50% 0%,#18243a 0%,#0b1220 58%,#070c15
 }
 .day.dim .amount.positive{color:rgba(185,216,255,.48)!important}
 .day.dim .amount.negative{color:rgba(255,155,134,.48)!important}
+
+/* Ambient wallet-inspired lighting: animated color stays behind the data */
+.stage{
+  background:
+    radial-gradient(ellipse 95% 45% at 50% 0%,rgba(14,53,100,.38),transparent 72%),
+    linear-gradient(180deg,#080817 0%,#0b1024 42%,#0a1428 100%)!important;
+  isolation:isolate;
+}
+.stage:before{
+  content:"";position:absolute;inset:-18%;
+  pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 27% 24% at 14% 24%,rgba(0,132,255,.38),transparent 78%),
+    radial-gradient(ellipse 25% 29% at 82% 35%,rgba(148,61,255,.29),transparent 78%),
+    radial-gradient(ellipse 30% 27% at 76% 76%,rgba(0,219,190,.25),transparent 80%),
+    radial-gradient(ellipse 26% 24% at 24% 82%,rgba(255,70,151,.2),transparent 80%),
+    radial-gradient(ellipse 24% 22% at 51% 53%,rgba(174,222,45,.16),transparent 80%);
+  filter:blur(28px) saturate(1.2);
+  opacity:.78;
+  animation:ambientAurora 19s ease-in-out infinite alternate;
+}
+.stage:after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(115deg,transparent 12%,rgba(255,255,255,.018) 38%,transparent 62%);
+  opacity:.65;mix-blend-mode:screen;
+}
+@keyframes ambientAurora{
+  0%{transform:translate3d(-2%,1%,0) scale(1);filter:blur(28px) hue-rotate(0deg) saturate(1.15)}
+  35%{transform:translate3d(2%,-1%,0) scale(1.07);filter:blur(32px) hue-rotate(24deg) saturate(1.35)}
+  70%{transform:translate3d(-1%,2%,0) scale(1.04);filter:blur(26px) hue-rotate(-18deg) saturate(1.25)}
+  100%{transform:translate3d(1%,-2%,0) scale(1.09);filter:blur(34px) hue-rotate(38deg) saturate(1.4)}
+}
+/* A restrained perspective floor below the graph, like a premium trading terminal */
+.chart{z-index:1}
+.chart:before{
+  content:"";position:absolute;z-index:0;pointer-events:none;
+  left:-4%;right:-4%;top:58%;height:155%;
+  transform-origin:50% 0;
+  transform:perspective(250px) rotateX(57deg) scaleX(1.16);
+  background:
+    linear-gradient(to bottom,rgba(104,190,255,.18),transparent 28%),
+    repeating-linear-gradient(to bottom,rgba(125,190,220,.2) 0 1px,transparent 1px 24px),
+    repeating-linear-gradient(to right,rgba(125,190,220,.16) 0 1px,transparent 1px 44px);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 92%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 92%);
+  opacity:.55;
+}
+.chart svg{position:relative;z-index:1}
+.month-navigation,.pill,.forecast-value,.days-window,.edit-selection-button{z-index:2}
+@media(prefers-reduced-motion:reduce){
+  .stage:before{animation:none!important}
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
