@@ -1073,6 +1073,34 @@ body{color:#f6f5ff!important}
  .days{gap:1.45vw!important}
  .day{flex-basis:10.8vw!important;width:10.8vw!important;min-width:10.8vw!important;max-width:10.8vw!important}
 }
+
+/* Restore horizontal date navigation while keeping seven dates visible */
+.days-window{
+  overflow-x:auto!important;overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-x pan-y!important;
+  overscroll-behavior-x:contain!important;
+  scrollbar-width:none!important;
+}
+.days-window::-webkit-scrollbar{display:none!important}
+.days{
+  display:flex!important;flex-wrap:nowrap!important;
+  justify-content:flex-start!important;align-items:flex-start!important;
+  width:max-content!important;min-width:100%!important;
+  gap:3px!important;padding:0!important;
+}
+.day{
+  flex:0 0 clamp(42px,12vw,90px)!important;
+  width:clamp(42px,12vw,90px)!important;
+  min-width:clamp(42px,12vw,90px)!important;
+  max-width:clamp(42px,12vw,90px)!important;
+  flex-shrink:0!important;
+}
+@media(max-width:420px){
+  .days-window{overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x pan-y!important}
+  .days{width:max-content!important;min-width:100%!important;gap:2px!important}
+  .day{flex:0 0 12vw!important;width:12vw!important;min-width:12vw!important;max-width:12vw!important}
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
