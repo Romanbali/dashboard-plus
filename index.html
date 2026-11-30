@@ -1686,8 +1686,8 @@ function choose(i){
   // the terminal forecast dot on every viewport and aspect ratio.
   const chartSvg=chart.querySelector('svg');
   const endpoint=chartSvg.createSVGPoint();
-  endpoint.x=forecastPoint.x;
-  endpoint.y=forecastPoint.y;
+  endpoint.x=point.x;
+  endpoint.y=point.y;
   const endpointScreen=endpoint.matrixTransform(chartSvg.getScreenCTM());
   const markerX=endpointScreen.x-stageRect.left;
   const markerY=endpointScreen.y-stageRect.top;
