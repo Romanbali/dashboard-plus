@@ -1682,8 +1682,9 @@ function choose(i){
   const chart=document.querySelector('.chart');
   const stageRect=stage.getBoundingClientRect();
   const chartRect=chart.getBoundingClientRect();
-  const markerX=chartRect.left-stageRect.left+(point.x/960)*chartRect.width;
-  const markerY=chartRect.top-stageRect.top+(point.y/240)*chartRect.height;
+  // Keep the balance pill attached to the terminal dot at the end of the graph.
+  const markerX=chartRect.left-stageRect.left+(forecastPoint.x/960)*chartRect.width;
+  const markerY=chartRect.top-stageRect.top+(forecastPoint.y/240)*chartRect.height;
   const pillWidth=value.getBoundingClientRect().width;
   const pillHeight=value.getBoundingClientRect().height;
   const pillLeft=Math.max(4,Math.min(stageRect.width-pillWidth-4,markerX-pillWidth/2));
