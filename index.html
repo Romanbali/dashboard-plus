@@ -111,6 +111,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .transaction-controls input{font-size:15px}
 .transaction-controls button{height:42px;padding:0 12px;border:0;border-radius:10px;background:linear-gradient(100deg,#13c9ed,#397aff);color:#fff;font:inherit;font-size:13px;font-weight:600;white-space:nowrap}
 .transaction-hint{margin-top:7px;color:rgba(235,244,255,.62);font-size:11px;line-height:1.3}
+.transaction-date-field{display:none;margin-top:10px}
+.transaction-date-field label{display:block;margin-bottom:6px;color:rgba(235,244,255,.78);font-size:12px}
+.transaction-date-field input{width:100%;height:42px;padding:0 10px;border:1px solid rgba(220,237,255,.25);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font:inherit;color-scheme:dark}
+.deposit-dialog.topup-mode .transaction-controls{grid-template-columns:minmax(0,1fr) auto}
+.deposit-dialog.topup-mode #transactionType{display:none}
+.deposit-dialog.topup-mode .transaction-date-field{display:block}
+.deposit-dialog.topup-mode>label[for="depositInput"],.deposit-dialog.topup-mode>#depositInput,.deposit-dialog.topup-mode .selection-editor{display:none!important}
+
 .transaction-point .transaction-halo{stroke:none;opacity:.24;filter:blur(4px)}
 .transaction-point .transaction-core{stroke:#fff;stroke-width:2.5}
 .transaction-point.deposit .transaction-halo,.transaction-point.deposit .transaction-core{fill:#18a878}
@@ -1157,6 +1165,10 @@ body{color:#f6f5ff!important}
         <input id="transactionAmount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Amount ($)" aria-label="Transaction amount">
         <button type="button" id="addTransaction">Add</button>
       </div>
+      <div class="transaction-date-field" id="transactionDateField">
+        <label for="transactionDate">Transaction date</label>
+        <input id="transactionDate" type="date" aria-label="Transaction date">
+      </div>
       <div class="transaction-hint" id="transactionHint">A marker will appear on the chart for this day.</div>
     </div>
     <div class="selection-editor">
@@ -1185,6 +1197,8 @@ const rangeStartDateInput=document.getElementById('rangeStartDate');
 const rangeEndDateInput=document.getElementById('rangeEndDate');
 const periodAmountInput=document.getElementById('periodAmount');
 const clearDateSelectionButton=document.getElementById('clearDateSelection');
+const transactionDateInput=document.getElementById('transactionDate');
+let transactionOnlyMode=false;
 
 function updateVisibleViewport(){
   const viewport=window.visualViewport;
@@ -1218,7 +1232,7 @@ function openDepositEditor(showDateSelection=false){
   depositBackdrop.classList.add('open');
   depositBackdrop.setAttribute('aria-hidden','false');
   updateVisibleViewport();
-  (showDateSelection?periodAmountInput:depositInput).focus();
+  (transactionOnlyMode?document.getElementById('transactionAmount'):(showDateSelection?periodAmountInput:depositInput)).focus();
   requestAnimationFrame(()=>{
     updateVisibleViewport();
     const dialog=document.querySelector('.deposit-dialog');
@@ -1230,13 +1244,21 @@ function openDepositEditor(showDateSelection=false){
 function closeDepositEditor(){
   depositBackdrop.classList.remove('open');
   depositBackdrop.setAttribute('aria-hidden','true');
+  document.querySelector('.deposit-dialog').classList.remove('topup-mode');
+  transactionOnlyMode=false;
 }
 value.addEventListener('click',()=>openDepositEditor(false));
 document.getElementById('editSelectionButton').addEventListener('click',()=>openDepositEditor(true));
 document.getElementById('topUpAction').addEventListener('click',()=>{
+  transactionOnlyMode=true;
   document.getElementById('transactionType').value='deposit';
   document.getElementById('transactionAmount').value='';
+  const date=new Date(viewYear,viewMonth,selectedDay+1);
+  transactionDateInput.value=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(selectedDay+1).padStart(2,'0');
+  transactionDateInput.min=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-01';
+  transactionDateInput.max=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(daysInViewMonth()).padStart(2,'0');
   openDepositEditor(false);
+  document.querySelector('.deposit-dialog').classList.add('topup-mode');
 });
 document.getElementById('withdrawAction').addEventListener('click',()=>{
   document.getElementById('transactionType').value='withdrawal';
@@ -1250,8 +1272,15 @@ document.getElementById('addTransaction').addEventListener('click',()=>{
   const amountInput=document.getElementById('transactionAmount');
   const amount=Math.round(Number(amountInput.value)*100)/100;
   if(!Number.isFinite(amount)||amount<=0){amountInput.focus();return;}
-  const type=document.getElementById('transactionType').value;
-  const day=Math.max(0,Math.min(amounts.length-1,selectedDay));
+  const type='deposit'===document.getElementById('transactionType').value?'deposit':'withdrawal';
+  let day=Math.max(0,Math.min(amounts.length-1,selectedDay));
+  if(transactionOnlyMode){
+    const picked=transactionDateInput.value;
+    const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(picked);
+    if(!match||Number(match[1])!==viewYear||Number(match[2])!==viewMonth+1){transactionDateInput.focus();return;}
+    day=Number(match[3])-1;
+    if(day<0||day>=amounts.length){transactionDateInput.focus();return;}
+  }
   monthTransactions.push({day,type,amount});
   saveMonthTransactions();
   amountInput.value='';
