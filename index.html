@@ -1319,24 +1319,48 @@ function loadMonthData(){
   try{
     const stored=localStorage.getItem(key);
     const hasUserEdits=localStorage.getItem(key+'-edited')==='1';
-    if(stored&&hasUserEdits){
-      const parsed=JSON.parse(stored);
-      amounts=Array.isArray(parsed)&&parsed.length===count&&parsed.every(n=>Number.isFinite(n))?parsed:Array(count).fill(0);
+    const parsed=stored?JSON.parse(stored):null;
+    // A valid saved month is authoritative even if an older version did not
+    // write the companion "-edited" flag. Never replace real user data with zeros.
+    if(Array.isArray(parsed)&&parsed.length===count&&parsed.every(n=>Number.isFinite(n))){
+      amounts=parsed;
+      if(!hasUserEdits) localStorage.setItem(key+'-edited','1');
     }else if(viewYear===2026&&viewMonth===10){
       const legacy=JSON.parse(localStorage.getItem('dashboardPlusDailyAmounts')||'null');
       amounts=Array.isArray(legacy)&&legacy.length===count&&legacy.every(n=>Number.isFinite(n))?legacy:novemberSeed.slice(0,count);
+      localStorage.setItem(key,JSON.stringify(amounts));
+      localStorage.setItem(key+'-edited','1');
     }else amounts=Array(count).fill(0);
   }catch(error){amounts=(viewYear===2026&&viewMonth===10?novemberSeed.slice(0,count):Array(count).fill(0));}
   todayDate=isCurrentViewMonth()?new Date().getDate():(new Date(viewYear,viewMonth,1)<new Date(new Date().getFullYear(),new Date().getMonth(),1)?count:1);
   todayIndex=Math.max(0,Math.min(count-1,todayDate-1));
-  try{localStorage.setItem(key,JSON.stringify(amounts));}catch(error){}
+  try{
+    localStorage.setItem(key,JSON.stringify(amounts));
+    localStorage.setItem(key+'-edited','1');
+  }catch(error){
+    console.error('Could not persist calendar amounts:',error);
+  }
 }
 let monthTransactions=[];
 function loadMonthTransactions(){
   try{const raw=JSON.parse(localStorage.getItem(monthKey()+'-transactions')||'[]');monthTransactions=Array.isArray(raw)?raw.filter(t=>t&&Number.isInteger(t.day)&&t.day>=0&&t.day<amounts.length&&(t.type==='deposit'||t.type==='withdrawal')&&Number.isFinite(t.amount)&&t.amount>0):[];}catch(error){monthTransactions=[];}
 }
 function saveMonthTransactions(){try{localStorage.setItem(monthKey()+'-transactions',JSON.stringify(monthTransactions));}catch(error){}}
-function saveMonthData(){try{localStorage.setItem(monthKey(),JSON.stringify(amounts));localStorage.setItem(monthKey()+'-edited','1');}catch(error){}}
+function saveMonthData(){
+  try{
+    const key=monthKey();
+    const snapshot=JSON.stringify(amounts);
+    localStorage.setItem(key,snapshot);
+    localStorage.setItem(key+'-edited','1');
+    // Verify the write so storage failures cannot masquerade as a successful save.
+    if(localStorage.getItem(key)!==snapshot) throw new Error('Saved calendar data did not verify');
+    return true;
+  }catch(error){
+    console.error('Could not save calendar amounts:',error);
+    alert('Не удалось сохранить изменения. Проверьте память браузера и разрешение на хранение данных.');
+    return false;
+  }
+}
 function storedMonthAmounts(year,month){
   const count=new Date(year,month+1,0).getDate();
   const key=monthKey(year,month);
