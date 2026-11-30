@@ -743,8 +743,8 @@ body{color:#f6f5ff!important}
 }
 .daily-goal:before,.daily-goal:after{content:"";display:inline-block;width:16%;height:1px;vertical-align:middle;margin:0 10px;background:rgba(222,220,235,.35)}
 .bottom-actions{
-  position:absolute;left:6.5%;right:6.5%;top:77.5%;z-index:5;
-  display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;align-items:center;
+  position:absolute;left:17%;right:17%;top:77.5%;z-index:5;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;
 }
 .action-button{
   min-width:0;height:clamp(46px,10vw,66px);padding:0 7px;border:0;border-radius:999px;
@@ -1134,15 +1134,9 @@ body{color:#f6f5ff!important}
   </div>
   <div class="daily-goal" id="dailyGoal">Today's goal: $15</div>
   <div class="bottom-actions" aria-label="Dashboard actions">
-    <button type="button" id="balanceAction" class="action-button edit-action"><span class="action-icon">✎</span><span>Редактировать</span></button>
     <button type="button" id="topUpAction" class="action-button"><span class="action-icon">＋</span><span>Пополнить</span></button>
     <button type="button" id="withdrawAction" class="action-button"><span class="action-icon">↧</span><span>Вывести</span></button>
   </div>
-  <button class="edit-selection-button" id="editSelectionButton" type="button">
-    <span class="edit-selection-icon" aria-hidden="true">✎</span>
-    <span>Редактировать</span>
-    <span class="edit-selection-arrow" aria-hidden="true">↗</span>
-  </button>
 </main>
 <div class="deposit-backdrop" id="depositBackdrop" aria-hidden="true">
   <section class="deposit-dialog" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
@@ -1233,13 +1227,6 @@ function closeDepositEditor(){
   depositBackdrop.setAttribute('aria-hidden','true');
 }
 value.addEventListener('click',()=>openDepositEditor(false));
-document.getElementById('editSelectionButton').addEventListener('click',()=>openDepositEditor(true));
-document.getElementById('balanceAction').addEventListener('click',()=>{
-  // The main Edit action edits the daily amount for the selected date,
-  // or the per-day amount when a date range is active. Deposit editing
-  // remains available through its dedicated balance control.
-  openDepositEditor(true);
-});
 document.getElementById('topUpAction').addEventListener('click',()=>{
   document.getElementById('transactionType').value='deposit';
   document.getElementById('transactionAmount').value='';
@@ -1457,11 +1444,9 @@ function buildMonthDays(){
     pointerStart={x:event.clientX,y:event.clientY};
     clearTimeout(longPressTimer);
     longPressTimer=setTimeout(()=>{
-      // Long press starts selection only once. While selecting, the next
-      // date (even an earlier one) must complete the range, not replace it.
-      if(dateSelectionActive) return;
+      // Press and hold a date to open its amount editor directly.
+      if(dateSelectionActive||depositBackdrop.classList.contains('open')) return;
       longPressTriggered=true;
-      dateSelectionActive=true;
       rangeStartIndex=index;
       rangeEndIndex=index;
       rangeMode=false;
@@ -1469,8 +1454,7 @@ function buildMonthDays(){
       dateSelectionCleared=false;
       selectedDay=index;
       choose(index);
-      syncEditorDateFields();
-      document.querySelector('.stage').classList.add('date-selection-active');
+      openDepositEditor(true);
     },550);
   });
   const cancelLongPress=()=>{clearTimeout(longPressTimer);longPressTimer=null;};
