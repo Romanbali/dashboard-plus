@@ -755,7 +755,7 @@ body{color:#f6f5ff!important}
 }
 .action-button:active{filter:brightness(1.13);transform:scale(.97)}
 .action-icon{font-size:clamp(18px,4.5vw,27px);line-height:1}
-.edit-selection-button{display:none!important}
+.edit-selection-button{display:none}
 .deposit-backdrop{background:rgba(3,3,12,.8)!important;backdrop-filter:blur(13px)!important}
 .deposit-dialog{background:linear-gradient(155deg,#191927,#0d0d18 78%)!important;border:1px solid rgba(202,255,0,.2)!important;border-radius:23px!important}
 .deposit-dialog input,.transaction-controls select,.transaction-controls input{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.17)!important;color:#fff!important}
@@ -1132,6 +1132,11 @@ body{color:#f6f5ff!important}
   <div class="days-window" id="daysWindow" aria-label="Scroll dates horizontally">
     <div class="days" id="days"></div>
   </div>
+  <button class="edit-selection-button" id="editSelectionButton" type="button">
+    <span class="edit-selection-icon" aria-hidden="true">✎</span>
+    <span>Редактировать</span>
+    <span class="edit-selection-arrow" aria-hidden="true">↗</span>
+  </button>
   <div class="daily-goal" id="dailyGoal">Today's goal: $15</div>
   <div class="bottom-actions" aria-label="Dashboard actions">
     <button type="button" id="topUpAction" class="action-button"><span class="action-icon">＋</span><span>Пополнить</span></button>
@@ -1227,6 +1232,7 @@ function closeDepositEditor(){
   depositBackdrop.setAttribute('aria-hidden','true');
 }
 value.addEventListener('click',()=>openDepositEditor(false));
+document.getElementById('editSelectionButton').addEventListener('click',()=>openDepositEditor(true));
 document.getElementById('topUpAction').addEventListener('click',()=>{
   document.getElementById('transactionType').value='deposit';
   document.getElementById('transactionAmount').value='';
@@ -1467,8 +1473,7 @@ function buildMonthDays(){
   btn.addEventListener('contextmenu',event=>event.preventDefault());
   btn.addEventListener('click',()=>{
     if(longPressTriggered){longPressTriggered=false;return;}
-    if(dateSelectionActive) selectCalendarDate(index);
-    else choose(index);
+    selectCalendarDate(index);
   });
   days.appendChild(btn);
   });
