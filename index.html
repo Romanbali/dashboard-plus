@@ -1596,7 +1596,7 @@ function selectCalendarDate(i){
 function choose(i){
   selectedDay=i;
   const goal=document.getElementById('dailyGoal');
-  if(goal)goal.textContent="Today's goal: "+(amounts[i]<0?"-"+String.fromCharCode(36):String.fromCharCode(36))+String(Math.abs(amounts[i]));
+  if(goal)goal.textContent="Today's goal: "+(amounts[i]<0?"—":String.fromCharCode(36)+String(amounts[i]));
   renderDateSelection();
   // Refresh each visible daily amount immediately after in-memory edits.
   [...days.children].forEach((day,index)=>{
