@@ -1261,9 +1261,14 @@ document.getElementById('topUpAction').addEventListener('click',()=>{
   document.querySelector('.deposit-dialog').classList.add('topup-mode');
 });
 document.getElementById('withdrawAction').addEventListener('click',()=>{
+  transactionOnlyMode=true;
   document.getElementById('transactionType').value='withdrawal';
   document.getElementById('transactionAmount').value='';
+  transactionDateInput.value=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(selectedDay+1).padStart(2,'0');
+  transactionDateInput.min=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-01';
+  transactionDateInput.max=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(daysInViewMonth()).padStart(2,'0');
   openDepositEditor(false);
+  document.querySelector('.deposit-dialog').classList.add('topup-mode');
 });
 document.getElementById('cancelDeposit').addEventListener('click',closeDepositEditor);
 depositBackdrop.addEventListener('click',event=>{if(event.target===depositBackdrop)closeDepositEditor();});
