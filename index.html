@@ -1101,6 +1101,21 @@ body{color:#f6f5ff!important}
   .days{width:max-content!important;min-width:100%!important;gap:2px!important}
   .day{flex:0 0 12vw!important;width:12vw!important;min-width:12vw!important;max-width:12vw!important}
 }
+
+/* Daily amount follows the selected day's live chart point */
+.daily-goal{
+  left:0!important;top:0!important;width:auto!important;
+  padding:3px 8px!important;margin:0!important;
+  border:1px solid rgba(202,255,0,.22)!important;
+  border-radius:999px!important;
+  background:rgba(8,10,18,.82)!important;
+  color:rgba(245,246,235,.94)!important;
+  font-size:clamp(10px,2.5vw,14px)!important;
+  line-height:1.25!important;white-space:nowrap!important;
+  text-align:center!important;pointer-events:none!important;
+  box-shadow:0 0 10px rgba(202,255,0,.09)!important;
+}
+.daily-goal:before,.daily-goal:after{display:none!important}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
@@ -1677,6 +1692,14 @@ function choose(i){
   marker.setAttribute('cy',point.y);
   halo.setAttribute('cx',point.x);
   halo.setAttribute('cy',point.y);
+  // Keep the selected day's daily amount visually attached to its chart point.
+  const dailyGoal=document.getElementById('dailyGoal');
+  const dailyGoalWidth=dailyGoal.getBoundingClientRect().width;
+  const dailyGoalHeight=dailyGoal.getBoundingClientRect().height;
+  const goalLeft=Math.max(4,Math.min(stageRect.width-dailyGoalWidth-4,markerX-dailyGoalWidth/2));
+  const goalTop=Math.max(4,Math.min(stageRect.height-dailyGoalHeight-4,markerY+13));
+  dailyGoal.style.left=goalLeft+'px';
+  dailyGoal.style.top=goalTop+'px';
   // Anchor the balance pill directly above the chart marker.
   const stage=document.querySelector('.stage');
   const chart=document.querySelector('.chart');
