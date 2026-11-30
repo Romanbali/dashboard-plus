@@ -119,12 +119,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .deposit-dialog.topup-mode .transaction-date-field{display:block}
 .deposit-dialog.topup-mode>label[for="depositInput"],.deposit-dialog.topup-mode>#depositInput,.deposit-dialog.topup-mode .selection-editor{display:none!important}
 
-.transaction-point .transaction-halo{stroke:none;opacity:.24;filter:blur(4px)}
-.transaction-point .transaction-core{stroke:#fff;stroke-width:2.5}
-.transaction-point.deposit .transaction-halo,.transaction-point.deposit .transaction-core{fill:#18a878}
-.transaction-point.withdrawal .transaction-halo,.transaction-point.withdrawal .transaction-core{fill:#e47748}
-.transaction-point .transaction-symbol{font:800 18px Arial,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
-.transaction-point .transaction-amount{font:700 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(5,24,55,.88);stroke-width:4px;stroke-linejoin:round;dominant-baseline:central;letter-spacing:.15px}
+.transaction-point .transaction-stem{stroke-width:1.8;stroke-linecap:round;opacity:.9}
+.transaction-point.deposit .transaction-stem{stroke:#35e5a5}
+.transaction-point.withdrawal .transaction-stem{stroke:#ff9b70}
+.transaction-point .transaction-halo{stroke:none;opacity:.36;filter:blur(5px)}
+.transaction-point .transaction-core{stroke:rgba(255,255,255,.96);stroke-width:2.2}
+.transaction-point.deposit .transaction-halo,.transaction-point.deposit .transaction-core{fill:#16b982}
+.transaction-point.withdrawal .transaction-halo,.transaction-point.withdrawal .transaction-core{fill:#f07850}
+.transaction-point .transaction-symbol{font:900 15px Arial,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.transaction-point .transaction-label-bg{stroke-width:1;rx:8;ry:8}
+.transaction-point.deposit .transaction-label-bg{fill:rgba(5,65,49,.96);stroke:rgba(53,229,165,.72)}
+.transaction-point.withdrawal .transaction-label-bg{fill:rgba(76,35,31,.97);stroke:rgba(255,155,112,.78)}
+.transaction-point .transaction-amount{font:800 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;letter-spacing:.05px}
 /* New background: midnight graphite with restrained indigo and blue light */
 html,body{background:#080d18 !important}
 body{background:radial-gradient(ellipse at 50% 0%,#18243a 0%,#0b1220 58%,#070c15 100%) !important}
@@ -1670,12 +1676,20 @@ function choose(i){
     const p=points[t.day+1];
     const slot=transactionCounts[t.day]||0;
     transactionCounts[t.day]=slot+1;
-    const y=Math.max(20,p.y-21-slot*30);
-    const symbol=t.type==='deposit'?'+':'-';
-    const amountLabel=(t.type==='deposit'?'+':'-')+String.fromCharCode(36)+Number(t.amount).toFixed(2);
-    const labelX=p.x>820?-20:20;
-    const anchor=p.x>820?'end':'start';
-    return '<g class="transaction-point '+t.type+'" transform="translate('+p.x+' '+y+')"><circle class="transaction-halo" r="17"/><circle class="transaction-core" r="13"/><text class="transaction-symbol" y=".5">'+symbol+'</text><text x="'+labelX+'" y="5" text-anchor="'+anchor+'" class="transaction-amount">'+amountLabel+'</text></g>';
+    // Keep same-day operations separated; move markers below the point near the chart ceiling.
+    const direction=p.y<72?1:-1;
+    const y=Math.max(24,Math.min(216,p.y+direction*(25+slot*34)));
+    const symbol=t.type==='deposit'?'+':'−';
+    const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+Number(t.amount).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const onRight=p.x>820;
+    const labelX=onRight?-96:18;
+    const textX=labelX+39;
+    return '<g class="transaction-point '+t.type+'" transform="translate('+p.x+' '+y+')">'+
+      '<line class="transaction-stem" x1="0" y1="'+(direction>0?-12:12)+'" x2="0" y2="'+(direction>0?-25:25)+'"/>'+
+      '<circle class="transaction-halo" r="17"/><circle class="transaction-core" r="11.5"/>'+
+      '<text class="transaction-symbol" y=".5">'+symbol+'</text>'+
+      '<rect class="transaction-label-bg" x="'+labelX+'" y="-12" width="78" height="24"/>'+
+      '<text x="'+textX+'" y=".5" class="transaction-amount">'+amountLabel+'</text></g>';
   }).join('');
   const balanceIndex=i+1;
   const point=points[balanceIndex];
