@@ -1682,15 +1682,15 @@ function choose(i){
   const chart=document.querySelector('.chart');
   const stageRect=stage.getBoundingClientRect();
   const chartRect=chart.getBoundingClientRect();
-  // SVG uses preserveAspectRatio="xMidYMid meet"; account for its
-  // horizontal letterboxing so the pill aligns with the actual terminal dot.
-  const svgAspect=960/240;
-  const graphWidth=Math.min(chartRect.width,chartRect.height*svgAspect);
-  const graphHeight=graphWidth/svgAspect;
-  const graphOffsetX=(chartRect.width-graphWidth)/2;
-  const graphOffsetY=(chartRect.height-graphHeight)/2;
-  const markerX=chartRect.left-stageRect.left+graphOffsetX+(forecastPoint.x/960)*graphWidth;
-  const markerY=chartRect.top-stageRect.top+graphOffsetY+(forecastPoint.y/240)*graphHeight;
+  // Use the SVG's real screen transform so the pill lands exactly over
+  // the terminal forecast dot on every viewport and aspect ratio.
+  const chartSvg=chart.querySelector('svg');
+  const endpoint=chartSvg.createSVGPoint();
+  endpoint.x=forecastPoint.x;
+  endpoint.y=forecastPoint.y;
+  const endpointScreen=endpoint.matrixTransform(chartSvg.getScreenCTM());
+  const markerX=endpointScreen.x-stageRect.left;
+  const markerY=endpointScreen.y-stageRect.top;
   const pillWidth=value.getBoundingClientRect().width;
   const pillHeight=value.getBoundingClientRect().height;
   const pillLeft=Math.max(4,Math.min(stageRect.width-pillWidth-4,markerX-pillWidth/2));
