@@ -1975,11 +1975,13 @@ document.querySelector('.stage').addEventListener('click',event=>{
  document.getElementById('settingsAction').addEventListener('click',()=>{backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');message.textContent='Резервная копия включает все сохранённые месяцы и настройки баланса.';});
  document.getElementById('closeSettings').addEventListener('click',close);
  backdrop.addEventListener('click',event=>{if(event.target===backdrop)close();});
- document.getElementById('exportData').addEventListener('click',()=>{
+ document.getElementById('exportData').addEventListener('click',async()=>{
   try{
    const data={};
    for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('dashboardPlus'))data[key]=localStorage.getItem(key);}
-   const backup={app:'Dashboard Plus',version:1,exportedAt:new Date().toISOString(),data};
+   let cloudMonths=[];
+   if(window.dashboardPlusCloudExport)cloudMonths=await window.dashboardPlusCloudExport();
+   const backup={app:'Dashboard Plus',version:1,exportedAt:new Date().toISOString(),data,cloudMonths};
    const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
    const url=URL.createObjectURL(blob),link=document.createElement('a');
    link.href=url;link.download='dashboard-plus-backup-'+new Date().toISOString().slice(0,10)+'.json';
@@ -1991,7 +1993,7 @@ document.querySelector('.stage').addEventListener('click',event=>{
  fileInput.addEventListener('change',()=>{
   const file=fileInput.files&&fileInput.files[0];if(!file)return;
   const reader=new FileReader();
-  reader.onload=()=>{
+  reader.onload=async()=>{
    try{
     const backup=JSON.parse(String(reader.result));
     if(!backup||backup.app!=='Dashboard Plus'||backup.version!==1||!backup.data||typeof backup.data!=='object'||Array.isArray(backup.data))throw new Error('Это не резервная копия Dashboard Plus.');
@@ -1999,6 +2001,7 @@ document.querySelector('.stage').addEventListener('click',event=>{
     if(!entries.length||entries.some(([key,value])=>!key.startsWith('dashboardPlus')||typeof value!=='string'))throw new Error('Файл резервной копии повреждён или содержит неподдерживаемые данные.');
     if(!confirm('Импортировать '+entries.length+' записей? Совпадающие данные Dashboard Plus в этом браузере будут заменены.'))return;
     for(const [key,value] of entries)localStorage.setItem(key,value);
+    if(Array.isArray(backup.cloudMonths)&&backup.cloudMonths.length&&window.dashboardPlusCloudImport){message.textContent='Восстанавливаем облачные данные…';await window.dashboardPlusCloudImport(backup.cloudMonths);}
     message.textContent='Данные импортированы. Обновляю календарь…';
     window.dispatchEvent(new CustomEvent('dashboardPlusImportComplete'));
     setTimeout(()=>location.reload(),1200);
@@ -2021,6 +2024,17 @@ document.querySelector('.stage').addEventListener('click',event=>{
  const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
  if(!client){authLayer.hidden=false;status.textContent='Не удалось загрузить авторизацию. Проверьте интернет.';return;}
  let cloudReady=false, cloudUserId=null;
+ window.dashboardPlusCloudExport=async()=>{
+  if(!cloudReady||!cloudUserId)return [];
+  const {data,error}=await client.from('finance_months').select('year,month,daily_amounts,opening_balance,transactions,updated_at').eq('user_id',cloudUserId);
+  if(error)throw error;return Array.isArray(data)?data:[];
+ };
+ window.dashboardPlusCloudImport=async(rows)=>{
+  if(!cloudReady||!cloudUserId)throw new Error('Войдите в аккаунт, чтобы восстановить облачную копию.');
+  const payload=rows.map(row=>({user_id:cloudUserId,year:Number(row.year),month:Number(row.month),daily_amounts:row.daily_amounts,opening_balance:row.opening_balance,transactions:row.transactions||[]}));
+  if(payload.some(row=>!Number.isInteger(row.year)||!Number.isInteger(row.month)||row.month<1||row.month>12||!Array.isArray(row.daily_amounts)))throw new Error('В облачной копии обнаружены некорректные месяцы.');
+  const {error}=await client.from('finance_months').upsert(payload,{onConflict:'user_id,year,month'});if(error)throw error;
+ };
  const setStatus=t=>status.textContent=t;
  function snapshot(){return {user_id:cloudUserId,year:viewYear,month:viewMonth+1,daily_amounts:amounts.slice(),opening_balance:Number(startingDeposit)||0,transactions:monthTransactions.map(t=>({...t}))};}
  async function pushMonth(){
