@@ -1527,7 +1527,16 @@ function buildMonthDays(){
   btn.addEventListener('contextmenu',event=>event.preventDefault());
   btn.addEventListener('click',()=>{
     if(longPressTriggered){longPressTriggered=false;return;}
-    selectCalendarDate(index);
+    // A normal tap only focuses one date. Editing and range selection require a long press.
+    rangeStartIndex=index;
+    rangeEndIndex=index;
+    rangeMode=false;
+    hasUserDateSelection=true;
+    dateSelectionCleared=false;
+    dateSelectionActive=false;
+    document.querySelector('.stage').classList.remove('date-selection-active');
+    document.querySelector('.deposit-dialog').classList.remove('date-selection-active');
+    choose(index);
   });
   days.appendChild(btn);
   });
