@@ -1118,8 +1118,10 @@ body{color:#f6f5ff!important}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
-</head>
-<body translate="no" class="notranslate">
+<style>
+#cloudAuth{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,18,.88);backdrop-filter:blur(12px);font-family:inherit;color:#f5f8ff}#cloudAuth[hidden]{display:none}#cloudAuth .auth-card{width:min(100%,380px);padding:26px;border:1px solid rgba(200,225,255,.2);border-radius:22px;background:linear-gradient(155deg,#1b2a42,#101a2b);box-shadow:0 20px 70px #0008}#cloudAuth h2{margin:0 0 8px;font-size:23px;font-weight:600}#cloudAuth p{margin:0 0 18px;color:#b8c9df;font-size:14px;line-height:1.45}#cloudAuth label{display:block;margin:12px 0 6px;font-size:13px;color:#d5e4f7}#cloudAuth input{width:100%;height:48px;padding:0 13px;border:1px solid #536985;border-radius:11px;background:#0d1727;color:#fff;font:inherit;font-size:16px}#cloudAuth button{width:100%;height:46px;margin-top:12px;border:0;border-radius:11px;background:linear-gradient(100deg,#13c9ed,#397aff);color:white;font:inherit;font-weight:600}#cloudAuth button.secondary{background:#293b55;border:1px solid #526681}#cloudAuth #authStatus{min-height:20px;margin-top:12px;font-size:13px;color:#a9eaff;overflow-wrap:anywhere}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Войдите, чтобы синхронизировать баланс и операции между устройствами.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
   <div class="month-navigation" aria-label="Month navigation">
     <button class="month-arrow" id="previousMonth" type="button" aria-label="Previous month">‹</button>
@@ -1912,5 +1914,66 @@ document.querySelector('.stage').addEventListener('click',event=>{
   scrollCalendarToToday(true);
 });
 </script>
-</body>
+<script>
+(()=> {
+ const SUPABASE_URL='https://oqxkfueikopfkhcesyaj.supabase.co';
+ const SUPABASE_KEY='sb_publishable_zh00z27Z8t4aJCJtq6vGEw_yK4n4F_S';
+ const ACCOUNT_EMAIL='ubudroman@gmail.com';
+ const authLayer=document.getElementById('cloudAuth'), status=document.getElementById('authStatus');
+ const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+ if(!client){authLayer.hidden=false;status.textContent='Не удалось загрузить авторизацию. Проверьте интернет.';return;}
+ let cloudReady=false;
+ const setStatus=t=>status.textContent=t;
+ function snapshot(){return {year:viewYear,month:viewMonth+1,daily_amounts:amounts.slice(),opening_balance:Number(startingDeposit)||0,transactions:monthTransactions.map(t=>({...t}))};}
+ async function pushMonth(){
+  if(!cloudReady)return;
+  const {error}=await client.from('finance_months').upsert(snapshot(),{onConflict:'user_id,year,month'});
+  if(error){console.error('Cloud save failed',error);setStatus('Ошибка облачного сохранения: '+error.message);}
+  else setStatus('Синхронизация включена · данные сохранены в облаке');
+ }
+ async function pullMonth(){
+  const {data,error}=await client.from('finance_months').select('daily_amounts,opening_balance,transactions').eq('year',viewYear).eq('month',viewMonth+1).maybeSingle();
+  if(error)throw error;
+  if(data){
+   if(Array.isArray(data.daily_amounts)&&data.daily_amounts.length===daysInViewMonth()&&data.daily_amounts.every(Number.isFinite))amounts=data.daily_amounts;
+   if(Number.isFinite(Number(data.opening_balance)))startingDeposit=Number(data.opening_balance);
+   monthTransactions=Array.isArray(data.transactions)?data.transactions:[];
+   localStorage.setItem(monthKey(),JSON.stringify(amounts));localStorage.setItem(monthKey()+'-edited','1');
+   localStorage.setItem(monthKey()+'-transactions',JSON.stringify(monthTransactions));
+   localStorage.setItem(monthKey()+'-openingOverride',String(startingDeposit));
+   days.innerHTML='';buildMonthDays();choose(Math.min(selectedDay,amounts.length-1));
+  }else await pushMonth();
+ }
+ async function activateSession(session){
+  if(!session?.user){authLayer.hidden=false;return;}
+  authLayer.hidden=true;cloudReady=true;
+  try{await pullMonth();setStatus('Синхронизация включена');}
+  catch(error){cloudReady=false;authLayer.hidden=false;setStatus('Не удалось загрузить данные из облака: '+error.message);}
+ }
+ document.getElementById('cloudLogin').addEventListener('click',async()=>{
+  const username=document.getElementById('cloudUsername').value.trim(),password=document.getElementById('cloudPassword').value;
+  if(username!=='roman'||!password){setStatus('Проверьте логин и пароль.');return;}
+  setStatus('Выполняется вход…');
+  const {data,error}=await client.auth.signInWithPassword({email:ACCOUNT_EMAIL,password});
+  if(error){setStatus('Не удалось войти: '+error.message);return;} await activateSession(data.session);
+ });
+ document.getElementById('cloudSignup').addEventListener('click',async()=>{
+  const username=document.getElementById('cloudUsername').value.trim(),password=document.getElementById('cloudPassword').value;
+  if(username!=='roman'||password.length<6){setStatus('Логин должен быть roman, пароль — не менее 6 символов.');return;}
+  setStatus('Создаём аккаунт…');
+  const {data,error}=await client.auth.signUp({email:ACCOUNT_EMAIL,password,options:{data:{username:'roman'}}});
+  if(error){setStatus('Не удалось создать аккаунт: '+error.message);return;}
+  if(data.session)await activateSession(data.session);
+  else setStatus('Аккаунт создан. Подтвердите адрес по ссылке в письме от Supabase, затем войдите.');
+ });
+ const originalSave=saveMonthData;
+ saveMonthData=function(){const ok=originalSave();if(ok)pushMonth();return ok;};
+ const originalTransactions=saveMonthTransactions;
+ saveMonthTransactions=function(){originalTransactions();pushMonth();};
+ const originalChange=changeMonth;
+ changeMonth=function(offset){originalChange(offset);if(cloudReady)pullMonth().catch(error=>setStatus('Ошибка загрузки месяца: '+error.message));};
+ client.auth.getSession().then(({data})=>activateSession(data.session));
+ client.auth.onAuthStateChange((_event,session)=>{if(session)activateSession(session);else{cloudReady=false;authLayer.hidden=false;}});
+})();
+</script></body>
 </html>
