@@ -751,11 +751,7 @@ body{color:#f6f5ff!important}
   background:rgba(185,237,0,.18)!important;border:1px solid rgba(202,255,0,.58)!important;
   border-radius:999px!important;color:#f2ffc5!important;box-shadow:0 0 13px rgba(202,255,0,.16)!important;
 }
-.daily-goal{
-  position:absolute;left:25%;top:40.4%;width:50%;z-index:3;text-align:center;
-  color:rgba(229,226,238,.72);font-size:clamp(12px,3vw,18px);font-weight:400;white-space:nowrap;
-}
-.daily-goal:before,.daily-goal:after{content:"";display:inline-block;width:16%;height:1px;vertical-align:middle;margin:0 10px;background:rgba(222,220,235,.35)}
+
 .bottom-actions{
   position:absolute;left:4.9%;right:4.9%;top:76.8%;z-index:5;
   display:grid;grid-template-columns:1fr 1fr;gap:3.1%;align-items:center;
@@ -788,7 +784,7 @@ body{color:#f6f5ff!important}
   .month-navigation{top:5.3%!important}
   .chart{top:13.7%!important;height:15.8%!important}
   .days-window{top:31.8%!important;height:8.1%!important}
-  .daily-goal{top:40.9%!important}
+
   .bottom-actions{top:76.8%!important;left:4.9%;right:4.9%;gap:3.1%}
   .action-button{height:11.7vw;min-height:68px;gap:2.15vw;padding:0 6px;font-size:3.75vw}
   .action-svg{width:5.6vw;height:5.6vw}
@@ -815,8 +811,7 @@ body{color:#f6f5ff!important}
 .day .date{font-size:clamp(20px,4.3vw,30px)!important;margin-bottom:2px!important}
 .day.selected .date{width:clamp(52px,10vw,70px)!important;height:clamp(40px,7.4vw,52px)!important;min-width:clamp(52px,10vw,70px)!important;min-height:clamp(40px,7.4vw,52px)!important}
 .day .amount{font-size:clamp(11px,2.4vw,16px)!important}
-.daily-goal{top:38.4%!important;font-size:clamp(13px,2.8vw,18px)!important}
-.daily-goal:before,.daily-goal:after{width:13%!important}
+
 .stage:after{top:42%!important;height:42%!important;transform:perspective(250px) rotateX(57deg) scaleX(1.12)!important}
 .bottom-actions{top:76.7%!important;left:6.5%!important;right:6.5%!important;gap:9px!important}
 .action-button{height:clamp(48px,9.5vw,66px)!important;font-size:clamp(10px,2.7vw,16px)!important}
@@ -825,7 +820,7 @@ body{color:#f6f5ff!important}
  .month-navigation{top:5.1%!important}
  .chart{top:14.4%!important;height:11.2%!important}
  .days-window{top:28.6%!important;height:8.1%!important}
- .daily-goal{top:38.4%!important}
+
  .bottom-actions{top:76.7%!important;left:4%!important;right:4%!important;gap:6px!important}
  .action-button{height:48px!important;font-size:10px!important}
 }
@@ -899,13 +894,13 @@ body{color:#f6f5ff!important}
   border-radius:6px!important;
 }
 #transactionPoints{overflow:visible!important}
-.daily-goal{top:38.8%!important;z-index:3!important}
+
 @media(max-width:420px){
  .days-window{left:7%!important;right:7%!important;width:86%!important;top:28.6%!important;height:9.6%!important}
  .days{gap:1.45vw!important}
  .day{flex-basis:10.8vw!important;width:10.8vw!important;min-width:10.8vw!important;max-width:10.8vw!important}
  .day.selected .date{width:10.5vw!important;height:7.5vw!important;min-width:10.5vw!important;min-height:7.5vw!important}
- .daily-goal{top:38.8%!important}
+
  .forecast-value{right:3.5%!important;top:21.7%!important;font-size:12px!important}
 }
 
@@ -966,14 +961,14 @@ body{color:#f6f5ff!important}
 .day.dim{opacity:.36!important}
 .day.dim > .weekday,.day.dim > .date{color:rgba(231,230,239,.48)!important}
 .forecast-value{top:21.4%!important;right:4%!important;left:auto!important;z-index:8!important}
-.daily-goal{top:39.2%!important}
+
 @media(max-width:420px){
  .days-window{top:28.7%!important;height:9.1%!important}
  .day > .weekday{height:19px!important;min-height:19px!important;margin-bottom:5px!important;font-size:12px!important}
  .day > .date{height:38px!important;min-height:38px!important;font-size:23px!important}
  .day.selected > .date{width:10.2vw!important;min-width:10.2vw!important;height:7.5vw!important;min-height:7.5vw!important}
  .day > .amount{height:17px!important;min-height:17px!important;font-size:12px!important}
- .daily-goal{top:39.2%!important}
+
 }
 
 /* Final mobile calendar correction: seven equal columns, fixed vertical rhythm */
@@ -1053,7 +1048,7 @@ body{color:#f6f5ff!important}
   background:rgba(9,8,18,.7)!important;padding:2px 5px!important;
   z-index:8!important;
 }
-.daily-goal{top:38.8%!important}
+
 @media(max-width:420px){
  .days-window{left:5.5%!important;right:5.5%!important;width:89%!important;top:28.5%!important;height:9.6%!important}
  .day > .weekday{font-size:11px!important;margin-bottom:5px!important}
@@ -1061,7 +1056,7 @@ body{color:#f6f5ff!important}
  .day.selected > .date{width:clamp(46px,10vw,54px)!important;min-width:clamp(46px,10vw,54px)!important}
  .day > .amount{font-size:11px!important}
  .day > .transactions{top:80px!important}
- .daily-goal{top:38.8%!important}
+
 }
 
 /* Restore horizontal date browsing: the month strip is wider than its viewport */
@@ -1162,7 +1157,7 @@ body{color:#f6f5ff!important}
     <span>Редактировать</span>
     <span class="edit-selection-arrow" aria-hidden="true">↗</span>
   </button>
-  <div class="daily-goal" id="dailyGoal">Today's goal: $15</div>
+
   <div class="bottom-actions" aria-label="Dashboard actions">
     <button type="button" id="topUpAction" class="action-button"><svg class="action-svg plus-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5v54M5 32h54"/></svg><span>Пополнить</span></button>
     <button type="button" id="withdrawAction" class="action-button withdraw-action"><svg class="action-svg transfer-svg" viewBox="0 0 72 64" aria-hidden="true"><path d="M22 57V8m-13 13L22 8l13 13M50 7v49m-13-13 13 13 13-13"/></svg><span>Вывести</span></button>
@@ -1666,8 +1661,6 @@ function selectCalendarDate(i){
 }
 function choose(i){
   selectedDay=i;
-  const goal=document.getElementById('dailyGoal');
-  if(goal)goal.textContent="Today's goal: "+(amounts[i]<0?"—":String.fromCharCode(36)+String(amounts[i]));
   renderDateSelection();
   // Refresh each visible daily amount immediately after in-memory edits.
   [...days.children].forEach((day,index)=>{
