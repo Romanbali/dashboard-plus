@@ -1274,8 +1274,8 @@ function openDepositEditor(showDateSelection=false){
   depositBackdrop.classList.add('open');
   depositBackdrop.setAttribute('aria-hidden','false');
   updateVisibleViewport();
-  (transactionOnlyMode?document.getElementById('transactionAmount'):(showDateSelection?periodAmountInput:depositInput)).focus();
-  requestAnimationFrame(()=>{
+  const firstField=transactionOnlyMode?document.getElementById('transactionAmount'):(showDateSelection?periodAmountInput:depositInput);
+  requestAnimationFrame(()=>{if(depositBackdrop.classList.contains('open'))firstField.focus();
     updateVisibleViewport();
     const dialog=document.querySelector('.deposit-dialog');
     if(dialog) dialog.scrollTop=0;
@@ -1299,8 +1299,8 @@ document.getElementById('topUpAction').addEventListener('click',()=>{
   transactionDateInput.value=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(selectedDay+1).padStart(2,'0');
   transactionDateInput.min=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-01';
   transactionDateInput.max=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(daysInViewMonth()).padStart(2,'0');
-  openDepositEditor(false);
   document.querySelector('.deposit-dialog').classList.add('topup-mode');
+  openDepositEditor(false);
 });
 document.getElementById('withdrawAction').addEventListener('click',()=>{
   transactionOnlyMode=true;
@@ -1309,8 +1309,8 @@ document.getElementById('withdrawAction').addEventListener('click',()=>{
   transactionDateInput.value=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(selectedDay+1).padStart(2,'0');
   transactionDateInput.min=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-01';
   transactionDateInput.max=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(daysInViewMonth()).padStart(2,'0');
-  openDepositEditor(false);
   document.querySelector('.deposit-dialog').classList.add('topup-mode');
+  openDepositEditor(false);
 });
 document.getElementById('cancelDeposit').addEventListener('click',closeDepositEditor);
 depositBackdrop.addEventListener('click',event=>{if(event.target===depositBackdrop)closeDepositEditor();});
