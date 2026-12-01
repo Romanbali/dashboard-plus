@@ -1504,17 +1504,21 @@ function buildMonthDays(){
     pointerStart={x:event.clientX,y:event.clientY};
     clearTimeout(longPressTimer);
     longPressTimer=setTimeout(()=>{
-      // Press and hold a date to open its amount editor directly.
-      if(dateSelectionActive||depositBackdrop.classList.contains('open')) return;
+      // Long press enters date-selection mode; the edit button opens the editor.
+      if(depositBackdrop.classList.contains('open')) return;
       longPressTriggered=true;
-      rangeStartIndex=index;
-      rangeEndIndex=index;
-      rangeMode=false;
-      hasUserDateSelection=true;
-      dateSelectionCleared=false;
-      selectedDay=index;
-      choose(index);
-      openDepositEditor(true);
+      if(!dateSelectionActive){
+        rangeStartIndex=index;
+        rangeEndIndex=index;
+        rangeMode=false;
+        hasUserDateSelection=true;
+        dateSelectionCleared=false;
+        dateSelectionActive=true;
+        document.querySelector('.stage').classList.add('date-selection-active');
+        document.querySelector('.deposit-dialog').classList.add('date-selection-active');
+        choose(index);
+        syncEditorDateFields();
+      }
     },550);
   });
   const cancelLongPress=()=>{clearTimeout(longPressTimer);longPressTimer=null;};
@@ -1527,15 +1531,16 @@ function buildMonthDays(){
   btn.addEventListener('contextmenu',event=>event.preventDefault());
   btn.addEventListener('click',()=>{
     if(longPressTriggered){longPressTriggered=false;return;}
-    // A normal tap only focuses one date. Editing and range selection require a long press.
+    // Taps select dates only after long press has activated selection mode.
+    if(dateSelectionActive){
+      selectCalendarDate(index);
+      return;
+    }
     rangeStartIndex=index;
     rangeEndIndex=index;
     rangeMode=false;
     hasUserDateSelection=true;
     dateSelectionCleared=false;
-    dateSelectionActive=false;
-    document.querySelector('.stage').classList.remove('date-selection-active');
-    document.querySelector('.deposit-dialog').classList.remove('date-selection-active');
     choose(index);
   });
   days.appendChild(btn);
