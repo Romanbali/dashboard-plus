@@ -1321,7 +1321,7 @@ document.getElementById('addTransaction').addEventListener('click',()=>{
   let day=Math.max(0,Math.min(amounts.length-1,selectedDay));
   if(transactionOnlyMode){
     const picked=transactionDateInput.value;
-    const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(picked);
+    const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(picked);
     if(!match||Number(match[1])!==viewYear||Number(match[2])!==viewMonth+1){transactionDateInput.focus();return;}
     day=Number(match[3])-1;
     if(day<0||day>=amounts.length){transactionDateInput.focus();return;}
