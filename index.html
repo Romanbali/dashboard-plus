@@ -35,6 +35,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .pill:active{filter:brightness(1.12)}
 .deposit-backdrop{position:fixed;left:0;right:0;top:var(--visible-top,0px);height:var(--visible-height,100dvh);bottom:auto;z-index:20;display:none;align-items:center;justify-content:center;padding:12px 16px;background:rgba(0,13,49,.62);backdrop-filter:blur(8px);overflow:hidden;overscroll-behavior:contain}
 .deposit-backdrop.open{display:flex}
+.quick-transaction-backdrop{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
+.quick-transaction-backdrop.open{display:flex}
+.quick-transaction-dialog{width:min(100%,380px);padding:24px;border:1px solid rgba(190,255,0,.55);border-radius:22px;background:#10101b;box-shadow:0 20px 70px rgba(0,0,0,.65);color:#fff}
+.quick-transaction-dialog h2{margin:0 0 20px;font-size:22px;font-weight:600}
+.quick-transaction-dialog label{display:block;margin:14px 0 7px;color:#d9d9e2;font-size:14px}
+.quick-transaction-dialog input{display:block;width:100%;height:50px;padding:0 12px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:#20202b;color:#fff;font:inherit;font-size:18px;color-scheme:dark}
+.quick-transaction-dialog #quickTransactionError{min-height:18px;margin:10px 0;color:#ffad8c;font-size:13px}
+.quick-transaction-actions{display:flex;gap:10px}
+.quick-transaction-actions button{flex:1;min-height:48px;border:1px solid #caff00;border-radius:14px;background:transparent;color:#fff;font:inherit}
+.quick-transaction-actions #quickTransactionSave{background:#caff00;color:#111;border-color:#caff00;font-weight:700}
+
 .deposit-backdrop{z-index:9999;touch-action:pan-y}
 .deposit-dialog{position:relative;z-index:1;touch-action:pan-y}
 .deposit-dialog{width:min(100%,360px);max-height:calc(var(--visible-height, 100dvh) - 24px);overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 0;border:1px solid rgba(210,230,255,.2);border-radius:22px;background:linear-gradient(155deg,#174d9d,#07327e);box-shadow:0 18px 60px rgba(0,0,0,.38);color:#f5f8ff;flex:0 0 auto;scrollbar-width:none}
@@ -1195,6 +1206,20 @@ body{color:#f6f5ff!important}
   <p class="settings-message" id="settingsMessage">Резервная копия включает все сохранённые месяцы и настройки баланса.</p>
  </section>
 </div>
+<div class="quick-transaction-backdrop" id="quickTransactionBackdrop" aria-hidden="true">
+ <section class="quick-transaction-dialog" role="dialog" aria-modal="true" aria-labelledby="quickTransactionTitle">
+  <h2 id="quickTransactionTitle">Операция</h2>
+  <label for="quickTransactionAmount">Сумма ($)</label>
+  <input id="quickTransactionAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Например, 50">
+  <label for="quickTransactionDate">Дата операции</label>
+  <input id="quickTransactionDate" type="date">
+  <p id="quickTransactionError" role="status"></p>
+  <div class="quick-transaction-actions">
+   <button type="button" id="quickTransactionCancel">Отмена</button>
+   <button type="button" id="quickTransactionSave">Сохранить</button>
+  </div>
+ </section>
+</div>
 <div class="deposit-backdrop" id="depositBackdrop" aria-hidden="true">
   <section class="deposit-dialog" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
     <h2 id="depositTitle">Edit balance</h2>
@@ -1289,26 +1314,47 @@ function closeDepositEditor(){
 }
 value.addEventListener('click',()=>openDepositEditor(false));
 document.getElementById('editSelectionButton').addEventListener('click',()=>openDepositEditor(true));
-document.getElementById('topUpAction').addEventListener('click',()=>{
-  transactionOnlyMode=true;
-  document.getElementById('transactionType').value='deposit';
-  document.getElementById('transactionAmount').value='';
-  const date=new Date(viewYear,viewMonth,selectedDay+1);
-  transactionDateInput.value=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(selectedDay+1).padStart(2,'0');
-  transactionDateInput.min=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-01';
-  transactionDateInput.max=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(daysInViewMonth()).padStart(2,'0');
-  document.querySelector('.deposit-dialog').classList.add('topup-mode');
-  openDepositEditor(false);
-});
-document.getElementById('withdrawAction').addEventListener('click',()=>{
-  transactionOnlyMode=true;
-  document.getElementById('transactionType').value='withdrawal';
-  document.getElementById('transactionAmount').value='';
-  transactionDateInput.value=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(selectedDay+1).padStart(2,'0');
-  transactionDateInput.min=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-01';
-  transactionDateInput.max=viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(daysInViewMonth()).padStart(2,'0');
-  document.querySelector('.deposit-dialog').classList.add('topup-mode');
-  openDepositEditor(false);
+const quickTransactionBackdrop=document.getElementById('quickTransactionBackdrop');
+const quickTransactionAmount=document.getElementById('quickTransactionAmount');
+const quickTransactionDate=document.getElementById('quickTransactionDate');
+let quickTransactionType='deposit';
+function openQuickTransaction(type){
+  quickTransactionType=type;
+  document.getElementById('quickTransactionTitle').textContent=type==='deposit'?'Пополнить баланс':'Вывести средства';
+  quickTransactionAmount.value='';
+  document.getElementById('quickTransactionError').textContent='';
+  const day=String(selectedDay+1).padStart(2,'0');
+  const month=String(viewMonth+1).padStart(2,'0');
+  quickTransactionDate.value=viewYear+'-'+month+'-'+day;
+  quickTransactionDate.min=viewYear+'-'+month+'-01';
+  quickTransactionDate.max=viewYear+'-'+month+'-'+String(daysInViewMonth()).padStart(2,'0');
+  quickTransactionBackdrop.classList.add('open');
+  quickTransactionBackdrop.setAttribute('aria-hidden','false');
+}
+function closeQuickTransaction(){
+  quickTransactionBackdrop.classList.remove('open');
+  quickTransactionBackdrop.setAttribute('aria-hidden','true');
+}
+document.getElementById('topUpAction').addEventListener('click',()=>openQuickTransaction('deposit'));
+document.getElementById('withdrawAction').addEventListener('click',()=>openQuickTransaction('withdrawal'));
+document.getElementById('quickTransactionCancel').addEventListener('click',closeQuickTransaction);
+quickTransactionBackdrop.addEventListener('click',event=>{if(event.target===quickTransactionBackdrop)closeQuickTransaction();});
+document.querySelector('.quick-transaction-dialog').addEventListener('click',event=>event.stopPropagation());
+document.getElementById('quickTransactionSave').addEventListener('click',()=>{
+  const amount=Math.round(Number(quickTransactionAmount.value)*100)/100;
+  const picked=quickTransactionDate.value;
+  const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(picked);
+  const error=document.getElementById('quickTransactionError');
+  if(!Number.isFinite(amount)||amount<=0){error.textContent='Укажи сумму больше нуля.';return;}
+  if(!match||Number(match[1])!==viewYear||Number(match[2])!==viewMonth+1){error.textContent='Выбери дату текущего месяца.';return;}
+  const day=Number(match[3])-1;
+  if(day<0||day>=amounts.length){error.textContent='Некорректная дата.';return;}
+  monthTransactions.push({day,type:quickTransactionType,amount});
+  saveMonthTransactions();
+  closeQuickTransaction();
+  choose(day);
+  const hint=document.getElementById('transactionHint');
+  if(hint)hint.textContent=(quickTransactionType==='deposit'?'Пополнение':'Вывод')+' сохранено: день '+(day+1)+', $'+amount.toFixed(2);
 });
 document.getElementById('cancelDeposit').addEventListener('click',closeDepositEditor);
 document.querySelector('.deposit-dialog').addEventListener('click',event=>event.stopPropagation());
