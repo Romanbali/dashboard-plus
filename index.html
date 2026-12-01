@@ -1337,17 +1337,23 @@ depositInput.addEventListener('keydown',event=>{
   if(event.key==='Enter')document.getElementById('saveDeposit').click();
   if(event.key==='Escape')closeDepositEditor();
 });
-let viewYear=2026;
-let viewMonth=10;
+function baliDateParts(){
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Makassar',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+  const get=type=>Number(parts.find(part=>part.type===type).value);
+  return {year:get('year'),month:get('month')-1,day:get('day')};
+}
+const initialBaliDate=baliDateParts();
+let viewYear=initialBaliDate.year;
+let viewMonth=initialBaliDate.month;
 const novemberSeed=[15,15,15,15,-105,30,30,30,30,-93,30,-109,30,30,30,30,-95,15,15,15,15,15,15,15,15,15,15,15,15,15];
 let amounts=[];
-let todayDate=new Date().getDate();
+let todayDate=initialBaliDate.day;
 let todayIndex=0;
 function monthKey(year=viewYear,month=viewMonth){return 'dashboardPlusDailyAmounts-'+year+'-'+String(month+1).padStart(2,'0');}
 function monthLabel(year=viewYear,month=viewMonth){return new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'}).format(new Date(year,month,1));}
 function daysInViewMonth(){return new Date(viewYear,viewMonth+1,0).getDate();}
-function isCurrentViewMonth(){const now=new Date();return now.getFullYear()===viewYear&&now.getMonth()===viewMonth;}
-function isFutureDate(index){const now=new Date();return new Date(viewYear,viewMonth,index+1)>new Date(now.getFullYear(),now.getMonth(),now.getDate());}
+function isCurrentViewMonth(){const now=baliDateParts();return now.year===viewYear&&now.month===viewMonth;}
+function isFutureDate(index){const now=baliDateParts();return Date.UTC(viewYear,viewMonth,index+1)>Date.UTC(now.year,now.month,now.day);}
 function loadMonthData(){
   const count=daysInViewMonth();
   const key=monthKey();
@@ -1367,7 +1373,8 @@ function loadMonthData(){
       localStorage.setItem(key+'-edited','1');
     }else amounts=Array(count).fill(0);
   }catch(error){amounts=(viewYear===2026&&viewMonth===10?novemberSeed.slice(0,count):Array(count).fill(0));}
-  todayDate=isCurrentViewMonth()?new Date().getDate():(new Date(viewYear,viewMonth,1)<new Date(new Date().getFullYear(),new Date().getMonth(),1)?count:1);
+  const now=baliDateParts();
+  todayDate=isCurrentViewMonth()?now.day:(Date.UTC(viewYear,viewMonth,1)<Date.UTC(now.year,now.month,1)?count:1);
   todayIndex=Math.max(0,Math.min(count-1,todayDate-1));
   try{
     localStorage.setItem(key,JSON.stringify(amounts));
@@ -1973,6 +1980,13 @@ document.querySelector('.stage').addEventListener('click',event=>{
  saveMonthTransactions=function(){originalTransactions();pushMonth();};
  const originalChange=changeMonth;
  changeMonth=function(offset){originalChange(offset);if(cloudReady)pullMonth().catch(error=>setStatus('Ошибка загрузки месяца: '+error.message));};
+ function syncCalendarToBaliMonth(){
+  const now=baliDateParts();
+  const delta=(now.year-viewYear)*12+(now.month-viewMonth);
+  if(delta!==0)changeMonth(delta);
+ }
+ syncCalendarToBaliMonth();
+ setInterval(syncCalendarToBaliMonth,60000);
  client.auth.getSession().then(({data})=>activateSession(data.session));
  client.auth.onAuthStateChange((_event,session)=>{if(session)activateSession(session);else{cloudReady=false;cloudUserId=null;authLayer.hidden=false;}});
 })();
