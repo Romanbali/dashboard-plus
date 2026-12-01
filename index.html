@@ -9,7 +9,7 @@
 <meta name="google" content="notranslate">
 <meta http-equiv="Content-Language" content="en">
 <meta name="theme-color" content="#0b1423">
-<title>November 2026</title>
+<title>Dashboard Plus</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#022b80}
@@ -1125,7 +1125,7 @@ body{color:#f6f5ff!important}
 <main class="stage" aria-label="Monthly earnings dashboard">
   <div class="month-navigation" aria-label="Month navigation">
     <button class="month-arrow" id="previousMonth" type="button" aria-label="Previous month">‹</button>
-    <h1 class="month" id="monthTitle">November 2026</h1>
+    <h1 class="month" id="monthTitle"></h1>
     <button class="month-arrow" id="nextMonth" type="button" aria-label="Next month">›</button>
   </div>
   <div class="chart">
@@ -1820,6 +1820,7 @@ function changeMonth(offset){
   document.querySelector('.stage').classList.remove('date-selection-active');
   days.innerHTML='';
   document.getElementById('monthTitle').textContent=monthLabel();
+  document.title=monthLabel()+' · Dashboard Plus';
   const previousMonthButton=document.getElementById('previousMonth');
   previousMonthButton.disabled=(viewYear===2026&&viewMonth===9);
   previousMonthButton.setAttribute('aria-disabled',String(previousMonthButton.disabled));
@@ -1985,6 +1986,8 @@ document.querySelector('.stage').addEventListener('click',event=>{
   const delta=(now.year-viewYear)*12+(now.month-viewMonth);
   if(delta!==0)changeMonth(delta);
  }
+ document.getElementById('monthTitle').textContent=monthLabel();
+ document.title=monthLabel()+' · Dashboard Plus';
  syncCalendarToBaliMonth();
  setInterval(syncCalendarToBaliMonth,60000);
  client.auth.getSession().then(({data})=>activateSession(data.session));
