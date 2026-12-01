@@ -1343,11 +1343,11 @@ document.querySelector('.quick-transaction-dialog').addEventListener('click',eve
 document.getElementById('quickTransactionSave').addEventListener('click',()=>{
   const amount=Math.round(Number(quickTransactionAmount.value)*100)/100;
   const picked=quickTransactionDate.value;
-  const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(picked);
+  const dateParts=picked.split('-').map(Number);
   const error=document.getElementById('quickTransactionError');
   if(!Number.isFinite(amount)||amount<=0){error.textContent='Укажи сумму больше нуля.';return;}
-  if(!match||Number(match[1])!==viewYear||Number(match[2])!==viewMonth+1){error.textContent='Выбери дату текущего месяца.';return;}
-  const day=Number(match[3])-1;
+  if(dateParts.length!==3||dateParts[0]!==viewYear||dateParts[1]!==viewMonth+1){error.textContent='Выбери дату текущего месяца.';return;}
+  const day=dateParts[2]-1;
   if(day<0||day>=amounts.length){error.textContent='Некорректная дата.';return;}
   monthTransactions.push({day,type:quickTransactionType,amount});
   saveMonthTransactions();
