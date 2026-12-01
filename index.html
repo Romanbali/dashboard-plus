@@ -1922,9 +1922,9 @@ document.querySelector('.stage').addEventListener('click',event=>{
  const authLayer=document.getElementById('cloudAuth'), status=document.getElementById('authStatus');
  const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
  if(!client){authLayer.hidden=false;status.textContent='Не удалось загрузить авторизацию. Проверьте интернет.';return;}
- let cloudReady=false;
+ let cloudReady=false, cloudUserId=null;
  const setStatus=t=>status.textContent=t;
- function snapshot(){return {year:viewYear,month:viewMonth+1,daily_amounts:amounts.slice(),opening_balance:Number(startingDeposit)||0,transactions:monthTransactions.map(t=>({...t}))};}
+ function snapshot(){return {user_id:cloudUserId,year:viewYear,month:viewMonth+1,daily_amounts:amounts.slice(),opening_balance:Number(startingDeposit)||0,transactions:monthTransactions.map(t=>({...t}))};}
  async function pushMonth(){
   if(!cloudReady)return;
   const {error}=await client.from('finance_months').upsert(snapshot(),{onConflict:'user_id,year,month'});
@@ -1946,7 +1946,7 @@ document.querySelector('.stage').addEventListener('click',event=>{
  }
  async function activateSession(session){
   if(!session?.user){authLayer.hidden=false;return;}
-  authLayer.hidden=true;cloudReady=true;
+  authLayer.hidden=true;cloudReady=true;cloudUserId=session.user.id;
   try{await pullMonth();setStatus('Синхронизация включена');}
   catch(error){cloudReady=false;authLayer.hidden=false;setStatus('Не удалось загрузить данные из облака: '+error.message);}
  }
@@ -1973,7 +1973,7 @@ document.querySelector('.stage').addEventListener('click',event=>{
  const originalChange=changeMonth;
  changeMonth=function(offset){originalChange(offset);if(cloudReady)pullMonth().catch(error=>setStatus('Ошибка загрузки месяца: '+error.message));};
  client.auth.getSession().then(({data})=>activateSession(data.session));
- client.auth.onAuthStateChange((_event,session)=>{if(session)activateSession(session);else{cloudReady=false;authLayer.hidden=false;}});
+ client.auth.onAuthStateChange((_event,session)=>{if(session)activateSession(session);else{cloudReady=false;cloudUserId=null;authLayer.hidden=false;}});
 })();
 </script></body>
 </html>
