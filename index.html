@@ -35,6 +35,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .pill:active{filter:brightness(1.12)}
 .deposit-backdrop{position:fixed;left:0;right:0;top:var(--visible-top,0px);height:var(--visible-height,100dvh);bottom:auto;z-index:20;display:none;align-items:center;justify-content:center;padding:12px 16px;background:rgba(0,13,49,.62);backdrop-filter:blur(8px);overflow:hidden;overscroll-behavior:contain}
 .deposit-backdrop.open{display:flex}
+.deposit-backdrop{z-index:9999;touch-action:pan-y}
+.deposit-dialog{position:relative;z-index:1;touch-action:pan-y}
 .deposit-dialog{width:min(100%,360px);max-height:calc(var(--visible-height, 100dvh) - 24px);overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 0;border:1px solid rgba(210,230,255,.2);border-radius:22px;background:linear-gradient(155deg,#174d9d,#07327e);box-shadow:0 18px 60px rgba(0,0,0,.38);color:#f5f8ff;flex:0 0 auto;scrollbar-width:none}
 @supports not (height:100dvh){.deposit-dialog{max-height:calc(var(--visible-height, 100vh) - 32px)}}
 .deposit-dialog h2{margin:0 0 7px;font-size:21px;font-weight:500}
@@ -1273,15 +1275,11 @@ function openDepositEditor(showDateSelection=false){
   depositInput.value=String(points[selectedDay+1].balance);
   depositBackdrop.classList.add('open');
   depositBackdrop.setAttribute('aria-hidden','false');
-  updateVisibleViewport();
-  const firstField=transactionOnlyMode?document.getElementById('transactionAmount'):(showDateSelection?periodAmountInput:depositInput);
-  requestAnimationFrame(()=>{if(depositBackdrop.classList.contains('open'))firstField.focus();
-    updateVisibleViewport();
-    const dialog=document.querySelector('.deposit-dialog');
-    if(dialog) dialog.scrollTop=0;
-  });
-  setTimeout(()=>updateVisibleViewport(),250);
-  setTimeout(()=>updateVisibleViewport(),500);
+  // Do not autofocus an input when opening a modal on mobile.
+  // The virtual keyboard changes visualViewport and was causing the modal
+  // to jump/vanish on some Android browsers.
+  const dialog=document.querySelector('.deposit-dialog');
+  if(dialog) dialog.scrollTop=0;
 }
 function closeDepositEditor(){
   depositBackdrop.classList.remove('open');
@@ -1313,6 +1311,7 @@ document.getElementById('withdrawAction').addEventListener('click',()=>{
   openDepositEditor(false);
 });
 document.getElementById('cancelDeposit').addEventListener('click',closeDepositEditor);
+document.querySelector('.deposit-dialog').addEventListener('click',event=>event.stopPropagation());
 depositBackdrop.addEventListener('click',event=>{if(event.target===depositBackdrop)closeDepositEditor();});
 
 document.getElementById('addTransaction').addEventListener('click',()=>{
