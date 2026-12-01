@@ -769,6 +769,18 @@ body{color:#f6f5ff!important}
   border:2px solid #cfff00;box-shadow:none;
 }
 .bottom-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.settings-backdrop{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(10px)}
+.settings-backdrop.open{display:flex}
+.settings-dialog{width:min(100%,390px);padding:22px;border:1px solid rgba(207,255,0,.24);border-radius:22px;background:#14141f;color:#f8f7fb;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.settings-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.settings-heading h2{margin:0;font-size:23px;font-weight:550}
+.settings-heading button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:26px}
+.settings-section-title{margin-bottom:10px;color:#cfff00;font-size:12px;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
+.settings-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 13px;margin:8px 0;border:1px solid rgba(255,255,255,.11);border-radius:14px;background:rgba(255,255,255,.045);color:#fff;text-align:left;font:inherit}
+.settings-row b{display:block;font-size:15px;font-weight:550}
+.settings-row small{display:block;margin-top:4px;color:rgba(255,255,255,.58);font-size:12px;line-height:1.35}
+.settings-row-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:rgba(207,255,0,.12);color:#cfff00;font-size:22px}
+.settings-message{margin:14px 2px 0;color:rgba(255,255,255,.56);font-size:12px;line-height:1.45}
 .settings-action{width:clamp(48px,9.5vw,66px);height:clamp(48px,9.5vw,66px);padding:0;display:grid;place-items:center;border:2px solid #cfff00;border-radius:50%;background:#08080b;color:#cfff00;box-shadow:none;cursor:pointer}
 .settings-action svg{width:54%;height:54%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .settings-action:active{filter:brightness(1.2);transform:scale(.96)}
@@ -1169,6 +1181,16 @@ body{color:#f6f5ff!important}
     <button type="button" id="settingsAction" class="settings-action" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.1 1.9-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.2 1.5h-2.2l-.4-1.4a7.8 7.8 0 0 1-1.8 0l-.8 1.2-1.9-1.1.5-1.4a7.8 7.8 0 0 1-.9-1.6l-1.5-.2v-2.2l1.4-.4a7.8 7.8 0 0 1 0-1.8l-1.2-.8 1.1-1.9 1.4.5a7.8 7.8 0 0 1 1.6-.9l.2-1.5h2.2l.4 1.4a7.8 7.8 0 0 1 1.8 0l.8-1.2 1.9 1.1-.5 1.4a7.8 7.8 0 0 1 .9 1.6l1.5.2v2.2l-1.4.4a7.8 7.8 0 0 1 0 1.8Z"/></svg></button>
   </div>
 </main>
+<div class="settings-backdrop" id="settingsBackdrop" aria-hidden="true">
+ <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="settings-heading"><h2 id="settingsTitle">Настройки</h2><button type="button" id="closeSettings" aria-label="Закрыть">×</button></div>
+  <div class="settings-section-title">Данные</div>
+  <button type="button" class="settings-row" id="exportData"><span><b>Экспорт данных</b><small>Скачать резервную копию календаря и операций</small></span><span class="settings-row-icon">↓</span></button>
+  <button type="button" class="settings-row" id="importData"><span><b>Импорт данных</b><small>Восстановить данные из резервной копии</small></span><span class="settings-row-icon">↑</span></button>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <p class="settings-message" id="settingsMessage">Резервная копия включает все сохранённые месяцы и настройки баланса.</p>
+ </section>
+</div>
 <div class="deposit-backdrop" id="depositBackdrop" aria-hidden="true">
   <section class="deposit-dialog" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
     <h2 id="depositTitle">Edit balance</h2>
@@ -1945,6 +1967,51 @@ document.querySelector('.stage').addEventListener('click',event=>{
 });
 </script>
 <script>
+(()=>{
+ const backdrop=document.getElementById('settingsBackdrop');
+ const message=document.getElementById('settingsMessage');
+ const fileInput=document.getElementById('importFile');
+ const close=()=>{backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');};
+ document.getElementById('settingsAction').addEventListener('click',()=>{backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');message.textContent='Резервная копия включает все сохранённые месяцы и настройки баланса.';});
+ document.getElementById('closeSettings').addEventListener('click',close);
+ backdrop.addEventListener('click',event=>{if(event.target===backdrop)close();});
+ document.getElementById('exportData').addEventListener('click',()=>{
+  try{
+   const data={};
+   for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('dashboardPlus'))data[key]=localStorage.getItem(key);}
+   const backup={app:'Dashboard Plus',version:1,exportedAt:new Date().toISOString(),data};
+   const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob),link=document.createElement('a');
+   link.href=url;link.download='dashboard-plus-backup-'+new Date().toISOString().slice(0,10)+'.json';
+   document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+   message.textContent='Резервная копия скачана. Сохраните файл в надёжном месте.';
+  }catch(error){message.textContent='Не удалось экспортировать данные: '+error.message;}
+ });
+ document.getElementById('importData').addEventListener('click',()=>fileInput.click());
+ fileInput.addEventListener('change',()=>{
+  const file=fileInput.files&&fileInput.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+   try{
+    const backup=JSON.parse(String(reader.result));
+    if(!backup||backup.app!=='Dashboard Plus'||backup.version!==1||!backup.data||typeof backup.data!=='object'||Array.isArray(backup.data))throw new Error('Это не резервная копия Dashboard Plus.');
+    const entries=Object.entries(backup.data);
+    if(!entries.length||entries.some(([key,value])=>!key.startsWith('dashboardPlus')||typeof value!=='string'))throw new Error('Файл резервной копии повреждён или содержит неподдерживаемые данные.');
+    if(!confirm('Импортировать '+entries.length+' записей? Совпадающие данные Dashboard Plus в этом браузере будут заменены.'))return;
+    for(const [key,value] of entries)localStorage.setItem(key,value);
+    message.textContent='Данные импортированы. Обновляю календарь…';
+    window.dispatchEvent(new CustomEvent('dashboardPlusImportComplete'));
+    setTimeout(()=>location.reload(),1200);
+   }catch(error){message.textContent='Ошибка импорта: '+error.message;}
+   finally{fileInput.value='';}
+  };
+  reader.onerror=()=>{message.textContent='Не удалось прочитать файл.';fileInput.value='';};
+  reader.readAsText(file);
+ });
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&backdrop.classList.contains('open'))close();});
+})();
+</script>
+<script>
 (()=> {
  const SUPABASE_URL='https://oqxkfueikopfkhcesyaj.supabase.co';
  const SUPABASE_KEY='sb_publishable_zh00z27Z8t4aJCJtq6vGEw_yK4n4F_S';
@@ -1975,6 +2042,17 @@ document.querySelector('.stage').addEventListener('click',event=>{
    days.innerHTML='';buildMonthDays();choose(Math.min(selectedDay,amounts.length-1));
   }else await pushMonth();
  }
+ window.addEventListener('dashboardPlusImportComplete',async()=>{
+  try{
+   const imported=JSON.parse(localStorage.getItem(monthKey())||'null');
+   if(Array.isArray(imported)&&imported.length===daysInViewMonth()&&imported.every(Number.isFinite))amounts=imported;
+   const tx=JSON.parse(localStorage.getItem(monthKey()+'-transactions')||'[]');
+   monthTransactions=Array.isArray(tx)?tx:[];
+   const opening=Number(localStorage.getItem(monthKey()+'-openingOverride'));
+   if(Number.isFinite(opening))startingDeposit=opening;
+   if(cloudReady)await pushMonth();
+  }catch(error){setStatus('Ошибка синхронизации импортированных данных: '+error.message);}
+ });
  async function activateSession(session){
   if(!session?.user){authLayer.hidden=false;return;}
   authLayer.hidden=true;cloudReady=true;cloudUserId=session.user.id;
