@@ -1354,7 +1354,7 @@ document.getElementById('quickTransactionSave').addEventListener('click',()=>{
   closeQuickTransaction();
   choose(day);
   const hint=document.getElementById('transactionHint');
-  if(hint)hint.textContent=(quickTransactionType==='deposit'?'Пополнение':'Вывод')+' сохранено: день '+(day+1)+', $'+amount.toFixed(2);
+  if(hint)hint.textContent=(quickTransactionType==='deposit'?'Пополнение':'Вывод')+' сохранено: день '+(day+1)+', $'+amount.toLocaleString('en-US',{maximumFractionDigits:2});
 });
 document.getElementById('cancelDeposit').addEventListener('click',closeDepositEditor);
 document.querySelector('.deposit-dialog').addEventListener('click',event=>event.stopPropagation());
@@ -1780,7 +1780,7 @@ function choose(i){
     const direction=p.y<72?1:-1;
     const y=Math.max(24,Math.min(216,p.y+direction*(25+slot*34)));
     const symbol=t.type==='deposit'?'+':'−';
-    const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+Number(t.amount).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+Number(t.amount).toLocaleString('en-US',{maximumFractionDigits:2});
     const onRight=p.x>820;
     const labelX=onRight?-96:18;
     const textX=labelX+39;
