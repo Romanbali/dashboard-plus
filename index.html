@@ -1776,8 +1776,8 @@ function choose(i){
     const p=points[t.day+1];
     const slot=transactionCounts[t.day]||0;
     transactionCounts[t.day]=slot+1;
-    // Anchor transaction markers along the bottom of the graph, stacked by day.
-    const y=Math.max(92,220-slot*34);
+    // Place each transaction marker just below its balance-curve point.
+    const y=Math.min(216,p.y+30+slot*34);
     const symbol=t.type==='deposit'?'+':'−';
     const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+Number(t.amount).toLocaleString('en-US',{maximumFractionDigits:2});
     const onRight=p.x>820;
