@@ -1775,10 +1775,10 @@ function choose(i){
     const slot=transactionCounts[t.day]||0;
     transactionCounts[t.day]=slot+1;
     const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+Number(t.amount).toLocaleString('en-US',{maximumFractionDigits:2});
-    const labelY=Math.max(18-p.y,-205)-slot*28;
-    const stemEnd=labelY+9;
+    const labelY=Math.min(228-p.y,36+slot*28);
+    const stemEnd=Math.max(14,labelY-12);
     return '<g class="transaction-point '+t.type+'" transform="translate('+p.x+' '+p.y+')">'+
-      '<line class="transaction-stem" x1="0" y1="-12" x2="0" y2="'+stemEnd+'"/>'+
+      '<line class="transaction-stem" x1="0" y1="12" x2="0" y2="'+stemEnd+'"/>'+
       '<circle class="transaction-halo" r="17"/><circle class="transaction-core" r="11.5"/>'+
       '<text x="0" y="'+labelY+'" class="transaction-amount">'+amountLabel+'</text></g>';
   }).join('');
