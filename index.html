@@ -45,6 +45,22 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .quick-transaction-actions{display:flex;gap:10px}
 .quick-transaction-actions button{flex:1;min-height:48px;border:1px solid #caff00;border-radius:14px;background:transparent;color:#fff;font:inherit}
 .quick-transaction-actions #quickTransactionSave{background:#caff00;color:#111;border-color:#caff00;font-weight:700}
+ 
+.transaction-delete-backdrop{position:fixed;inset:0;z-index:100010;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,12,.78);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+.transaction-delete-backdrop.open{display:flex}
+.transaction-delete-dialog{width:min(100%,370px);padding:25px 23px 21px;border:1px solid rgba(202,255,0,.34);border-radius:25px;background:radial-gradient(ellipse at 50% 0%,rgba(202,255,0,.09),transparent 58%),linear-gradient(155deg,#1b1b29,#0c0c15 78%);box-shadow:0 24px 80px rgba(0,0,0,.72),0 0 30px rgba(202,255,0,.08);color:#f8f8fc;text-align:center;animation:transactionDialogIn .2s ease-out}
+@keyframes transactionDialogIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.transaction-delete-icon{width:54px;height:54px;margin:0 auto 15px;display:grid;place-items:center;border:1px solid rgba(202,255,0,.35);border-radius:18px;background:rgba(202,255,0,.08);color:#caff00;font-size:26px;box-shadow:0 0 22px rgba(202,255,0,.09)}
+.transaction-delete-dialog h2{margin:0 0 9px;font-size:21px;font-weight:650;letter-spacing:-.02em}
+.transaction-delete-dialog p{margin:0 0 22px;color:rgba(235,235,245,.68);font-size:14px;line-height:1.5}
+.transaction-delete-value{display:block;margin-top:7px;color:#caff00;font-size:23px;font-weight:750;font-variant-numeric:tabular-nums}
+.transaction-delete-dialog.withdrawal .transaction-delete-value{color:#ffad8a}
+.transaction-delete-actions{display:flex;gap:10px}
+.transaction-delete-actions button{flex:1;min-height:49px;border-radius:15px;font:inherit;font-size:15px;font-weight:650;cursor:pointer;transition:transform .15s,filter .15s}
+.transaction-delete-actions button:active{transform:scale(.98);filter:brightness(1.1)}
+.transaction-delete-cancel{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#f4f4fa}
+.transaction-delete-confirm{border:1px solid #caff00;background:linear-gradient(135deg,#ddff21,#b9ed00);color:#11140a;box-shadow:0 5px 18px rgba(202,255,0,.16)}
+
 
 .deposit-backdrop{z-index:9999;touch-action:pan-y}
 .deposit-dialog{position:relative;z-index:1;touch-action:pan-y}
@@ -1219,6 +1235,18 @@ body{color:#f6f5ff!important}
   </div>
  </section>
 </div>
+<div class="transaction-delete-backdrop" id="transactionDeleteBackdrop" aria-hidden="true">
+ <section class="transaction-delete-dialog" id="transactionDeleteDialog" role="alertdialog" aria-modal="true" aria-labelledby="transactionDeleteTitle" aria-describedby="transactionDeleteDescription">
+  <div class="transaction-delete-icon" aria-hidden="true">⌫</div>
+  <h2 id="transactionDeleteTitle">Удалить операцию?</h2>
+  <p id="transactionDeleteDescription">Эта операция будет удалена из истории.</p>
+  <span class="transaction-delete-value" id="transactionDeleteValue"></span>
+  <div class="transaction-delete-actions">
+   <button type="button" class="transaction-delete-cancel" id="transactionDeleteCancel">Отмена</button>
+   <button type="button" class="transaction-delete-confirm" id="transactionDeleteConfirm">Удалить</button>
+  </div>
+ </section>
+</div>
 <div class="deposit-backdrop" id="depositBackdrop" aria-hidden="true">
   <section class="deposit-dialog" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
     <h2 id="depositTitle">Edit balance</h2>
@@ -1747,6 +1775,45 @@ function selectCalendarDate(i){
     document.getElementById('depositTitle').textContent=rangeMode?'Edit period · '+start+'–'+end+' '+monthLabel():'Edit balance · '+(selectedDay+1)+' '+monthLabel();
   }
 }
+// Branded in-app confirmation for deleting a transaction.
+function showTransactionDeleteDialog(transaction,shownAmount,kind){
+  return new Promise(resolve=>{
+    const backdrop=document.getElementById('transactionDeleteBackdrop');
+    const dialog=document.getElementById('transactionDeleteDialog');
+    const value=document.getElementById('transactionDeleteValue');
+    const description=document.getElementById('transactionDeleteDescription');
+    const cancel=document.getElementById('transactionDeleteCancel');
+    const confirmButton=document.getElementById('transactionDeleteConfirm');
+    const isWithdrawal=transaction.type==='withdrawal';
+    dialog.classList.toggle('withdrawal',isWithdrawal);
+    document.getElementById('transactionDeleteTitle').textContent='Удалить операцию?';
+    description.textContent='Удалить '+kind+' от '+(transaction.day+1)+' '+monthLabel()+'? Это действие нельзя отменить.';
+    value.textContent=shownAmount;
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden','false');
+    let settled=false;
+    const finish=confirmed=>{
+      if(settled)return;
+      settled=true;
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden','true');
+      cancel.removeEventListener('click',onCancel);
+      confirmButton.removeEventListener('click',onConfirm);
+      backdrop.removeEventListener('click',onBackdrop);
+      document.removeEventListener('keydown',onKey);
+      resolve(confirmed);
+    };
+    const onCancel=()=>finish(false);
+    const onConfirm=()=>finish(true);
+    const onBackdrop=event=>{if(event.target===backdrop)finish(false);};
+    const onKey=event=>{if(event.key==='Escape')finish(false);};
+    cancel.addEventListener('click',onCancel);
+    confirmButton.addEventListener('click',onConfirm);
+    backdrop.addEventListener('click',onBackdrop);
+    document.addEventListener('keydown',onKey);
+    cancel.focus({preventScroll:true});
+  });
+}
 // Long-press a transaction amount to remove that exact operation.
 const transactionHoldLayer=document.getElementById('transactionPoints');
 let transactionHoldTimer=null;
@@ -1765,12 +1832,15 @@ transactionHoldLayer.addEventListener('pointerdown',event=>{
     const kind=transaction.type==='deposit'?'пополнение':'вывод';
     const sign=transaction.type==='deposit'?'+':'−';
     const shownAmount=sign+'$'+Number(transaction.amount).toLocaleString('en-US',{maximumFractionDigits:2});
-    if(confirm('Удалить '+kind+' '+shownAmount+' от '+(transaction.day+1)+' '+monthLabel()+'?')){
-      monthTransactions.splice(index,1);
+    transactionHoldGroup=null;
+    showTransactionDeleteDialog(transaction,shownAmount,kind).then(confirmed=>{
+      if(!confirmed)return;
+      const currentIndex=monthTransactions.indexOf(transaction);
+      if(currentIndex<0)return;
+      monthTransactions.splice(currentIndex,1);
       saveMonthTransactions();
       choose(Math.min(selectedDay,amounts.length-1));
-    }
-    transactionHoldGroup=null;
+    });
   },650);
 });
 ['pointerup','pointercancel','pointerleave'].forEach(eventName=>{
