@@ -142,6 +142,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .transaction-point .transaction-core{stroke:rgba(255,255,255,.96);stroke-width:2.2}
 .transaction-point.deposit .transaction-halo,.transaction-point.deposit .transaction-core{fill:#08d8d0}
 .transaction-point.withdrawal .transaction-halo,.transaction-point.withdrawal .transaction-core{fill:#f07850}
+.transaction-point .transaction-amount{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .transaction-point .transaction-amount{font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(7,12,21,.72);stroke-width:4px;stroke-linejoin:round}
 .transaction-point.deposit .transaction-amount{fill:#18e4d5}
 .transaction-point.withdrawal .transaction-amount{fill:#ffad8a}
@@ -1746,6 +1747,41 @@ function selectCalendarDate(i){
     document.getElementById('depositTitle').textContent=rangeMode?'Edit period · '+start+'–'+end+' '+monthLabel():'Edit balance · '+(selectedDay+1)+' '+monthLabel();
   }
 }
+// Long-press a transaction amount to remove that exact operation.
+const transactionHoldLayer=document.getElementById('transactionPoints');
+let transactionHoldTimer=null;
+let transactionHoldGroup=null;
+transactionHoldLayer.addEventListener('pointerdown',event=>{
+  const amountText=event.target.closest('.transaction-amount');
+  if(!amountText)return;
+  const group=amountText.closest('[data-transaction-index]');
+  if(!group)return;
+  transactionHoldGroup=group;
+  clearTimeout(transactionHoldTimer);
+  transactionHoldTimer=setTimeout(()=>{
+    const index=Number(transactionHoldGroup.getAttribute('data-transaction-index'));
+    const transaction=monthTransactions[index];
+    if(!transaction)return;
+    const kind=transaction.type==='deposit'?'пополнение':'вывод';
+    const sign=transaction.type==='deposit'?'+':'−';
+    const shownAmount=sign+'$'+Number(transaction.amount).toLocaleString('en-US',{maximumFractionDigits:2});
+    if(confirm('Удалить '+kind+' '+shownAmount+' от '+(transaction.day+1)+' '+monthLabel()+'?')){
+      monthTransactions.splice(index,1);
+      saveMonthTransactions();
+      choose(Math.min(selectedDay,amounts.length-1));
+    }
+    transactionHoldGroup=null;
+  },650);
+});
+['pointerup','pointercancel','pointerleave'].forEach(eventName=>{
+  transactionHoldLayer.addEventListener(eventName,()=>{
+    clearTimeout(transactionHoldTimer);
+    if(eventName!=='pointerup')transactionHoldGroup=null;
+  });
+});
+transactionHoldLayer.addEventListener('contextmenu',event=>{
+  if(event.target.closest('.transaction-amount'))event.preventDefault();
+});
 function choose(i){
   selectedDay=i;
   renderDateSelection();
@@ -1770,14 +1806,14 @@ function choose(i){
   }).join('');
   const transactionLayer=document.getElementById('transactionPoints');
   const transactionCounts={};
-  transactionLayer.innerHTML=monthTransactions.map(t=>{
+  transactionLayer.innerHTML=monthTransactions.map((t,transactionIndex)=>{
     const p=points[t.day+1];
     const slot=transactionCounts[t.day]||0;
     transactionCounts[t.day]=slot+1;
     const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+Number(t.amount).toLocaleString('en-US',{maximumFractionDigits:2});
     const labelY=Math.min(228-p.y,36+slot*28);
     const stemEnd=Math.max(14,labelY-12);
-    return '<g class="transaction-point '+t.type+'" transform="translate('+p.x+' '+p.y+')">'+
+    return '<g class="transaction-point '+t.type+'" data-transaction-index="'+transactionIndex+'" transform="translate('+p.x+' '+p.y+')">'+
       '<line class="transaction-stem" x1="0" y1="12" x2="0" y2="'+stemEnd+'"/>'+
       '<circle class="transaction-halo" r="17"/><circle class="transaction-core" r="11.5"/>'+
       '<text x="0" y="'+labelY+'" class="transaction-amount">'+amountLabel+'</text></g>';
