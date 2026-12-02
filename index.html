@@ -1171,6 +1171,12 @@ body{color:#f6f5ff!important}
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
 <style>
 #cloudAuth{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,18,.88);backdrop-filter:blur(12px);font-family:inherit;color:#f5f8ff}#cloudAuth[hidden]{display:none}#cloudAuth .auth-card{width:min(100%,380px);padding:26px;border:1px solid rgba(200,225,255,.2);border-radius:22px;background:linear-gradient(155deg,#1b2a42,#101a2b);box-shadow:0 20px 70px #0008}#cloudAuth h2{margin:0 0 8px;font-size:23px;font-weight:600}#cloudAuth p{margin:0 0 18px;color:#b8c9df;font-size:14px;line-height:1.45}#cloudAuth label{display:block;margin:12px 0 6px;font-size:13px;color:#d5e4f7}#cloudAuth input{width:100%;height:48px;padding:0 13px;border:1px solid #536985;border-radius:11px;background:#0d1727;color:#fff;font:inherit;font-size:16px}#cloudAuth button{width:100%;height:46px;margin-top:12px;border:0;border-radius:11px;background:linear-gradient(100deg,#13c9ed,#397aff);color:white;font:inherit;font-weight:600}#cloudAuth button.secondary{background:#293b55;border:1px solid #526681}#cloudAuth #authStatus{min-height:20px;margin-top:12px;font-size:13px;color:#a9eaff;overflow-wrap:anywhere}
+
+/* On phones, fill the physical viewport even when Chrome requests desktop layout. */
+@media (pointer:coarse) and (hover:none){
+  html,body{width:100%!important;min-width:0!important;margin:0!important}
+  .stage{width:100vw!important;max-width:none!important;min-width:100vw!important;aspect-ratio:1/2!important;margin-left:0!important;margin-right:0!important}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
