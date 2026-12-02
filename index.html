@@ -1353,11 +1353,49 @@ function closeQuickTransaction(){
 function renderQuickTransactionHistory(){
   const list=document.getElementById('quickHistoryList');
   if(!list)return;
-  if(!monthTransactions.length){list.innerHTML='<div class="quick-history-empty">В этом месяце пока нет операций.</div>';return;}
-  list.innerHTML=monthTransactions.map((t,index)=>{
+  list.replaceChildren();
+  if(!monthTransactions.length){
+    const empty=document.createElement('div');
+    empty.className='quick-history-empty';
+    empty.textContent='В этом месяце пока нет операций.';
+    list.appendChild(empty);
+    return;
+  }
+  monthTransactions.forEach((t,index)=>{
+    const item=document.createElement('div');
+    item.className='quick-history-item '+t.type;
+    const description=document.createElement('span');
     const label=t.type==='deposit'?'Пополнение':'Вывод';
     const sign=t.type==='deposit'?'+':'−';
-    return '<div class="quick-history-item '+t.type+'"><span>'+label+' · '+(t.day+1)+' '+monthLabel()+' · '+sign+'
+    description.textContent=label+' · '+(t.day+1)+' '+monthLabel()+' · '+sign+'$'+Number(t.amount).toFixed(2);
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.textContent='Удалить';
+    remove.setAttribute('data-delete-transaction',String(index));
+    item.append(description,remove);
+    list.appendChild(item);
+  });
+}
+document.getElementById('quickHistoryToggle').addEventListener('click',()=>{
+  const list=document.getElementById('quickHistoryList');
+  list.classList.toggle('open');
+  document.getElementById('quickHistoryToggle').textContent=list.classList.contains('open')?'Скрыть список операций':'Управление операциями · удалить';
+});
+document.getElementById('quickHistoryList').addEventListener('click',event=>{
+  const button=event.target.closest('[data-delete-transaction]');
+  if(!button)return;
+  const index=Number(button.getAttribute('data-delete-transaction'));
+  const transaction=monthTransactions[index];
+  if(!transaction)return;
+  const label=transaction.type==='deposit'?'пополнение':'вывод';
+  if(!confirm('Удалить '+label+' на $'+Number(transaction.amount).toFixed(2)+' от '+(transaction.day+1)+' '+monthLabel()+'?'))return;
+  monthTransactions.splice(index,1);
+  saveMonthTransactions();
+  renderQuickTransactionHistory();
+  choose(Math.min(selectedDay,amounts.length-1));
+  const hint=document.getElementById('transactionHint');
+  if(hint)hint.textContent='Операция удалена. Баланс и график обновлены.';
+});
 document.getElementById('topUpAction').addEventListener('click',()=>openQuickTransaction('deposit'));
 document.getElementById('withdrawAction').addEventListener('click',()=>openQuickTransaction('withdrawal'));
 document.getElementById('quickTransactionCancel').addEventListener('click',closeQuickTransaction);
