@@ -1776,16 +1776,15 @@ function choose(i){
     const p=points[t.day+1];
     const slot=transactionCounts[t.day]||0;
     transactionCounts[t.day]=slot+1;
-    // Keep same-day operations separated; move markers below the point near the chart ceiling.
-    const direction=p.y<72?1:-1;
-    const y=Math.max(24,Math.min(216,p.y+direction*(25+slot*34)));
+    // Anchor transaction markers along the bottom of the graph, stacked by day.
+    const y=Math.max(92,220-slot*34);
     const symbol=t.type==='deposit'?'+':'−';
     const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+Number(t.amount).toLocaleString('en-US',{maximumFractionDigits:2});
     const onRight=p.x>820;
     const labelX=onRight?-96:18;
     const textX=labelX+39;
     return '<g class="transaction-point '+t.type+'" transform="translate('+p.x+' '+y+')">'+
-      '<line class="transaction-stem" x1="0" y1="'+(direction>0?-12:12)+'" x2="0" y2="'+(direction>0?-25:25)+'"/>'+
+      '<line class="transaction-stem" x1="0" y1="-13" x2="0" y2="-27"/>'+
       '<circle class="transaction-halo" r="17"/><circle class="transaction-core" r="11.5"/>'+
       '<text class="transaction-symbol" y=".5">'+symbol+'</text>'+
       '<rect class="transaction-label-bg" x="'+labelX+'" y="-12" width="78" height="24"/>'+
