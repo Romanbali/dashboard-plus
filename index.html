@@ -145,6 +145,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .transaction-point .transaction-amount{font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(7,12,21,.72);stroke-width:4px;stroke-linejoin:round}
 .transaction-point.deposit .transaction-amount{fill:#18e4d5}
 .transaction-point.withdrawal .transaction-amount{fill:#ffad8a}
+.transaction-point .transaction-amount{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.transaction-point:active .transaction-amount{filter:brightness(1.35)}
 /* New background: midnight graphite with restrained indigo and blue light */
 html,body{background:#080d18 !important}
 body{background:radial-gradient(ellipse at 50% 0%,#18243a 0%,#0b1220 58%,#070c15 100%) !important}
@@ -1746,6 +1748,445 @@ function selectCalendarDate(i){
     document.getElementById('depositTitle').textContent=rangeMode?'Edit period · '+start+'–'+end+' '+monthLabel():'Edit balance · '+(selectedDay+1)+' '+monthLabel();
   }
 }
+let transactionHoldTimer=null;
+let transactionHoldTarget=null;
+const transactionLayerForHold=document.getElementById('transactionPoints');
+transactionLayerForHold.addEventListener('pointerdown',event=>{
+  const amount=event.target.closest('.transaction-amount');
+  if(!amount)return;
+  const group=amount.closest('[data-transaction-index]');
+  if(!group)return;
+  transactionHoldTarget=group;
+  clearTimeout(transactionHoldTimer);
+  transactionHoldTimer=setTimeout(()=>{
+    const index=Number(transactionHoldTarget?.getAttribute('data-transaction-index'));
+    const transaction=monthTransactions[index];
+    if(!transaction)return;
+    const label=transaction.type==='deposit'?'пополнение':'вывод';
+    const sign=transaction.type==='deposit'?'+':'−';
+    const amountText=sign+'
+  selectedDay=i;
+  renderDateSelection();
+  // Refresh each visible daily amount immediately after in-memory edits.
+  [...days.children].forEach((day,index)=>{
+    const amount=amounts[index];
+    const label=day.querySelector('.amount');
+    if(!label) return;
+    label.classList.toggle('negative',amount<0);
+    label.classList.toggle('positive',amount>=0);
+    label.textContent=(amount<0?'-':'')+String.fromCharCode(36)+String(Math.abs(amount));
+    const transactionLabel=day.querySelector('.transactions');
+    if(transactionLabel)transactionLabel.innerHTML=transactionSummaryMarkup(index);
+  });
+  const points=chartPoints();
+  const negativePoints=document.getElementById('negativePoints');
+  negativePoints.innerHTML=amounts.map((amount,index)=>{
+    if(amount>=0) return '';
+    const end=points[index+1];
+    return '<circle class="negative-point-halo" cx="'+end.x+'" cy="'+end.y+'" r="7.5"/>'+
+      '<circle class="negative-point" cx="'+end.x+'" cy="'+end.y+'" r="2.8"/>';
+  }).join('');
+  const transactionLayer=document.getElementById('transactionPoints');
+  const transactionCounts={};
+  transactionLayer.innerHTML=monthTransactions.map((t,transactionIndex)=>{
+    const p=points[t.day+1];
+    const slot=transactionCounts[t.day]||0;
+    transactionCounts[t.day]=slot+1;
+    const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+Number(t.amount).toLocaleString('en-US',{maximumFractionDigits:2});
+    const labelY=Math.min(228-p.y,36+slot*28);
+    const stemEnd=Math.max(14,labelY-12);
+    return '<g class="transaction-point '+t.type+'" data-transaction-index="'+transactionIndex+'" transform="translate('+p.x+' '+p.y+')">'+
+      '<line class="transaction-stem" x1="0" y1="12" x2="0" y2="'+stemEnd+'"/>'+
+      '<circle class="transaction-halo" r="17"/><circle class="transaction-core" r="11.5"/>'+
+      '<text x="0" y="'+labelY+'" class="transaction-amount">'+amountLabel+'</text></g>';
+  }).join('');
+  const balanceIndex=i+1;
+  const point=points[balanceIndex];
+  // A quiet forecast stays pinned to the final calendar day, independent of selection.
+  const forecastPoint=points[points.length-1];
+  const forecastMarker=document.getElementById('forecastMarker');
+  forecastMarker.setAttribute('cx',forecastPoint.x);
+  forecastMarker.setAttribute('cy',forecastPoint.y);
+  const forecastValue=document.getElementById('forecastValue');
+  forecastValue.textContent='≈ '+String.fromCharCode(36)+forecastPoint.balance;
+  const forecastStage=document.querySelector('.stage');
+  const forecastChart=document.querySelector('.chart');
+  const forecastStageRect=forecastStage.getBoundingClientRect();
+  const forecastChartRect=forecastChart.getBoundingClientRect();
+  const forecastX=forecastChartRect.left-forecastStageRect.left+(forecastPoint.x/960)*forecastChartRect.width;
+  const forecastY=forecastChartRect.top-forecastStageRect.top+(forecastPoint.y/240)*forecastChartRect.height;
+  const forecastWidth=forecastValue.getBoundingClientRect().width;
+  const forecastHeight=forecastValue.getBoundingClientRect().height;
+  const forecastLeft=Math.max(4,Math.min(forecastStageRect.width-forecastWidth-4,forecastX-forecastWidth/2));
+  const forecastAbove=Math.max(4,forecastY-forecastHeight-10);
+  const forecastBelow=Math.max(4,Math.min(forecastStageRect.height-forecastHeight-4,forecastY+12));
+  const depositLeft=parseFloat(value.style.left)||0;
+  const depositTop=parseFloat(value.style.top)||0;
+  const depositWidth=value.getBoundingClientRect().width;
+  const depositHeight=value.getBoundingClientRect().height;
+  const overlapsDeposit=(left,top)=>left<depositLeft+depositWidth+10&&left+forecastWidth+10>depositLeft&&top<depositTop+depositHeight+8&&top+forecastHeight+8>depositTop;
+  const candidates=[
+    [forecastLeft,forecastAbove],
+    [forecastLeft,forecastBelow],
+    [Math.max(4,forecastLeft-forecastWidth*.7),forecastAbove],
+    [Math.max(4,forecastLeft-forecastWidth*.7),forecastBelow],
+    [Math.min(forecastStageRect.width-forecastWidth-4,forecastLeft+forecastWidth*.7),forecastAbove],
+    [Math.min(forecastStageRect.width-forecastWidth-4,forecastLeft+forecastWidth*.7),forecastBelow]
+  ];
+  const forecastPosition=candidates.find(([left,top])=>!overlapsDeposit(left,top))||[forecastLeft,forecastBelow];
+  forecastValue.style.left=forecastPosition[0]+'px';
+  forecastValue.style.top=forecastPosition[1]+'px';
+  value.textContent=String.fromCharCode(36)+point.balance;
+  // Keep elapsed days glowing; show future projections as a faint dotted line.
+  const elapsedIndex=isCurrentViewMonth()?todayIndex+1:points.length-1;
+  const activeCurve=curvePath(points,0,elapsedIndex);
+  const futureCurve=elapsedIndex<points.length-1
+    ?curvePath(points,elapsedIndex,points.length-1):'';
+  document.getElementById('activeLine').setAttribute('d',activeCurve);
+  document.querySelector('svg path.glow').setAttribute('d',activeCurve);
+  document.querySelector('svg path.future').setAttribute('d',futureCurve);
+  const marker=document.querySelector('.marker');
+  const halo=document.querySelector('.marker-halo');
+  marker.setAttribute('cx',point.x);
+  marker.setAttribute('cy',point.y);
+  halo.setAttribute('cx',point.x);
+  halo.setAttribute('cy',point.y);
+  // Anchor the balance pill directly above the chart marker.
+  const stage=document.querySelector('.stage');
+  const chart=document.querySelector('.chart');
+  const stageRect=stage.getBoundingClientRect();
+  const chartRect=chart.getBoundingClientRect();
+  // Use the SVG's real screen transform so the pill lands exactly over
+  // the terminal forecast dot on every viewport and aspect ratio.
+  const chartSvg=chart.querySelector('svg');
+  const endpoint=chartSvg.createSVGPoint();
+  endpoint.x=point.x;
+  endpoint.y=point.y;
+  const endpointScreen=endpoint.matrixTransform(chartSvg.getScreenCTM());
+  const markerX=endpointScreen.x-stageRect.left;
+  const markerY=endpointScreen.y-stageRect.top;
+  const pillWidth=value.getBoundingClientRect().width;
+  const pillHeight=value.getBoundingClientRect().height;
+  const pillLeft=Math.max(4,Math.min(stageRect.width-pillWidth-4,markerX-pillWidth/2));
+  const pillTop=Math.max(4,markerY-pillHeight-12);
+  value.style.left=pillLeft+'px';
+  value.style.top=pillTop+'px';
+
+  // Reposition the forecast only after the deposit pill has its final
+  // coordinates for this render (the earlier layout pass can be stale).
+  const depositBox={left:pillLeft,top:pillTop,width:pillWidth,height:pillHeight};
+  const forecastBoxWidth=forecastValue.getBoundingClientRect().width;
+  const forecastBoxHeight=forecastValue.getBoundingClientRect().height;
+  const forecastCenterX=forecastX;
+  const forecastCandidates=[
+    [Math.max(4,Math.min(stageRect.width-forecastBoxWidth-4,forecastCenterX-forecastBoxWidth/2)),Math.min(stageRect.height-forecastBoxHeight-4,forecastY+14)],
+    [Math.max(4,Math.min(stageRect.width-forecastBoxWidth-4,forecastCenterX-forecastBoxWidth/2)),Math.max(4,forecastY-forecastBoxHeight-14)],
+    [Math.max(4,Math.min(stageRect.width-forecastBoxWidth-4,depositBox.left-forecastBoxWidth-12)),Math.max(4,Math.min(stageRect.height-forecastBoxHeight-4,forecastY-forecastBoxHeight/2))],
+    [Math.max(4,Math.min(stageRect.width-forecastBoxWidth-4,depositBox.left+depositBox.width+12)),Math.max(4,Math.min(stageRect.height-forecastBoxHeight-4,forecastY-forecastBoxHeight/2))]
+  ];
+  const forecastAvoidsDeposit=([left,top])=>
+    left+forecastBoxWidth+8<=depositBox.left ||
+    left>=depositBox.left+depositBox.width+8 ||
+    top+forecastBoxHeight+8<=depositBox.top ||
+    top>=depositBox.top+depositBox.height+8;
+  const finalForecastPosition=forecastCandidates.find(forecastAvoidsDeposit)||forecastCandidates[0];
+  forecastValue.style.left=finalForecastPosition[0]+'px';
+  forecastValue.style.top=finalForecastPosition[1]+'px';
+}
+
+const daysWindow=document.getElementById('daysWindow');
+const firstDay=days.children[0];
+const dayStyle=getComputedStyle(days);
+const dayGap=parseFloat(dayStyle.columnGap||dayStyle.gap)||0;
+const dayStride=firstDay.getBoundingClientRect().width+dayGap;
+// Keep today's card in the same near-right position as the original design.
+function scrollCalendarToToday(smooth=true){
+  const stride=days.children[0].getBoundingClientRect().width+
+    (parseFloat(getComputedStyle(days).columnGap||getComputedStyle(days).gap)||0);
+  const target=Math.max(0,todayIndex-6)*stride;
+  daysWindow.scrollTo({left:target,behavior:smooth?'smooth':'auto'});
+  choose(todayIndex);
+}
+scrollCalendarToToday(false);
+const earliestCalendarMonth=new Date(2026,9,1);
+function changeMonth(offset){
+  if(depositBackdrop.classList.contains('open')) return;
+  const nextMonthDate=new Date(viewYear,viewMonth+offset,1);
+  if(nextMonthDate<earliestCalendarMonth) return;
+  viewYear=nextMonthDate.getFullYear();
+  viewMonth=nextMonthDate.getMonth();
+  loadMonthData();
+  loadMonthTransactions();
+  startingDeposit=monthOpeningBalance(viewYear,viewMonth);
+  selectedDay=todayIndex;
+  rangeStartIndex=todayIndex;rangeEndIndex=todayIndex;
+  rangeMode=false;hasUserDateSelection=false;dateSelectionCleared=false;dateSelectionActive=false;
+  document.querySelector('.stage').classList.remove('date-selection-active');
+  days.innerHTML='';
+  document.getElementById('monthTitle').textContent=monthLabel();
+  document.title=monthLabel()+' · Dashboard Plus';
+  const previousMonthButton=document.getElementById('previousMonth');
+  previousMonthButton.disabled=(viewYear===2026&&viewMonth===9);
+  previousMonthButton.setAttribute('aria-disabled',String(previousMonthButton.disabled));
+  buildMonthDays();
+  syncEditorDateFields();
+  scrollCalendarToToday(false);
+}
+document.getElementById('previousMonth').addEventListener('click',()=>changeMonth(-1));
+document.getElementById('nextMonth').addEventListener('click',()=>changeMonth(1));
+// Horizontal swipe anywhere on the dashboard (except the date strip) changes month.
+let monthSwipeStart=null;
+const stageForSwipe=document.querySelector('.stage');
+stageForSwipe.addEventListener('touchstart',event=>{
+  if(depositBackdrop.classList.contains('open')||event.target.closest('.days-window,.edit-selection-button,.month-arrow')){monthSwipeStart=null;return;}
+  const touch=event.changedTouches[0];monthSwipeStart={x:touch.clientX,y:touch.clientY};
+},{passive:true});
+stageForSwipe.addEventListener('touchend',event=>{
+  if(!monthSwipeStart)return;
+  const touch=event.changedTouches[0],dx=touch.clientX-monthSwipeStart.x,dy=touch.clientY-monthSwipeStart.y;
+  monthSwipeStart=null;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25) changeMonth(dx>0?-1:1);
+},{passive:true});
+let mouseSwipeStart=null;
+stageForSwipe.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='mouse'||event.target.closest('.days-window,.edit-selection-button,.month-arrow'))return;
+  mouseSwipeStart={x:event.clientX,y:event.clientY};
+});
+stageForSwipe.addEventListener('pointerup',event=>{
+  if(!mouseSwipeStart)return;
+  const dx=event.clientX-mouseSwipeStart.x,dy=event.clientY-mouseSwipeStart.y;mouseSwipeStart=null;
+  if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25)changeMonth(dx>0?-1:1);
+});
+
+rangeStartDateInput.addEventListener('input',updateSelectionFromEditor);
+rangeEndDateInput.addEventListener('input',updateSelectionFromEditor);
+clearDateSelectionButton.addEventListener('click',()=>{
+  dateSelectionActive=false;
+  document.querySelector('.stage').classList.remove('date-selection-active');
+  document.querySelector('.deposit-dialog').classList.remove('date-selection-active');
+  rangeStartIndex=null;
+  rangeEndIndex=null;
+  rangeMode=false;
+  hasUserDateSelection=false;
+  dateSelectionCleared=true;
+  renderDateSelection();
+  rangeStartDateInput.value='';
+  rangeEndDateInput.value='';
+  periodAmountInput.value='';
+  selectedDay=todayIndex;
+  choose(todayIndex);
+  document.getElementById('depositTitle').textContent='Edit balance';
+  document.getElementById('depositDescription').textContent='Date selection cleared. Select a date on the calendar or enter a day above.';
+});
+function updateSelectionFromEditor(){
+  dateSelectionActive=true;
+  document.querySelector('.stage').classList.add('date-selection-active');
+  document.querySelector('.deposit-dialog').classList.add('date-selection-active');
+  const startValue=rangeStartDateInput.value===''?null:Number(rangeStartDateInput.value);
+  const endValue=rangeEndDateInput.value===''?null:Number(rangeEndDateInput.value);
+  if(startValue===null&&endValue===null){
+    rangeStartIndex=null;rangeEndIndex=null;rangeMode=false;hasUserDateSelection=false;
+    renderDateSelection();periodAmountInput.value='';return;
+  }
+  const effectiveStart=startValue===null?endValue:startValue;
+  const effectiveEnd=endValue===null?effectiveStart:endValue;
+  if(!Number.isInteger(effectiveStart)||!Number.isInteger(effectiveEnd)||effectiveStart<1||effectiveStart>daysInViewMonth()||effectiveEnd<1||effectiveEnd>daysInViewMonth()) return;
+  rangeStartIndex=Math.min(effectiveStart,effectiveEnd)-1;
+  rangeEndIndex=Math.max(effectiveStart,effectiveEnd)-1;
+  dateSelectionCleared=false;
+  rangeMode=rangeStartIndex!==rangeEndIndex;
+  hasUserDateSelection=true;
+  selectedDay=rangeEndIndex;
+  choose(selectedDay);
+  periodAmountInput.value='';
+  const points=chartPoints();
+  depositInput.value=String(points[selectedDay+1].balance);
+  document.getElementById('depositTitle').textContent=rangeMode?'Edit period · '+startValue+'–'+endValue+' '+monthLabel():'Edit balance · '+endValue+' '+monthLabel();
+}
+syncEditorDateFields();
+window.addEventListener('resize',()=>choose(selectedDay));
+
+// Outside the date strip, leave date-editing mode and return to today's date.
+// Taps on the chart, balance pill, date cards or edit button keep their own behavior.
+document.querySelector('.stage').addEventListener('click',event=>{
+  if(event.target.closest('.days-window, #editSelectionButton')) return;
+  if(depositBackdrop.classList.contains('open')) return;
+  const stage=document.querySelector('.stage');
+  if(stage.classList.contains('date-selection-active')){
+    dateSelectionActive=false;
+    stage.classList.remove('date-selection-active');
+    rangeStartIndex=null;
+    rangeEndIndex=null;
+    rangeMode=false;
+    hasUserDateSelection=false;
+    dateSelectionCleared=false;
+    renderDateSelection();
+  }
+  if(event.target.closest('.chart, #value')) return;
+  scrollCalendarToToday(true);
+});
+</script>
+<script>
+(()=>{
+ const backdrop=document.getElementById('settingsBackdrop');
+ const message=document.getElementById('settingsMessage');
+ const fileInput=document.getElementById('importFile');
+ const close=()=>{backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');};
+ document.getElementById('settingsAction').addEventListener('click',()=>{backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');message.textContent='Резервная копия включает все сохранённые месяцы и настройки баланса.';});
+ document.getElementById('closeSettings').addEventListener('click',close);
+ backdrop.addEventListener('click',event=>{if(event.target===backdrop)close();});
+ document.getElementById('exportData').addEventListener('click',async()=>{
+  try{
+   const data={};
+   for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('dashboardPlus'))data[key]=localStorage.getItem(key);}
+   let cloudMonths=[];
+   if(window.dashboardPlusCloudExport)cloudMonths=await window.dashboardPlusCloudExport();
+   const backup={app:'Dashboard Plus',version:1,exportedAt:new Date().toISOString(),data,cloudMonths};
+   const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob),link=document.createElement('a');
+   link.href=url;link.download='dashboard-plus-backup-'+new Date().toISOString().slice(0,10)+'.json';
+   document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+   message.textContent='Резервная копия скачана. Сохраните файл в надёжном месте.';
+  }catch(error){message.textContent='Не удалось экспортировать данные: '+error.message;}
+ });
+ document.getElementById('importData').addEventListener('click',()=>fileInput.click());
+ fileInput.addEventListener('change',()=>{
+  const file=fileInput.files&&fileInput.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async()=>{
+   try{
+    const backup=JSON.parse(String(reader.result));
+    if(!backup||backup.app!=='Dashboard Plus'||backup.version!==1||!backup.data||typeof backup.data!=='object'||Array.isArray(backup.data))throw new Error('Это не резервная копия Dashboard Plus.');
+    const entries=Object.entries(backup.data);
+    if(!entries.length||entries.some(([key,value])=>!key.startsWith('dashboardPlus')||typeof value!=='string'))throw new Error('Файл резервной копии повреждён или содержит неподдерживаемые данные.');
+    if(!confirm('Импортировать '+entries.length+' записей? Совпадающие данные Dashboard Plus в этом браузере будут заменены.'))return;
+    for(const [key,value] of entries)localStorage.setItem(key,value);
+    if(Array.isArray(backup.cloudMonths)&&backup.cloudMonths.length&&window.dashboardPlusCloudImport){message.textContent='Восстанавливаем облачные данные…';await window.dashboardPlusCloudImport(backup.cloudMonths);}
+    message.textContent='Данные импортированы. Обновляю календарь…';
+    window.dispatchEvent(new CustomEvent('dashboardPlusImportComplete'));
+    setTimeout(()=>location.reload(),1200);
+   }catch(error){message.textContent='Ошибка импорта: '+error.message;}
+   finally{fileInput.value='';}
+  };
+  reader.onerror=()=>{message.textContent='Не удалось прочитать файл.';fileInput.value='';};
+  reader.readAsText(file);
+ });
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&backdrop.classList.contains('open'))close();});
+})();
+</script>
+<script>
+(()=> {
+ const SUPABASE_URL='https://oqxkfueikopfkhcesyaj.supabase.co';
+ const SUPABASE_KEY='sb_publishable_zh00z27Z8t4aJCJtq6vGEw_yK4n4F_S';
+ const ACCOUNT_EMAIL='ubudroman@gmail.com';
+ const usernameEmail=()=>ACCOUNT_EMAIL;
+ const authLayer=document.getElementById('cloudAuth'), status=document.getElementById('authStatus');
+ const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+ if(!client){authLayer.hidden=false;status.textContent='Не удалось загрузить авторизацию. Проверьте интернет.';return;}
+ let cloudReady=false, cloudUserId=null;
+ window.dashboardPlusCloudExport=async()=>{
+  if(!cloudReady||!cloudUserId)return [];
+  const {data,error}=await client.from('finance_months').select('year,month,daily_amounts,opening_balance,transactions,updated_at').eq('user_id',cloudUserId);
+  if(error)throw error;return Array.isArray(data)?data:[];
+ };
+ window.dashboardPlusCloudImport=async(rows)=>{
+  if(!cloudReady||!cloudUserId)throw new Error('Войдите в аккаунт, чтобы восстановить облачную копию.');
+  const payload=rows.map(row=>({user_id:cloudUserId,year:Number(row.year),month:Number(row.month),daily_amounts:row.daily_amounts,opening_balance:row.opening_balance,transactions:row.transactions||[]}));
+  if(payload.some(row=>!Number.isInteger(row.year)||!Number.isInteger(row.month)||row.month<1||row.month>12||!Array.isArray(row.daily_amounts)))throw new Error('В облачной копии обнаружены некорректные месяцы.');
+  const {error}=await client.from('finance_months').upsert(payload,{onConflict:'user_id,year,month'});if(error)throw error;
+ };
+ const setStatus=t=>status.textContent=t;
+ function snapshot(){return {user_id:cloudUserId,year:viewYear,month:viewMonth+1,daily_amounts:amounts.slice(),opening_balance:Number(startingDeposit)||0,transactions:monthTransactions.map(t=>({...t}))};}
+ async function pushMonth(){
+  if(!cloudReady)return;
+  const {error}=await client.from('finance_months').upsert(snapshot(),{onConflict:'user_id,year,month'});
+  if(error){console.error('Cloud save failed',error);setStatus('Ошибка облачного сохранения: '+error.message);}
+  else setStatus('Синхронизация включена · данные сохранены в облаке');
+ }
+ async function pullMonth(){
+  const {data,error}=await client.from('finance_months').select('daily_amounts,opening_balance,transactions').eq('year',viewYear).eq('month',viewMonth+1).maybeSingle();
+  if(error)throw error;
+  if(data){
+   if(Array.isArray(data.daily_amounts)&&data.daily_amounts.length===daysInViewMonth()&&data.daily_amounts.every(Number.isFinite))amounts=data.daily_amounts;
+   if(Number.isFinite(Number(data.opening_balance)))startingDeposit=Number(data.opening_balance);
+   monthTransactions=Array.isArray(data.transactions)?data.transactions:[];
+   localStorage.setItem(monthKey(),JSON.stringify(amounts));localStorage.setItem(monthKey()+'-edited','1');
+   localStorage.setItem(monthKey()+'-transactions',JSON.stringify(monthTransactions));
+   localStorage.setItem(monthKey()+'-openingOverride',String(startingDeposit));
+   days.innerHTML='';buildMonthDays();choose(Math.min(selectedDay,amounts.length-1));
+  }else await pushMonth();
+ }
+ window.addEventListener('dashboardPlusImportComplete',async()=>{
+  try{
+   const imported=JSON.parse(localStorage.getItem(monthKey())||'null');
+   if(Array.isArray(imported)&&imported.length===daysInViewMonth()&&imported.every(Number.isFinite))amounts=imported;
+   const tx=JSON.parse(localStorage.getItem(monthKey()+'-transactions')||'[]');
+   monthTransactions=Array.isArray(tx)?tx:[];
+   const opening=Number(localStorage.getItem(monthKey()+'-openingOverride'));
+   if(Number.isFinite(opening))startingDeposit=opening;
+   if(cloudReady)await pushMonth();
+  }catch(error){setStatus('Ошибка синхронизации импортированных данных: '+error.message);}
+ });
+ async function activateSession(session){
+  if(!session?.user){authLayer.hidden=false;return;}
+  authLayer.hidden=true;cloudReady=true;cloudUserId=session.user.id;
+  try{await pullMonth();setStatus('Синхронизация включена');}
+  catch(error){cloudReady=false;authLayer.hidden=false;setStatus('Не удалось загрузить данные из облака: '+error.message);}
+ }
+ document.getElementById('cloudLogin').addEventListener('click',async()=>{
+  const username=document.getElementById('cloudUsername').value.trim(),password=document.getElementById('cloudPassword').value;
+  if(!/^[a-z0-9._-]{3,32}$/i.test(username)||!password){setStatus('Проверьте логин и пароль.');return;}
+  setStatus('Выполняется вход…');
+  const {data,error}=await client.auth.signInWithPassword({email:usernameEmail(username),password});
+  if(error){setStatus('Не удалось войти: '+error.message);return;} await activateSession(data.session);
+ });
+ document.getElementById('cloudSignup').addEventListener('click',async()=>{
+  const username=document.getElementById('cloudUsername').value.trim(),password=document.getElementById('cloudPassword').value;
+  if(!/^[a-z0-9._-]{3,32}$/i.test(username)||password.length<6){setStatus('Логин: 3–32 символа (латиница, цифры, точка, _ или -). Пароль — не менее 6 символов.');return;}
+  setStatus('Создаём аккаунт…');
+  const {data,error}=await client.auth.signUp({email:usernameEmail(username),password,options:{data:{username:username.toLowerCase()}}});
+  if(error){setStatus('Не удалось создать аккаунт: '+error.message);return;}
+  if(data.session)await activateSession(data.session);
+  else setStatus('Аккаунт создан. Откройте письмо от Supabase на ubudroman@gmail.com и нажмите ссылку подтверждения, затем войдите с логином и паролем.');
+ });
+ const originalSave=saveMonthData;
+ saveMonthData=function(){const ok=originalSave();if(ok)pushMonth();return ok;};
+ const originalTransactions=saveMonthTransactions;
+ saveMonthTransactions=function(){originalTransactions();pushMonth();};
+ const originalChange=changeMonth;
+ changeMonth=function(offset){originalChange(offset);if(cloudReady)pullMonth().catch(error=>setStatus('Ошибка загрузки месяца: '+error.message));};
+ function syncCalendarToBaliMonth(){
+  const now=baliDateParts();
+  const delta=(now.year-viewYear)*12+(now.month-viewMonth);
+  if(delta!==0)changeMonth(delta);
+ }
+ document.getElementById('monthTitle').textContent=monthLabel();
+ document.title=monthLabel()+' · Dashboard Plus';
+ syncCalendarToBaliMonth();
+ setInterval(syncCalendarToBaliMonth,60000);
+ client.auth.getSession().then(({data})=>activateSession(data.session));
+ client.auth.onAuthStateChange((_event,session)=>{if(session)activateSession(session);else{cloudReady=false;cloudUserId=null;authLayer.hidden=false;}});
+})();
+</script></body>
+</html>
++Number(transaction.amount).toLocaleString('en-US',{maximumFractionDigits:2});
+    if(confirm('Удалить '+label+' '+amountText+' от '+(transaction.day+1)+' '+monthLabel()+'?')){
+      monthTransactions.splice(index,1);
+      saveMonthTransactions();
+      choose(Math.min(selectedDay,amounts.length-1));
+    }
+    transactionHoldTarget=null;
+  },600);
+});
+['pointerup','pointercancel','pointerleave'].forEach(type=>{
+  transactionLayerForHold.addEventListener(type,()=>{
+    clearTimeout(transactionHoldTimer);
+    if(type!=='pointerup')transactionHoldTarget=null;
+  });
+});
+transactionLayerForHold.addEventListener('contextmenu',event=>{
+  if(event.target.closest('.transaction-amount'))event.preventDefault();
+});
 function choose(i){
   selectedDay=i;
   renderDateSelection();
@@ -1770,14 +2211,14 @@ function choose(i){
   }).join('');
   const transactionLayer=document.getElementById('transactionPoints');
   const transactionCounts={};
-  transactionLayer.innerHTML=monthTransactions.map(t=>{
+  transactionLayer.innerHTML=monthTransactions.map((t,transactionIndex)=>{
     const p=points[t.day+1];
     const slot=transactionCounts[t.day]||0;
     transactionCounts[t.day]=slot+1;
     const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+Number(t.amount).toLocaleString('en-US',{maximumFractionDigits:2});
     const labelY=Math.min(228-p.y,36+slot*28);
     const stemEnd=Math.max(14,labelY-12);
-    return '<g class="transaction-point '+t.type+'" transform="translate('+p.x+' '+p.y+')">'+
+    return '<g class="transaction-point '+t.type+'" data-transaction-index="'+transactionIndex+'" transform="translate('+p.x+' '+p.y+')">'+
       '<line class="transaction-stem" x1="0" y1="12" x2="0" y2="'+stemEnd+'"/>'+
       '<circle class="transaction-halo" r="17"/><circle class="transaction-core" r="11.5"/>'+
       '<text x="0" y="'+labelY+'" class="transaction-amount">'+amountLabel+'</text></g>';
