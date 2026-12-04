@@ -1227,6 +1227,28 @@ body{color:#f6f5ff!important}
   .edit-selection-arrow{font-size:17px!important}
   .stage.date-selection-active .edit-selection-button{top:41%!important}
 }
+
+/* Monthly deposit and withdrawal overview */
+.transaction-stats{position:absolute;z-index:4;left:6.5%;right:6.5%;top:39.1%;padding:12px 13px 13px;border:1px solid rgba(205,255,40,.19);border-radius:17px;background:linear-gradient(135deg,rgba(24,26,37,.9),rgba(10,12,20,.84));box-shadow:0 8px 26px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.transaction-stats-heading{display:flex;justify-content:space-between;align-items:center;margin:0 1px 9px;color:rgba(232,235,245,.55);font-size:9px;font-weight:700;letter-spacing:.12em}
+.transaction-stats-period{font-size:9px;letter-spacing:.02em;color:rgba(232,235,245,.4)}
+.transaction-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.transaction-stat{min-width:0;display:flex;flex-direction:column;gap:3px;padding:7px 8px;border-radius:11px;background:rgba(255,255,255,.035)}
+.transaction-stat-label{font-size:clamp(10px,1.8vw,12px);color:rgba(239,240,248,.66);white-space:nowrap}
+.transaction-stat strong{font-size:clamp(14px,2.7vw,19px);font-weight:700;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.transaction-stat small{font-size:clamp(8px,1.5vw,10px);color:rgba(239,240,248,.43);white-space:nowrap}
+.deposit-stat strong{color:#55e6c0}
+.withdrawal-stat strong{color:#ffad8a}
+.net-stat strong{color:#d8ff55}
+@media(max-width:420px){
+ .transaction-stats{left:5%;right:5%;top:39.2%;padding:10px 9px 11px;border-radius:14px}
+ .transaction-stats-heading{font-size:8px;margin-bottom:7px}
+ .transaction-stats-grid{gap:5px}
+ .transaction-stat{padding:7px 6px}
+ .transaction-stat-label{font-size:10px}
+ .transaction-stat strong{font-size:clamp(13px,3.3vw,16px)}
+ .transaction-stat small{font-size:8px}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
@@ -1255,6 +1277,14 @@ body{color:#f6f5ff!important}
   <div class="days-window" id="daysWindow" aria-label="Scroll dates horizontally">
     <div class="days" id="days"></div>
   </div>
+  <section class="transaction-stats" id="transactionStats" aria-label="Статистика операций">
+    <div class="transaction-stats-heading"><span>СТАТИСТИКА ЗА МЕСЯЦ</span><span class="transaction-stats-period" id="transactionStatsPeriod"></span></div>
+    <div class="transaction-stats-grid">
+      <div class="transaction-stat deposit-stat"><span class="transaction-stat-label">Пополнения</span><strong id="statsDeposits">$0</strong><small id="statsDepositsCount">0 операций</small></div>
+      <div class="transaction-stat withdrawal-stat"><span class="transaction-stat-label">Выводы</span><strong id="statsWithdrawals">$0</strong><small id="statsWithdrawalsCount">0 операций</small></div>
+      <div class="transaction-stat net-stat"><span class="transaction-stat-label">Итого</span><strong id="statsNet">$0</strong><small>Пополнения − выводы</small></div>
+    </div>
+  </section>
   <button class="edit-selection-button" id="editSelectionButton" type="button">
     <span class="edit-selection-icon" aria-hidden="true">✎</span>
     <span>Редактировать</span>
@@ -1550,6 +1580,21 @@ function loadMonthTransactions(){
   try{const raw=JSON.parse(localStorage.getItem(monthKey()+'-transactions')||'[]');monthTransactions=Array.isArray(raw)?raw.filter(t=>t&&Number.isInteger(t.day)&&t.day>=0&&t.day<amounts.length&&(t.type==='deposit'||t.type==='withdrawal')&&Number.isFinite(t.amount)&&t.amount>0):[];}catch(error){monthTransactions=[];}
 }
 function saveMonthTransactions(){try{localStorage.setItem(monthKey()+'-transactions',JSON.stringify(monthTransactions));}catch(error){}}
+
+function renderTransactionStats(){
+  const deposits=monthTransactions.filter(t=>t.type==='deposit');
+  const withdrawals=monthTransactions.filter(t=>t.type==='withdrawal');
+  const depositTotal=deposits.reduce((sum,t)=>sum+Number(t.amount||0),0);
+  const withdrawalTotal=withdrawals.reduce((sum,t)=>sum+Number(t.amount||0),0);
+  const format=value=>String.fromCharCode(36)+value.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+  const operations=count=>count+' '+(count===1?'операция':count>=2&&count<=4?'операции':'операций');
+  document.getElementById('transactionStatsPeriod').textContent=monthLabel();
+  document.getElementById('statsDeposits').textContent=format(depositTotal);
+  document.getElementById('statsWithdrawals').textContent=format(withdrawalTotal);
+  document.getElementById('statsNet').textContent=(depositTotal-withdrawalTotal<0?'−':'')+format(Math.abs(depositTotal-withdrawalTotal));
+  document.getElementById('statsDepositsCount').textContent=operations(deposits.length);
+  document.getElementById('statsWithdrawalsCount').textContent=operations(withdrawals.length);
+}
 function saveMonthData(){
   try{
     const key=monthKey();
@@ -2036,6 +2081,7 @@ function choose(i){
   const finalForecastPosition=forecastCandidates.find(forecastAvoidsDeposit)||forecastCandidates[0];
   forecastValue.style.left=finalForecastPosition[0]+'px';
   forecastValue.style.top=finalForecastPosition[1]+'px';
+  renderTransactionStats();
 }
 
 const daysWindow=document.getElementById('daysWindow');
