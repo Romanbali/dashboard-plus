@@ -1182,6 +1182,21 @@ body{color:#f6f5ff!important}
   html,body{width:100%!important;min-width:0!important;margin:0!important}
   .stage{width:100vw!important;max-width:none!important;min-width:100vw!important;aspect-ratio:1/2!important;margin-left:0!important;margin-right:0!important}
 }
+
+/* Larger, easier-to-tap controls on mobile */
+@media(max-width:700px){
+  .bottom-actions{left:4.5%!important;right:4.5%!important;gap:2.5%!important}
+  .action-button{height:clamp(82px,13.5vw,96px)!important;min-height:82px!important;font-size:clamp(21px,4.1vw,25px)!important;gap:clamp(12px,2.6vw,20px)!important}
+  .action-svg{width:clamp(40px,7vw,52px)!important;height:clamp(40px,7vw,52px)!important}
+  .plus-svg{width:clamp(39px,6.5vw,49px)!important;height:clamp(39px,6.5vw,49px)!important}
+  .transfer-svg{width:clamp(38px,6vw,47px)!important;height:clamp(38px,6vw,47px)!important}
+  .settings-action{width:clamp(58px,12vw,74px)!important;height:clamp(58px,12vw,74px)!important}
+  .month-navigation button{min-width:44px!important;min-height:48px!important;font-size:32px!important}
+  .edit-selection-button{min-height:58px!important;padding:0 24px!important;gap:13px!important;font-size:clamp(16px,4vw,19px)!important;border-radius:999px!important}
+  .edit-selection-icon{width:29px!important;height:29px!important;font-size:20px!important}
+  .edit-selection-arrow{font-size:18px!important}
+  .stage.date-selection-active .edit-selection-button{top:42%!important}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
