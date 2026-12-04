@@ -1694,7 +1694,7 @@ function renderTransactionStats(){
   document.getElementById('transactionStatsPeriod').textContent=monthLabel();
   document.getElementById('statsDeposits').textContent=format(depositTotal);
   document.getElementById('statsWithdrawals').textContent=format(withdrawalTotal);
-  document.getElementById('statsNet').textContent=(withdrawalTotal-depositTotal<0?'−':'')+format(Math.abs(withdrawalTotal-depositTotal));
+  document.getElementById('statsNet').textContent=(withdrawalTotal===depositTotal?format(0):'+'+format(Math.abs(withdrawalTotal-depositTotal)));
   document.getElementById('statsDepositsCount').textContent=operations(deposits.length);
   document.getElementById('statsWithdrawalsCount').textContent=operations(withdrawals.length);
 }
