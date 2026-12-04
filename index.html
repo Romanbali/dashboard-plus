@@ -41,6 +41,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .quick-transaction-dialog h2{margin:0 0 20px;font-size:22px;font-weight:600}
 .quick-transaction-dialog label{display:block;margin:14px 0 7px;color:#d9d9e2;font-size:14px}
 .quick-transaction-dialog input{display:block;width:100%;height:50px;padding:0 12px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:#20202b;color:#fff;font:inherit;font-size:18px;color-scheme:dark}
+.quick-transaction-dialog .quick-date-control{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:0 14px;border:1px solid rgba(202,255,0,.42);border-radius:15px;background:linear-gradient(145deg,rgba(202,255,0,.075),rgba(255,255,255,.045) 48%,rgba(255,255,255,.025));box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 5px 18px rgba(0,0,0,.16);transition:border-color .2s,box-shadow .2s}
+.quick-transaction-dialog .quick-date-control:focus-within{border-color:#caff00;box-shadow:0 0 0 3px rgba(202,255,0,.12),0 5px 20px rgba(0,0,0,.2)}
+.quick-date-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:rgba(202,255,0,.13);color:#caff00}
+.quick-date-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.quick-transaction-dialog .quick-date-control input[type=date]{flex:1;min-width:0;width:100%;height:56px;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:17px;accent-color:#caff00;outline:none}
+.quick-transaction-dialog .quick-date-control input[type=date]:focus{box-shadow:none}
+.quick-transaction-dialog .quick-date-control input[type=date]::-webkit-calendar-picker-indicator{width:22px;height:22px;margin-left:6px;opacity:.9;filter:invert(83%) sepia(100%) saturate(1000%) hue-rotate(18deg)}
+.quick-date-hint{display:none}
 .quick-transaction-dialog #quickTransactionError{min-height:18px;margin:10px 0;color:#ffad8c;font-size:13px}
 .quick-transaction-actions{display:flex;gap:10px}
 .quick-transaction-actions button{flex:1;min-height:48px;border:1px solid #caff00;border-radius:14px;background:transparent;color:#fff;font:inherit}
@@ -1413,10 +1421,14 @@ body{color:#f6f5ff!important}
 <div class="quick-transaction-backdrop" id="quickTransactionBackdrop" aria-hidden="true">
  <section class="quick-transaction-dialog" role="dialog" aria-modal="true" aria-labelledby="quickTransactionTitle">
   <h2 id="quickTransactionTitle">Операция</h2>
+  <label for="quickTransactionDate">Дата операции</label>
+  <div class="quick-date-control">
+   <span class="quick-date-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg></span>
+   <input id="quickTransactionDate" type="date" aria-label="Дата операции">
+   <span class="quick-date-hint">Выберите день</span>
+  </div>
   <label for="quickTransactionAmount">Сумма ($)</label>
   <input id="quickTransactionAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Например, 50">
-  <label for="quickTransactionDate">Дата операции</label>
-  <input id="quickTransactionDate" type="date">
   <p id="quickTransactionError" role="status"></p>
   <div class="quick-transaction-actions">
    <button type="button" id="quickTransactionCancel">Отмена</button>
