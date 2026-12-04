@@ -1290,6 +1290,44 @@ body{color:#f6f5ff!important}
  .wallet-dock .action-svg{width:27px!important;height:27px!important}
  .stage>.settings-action{width:42px!important;height:42px!important}
 }
+
+/* Reference-inspired operation buttons: wide rectangular controls, retaining Dashboard Plus colors */
+.wallet-dock{gap:11px!important;padding:13px!important;border-radius:21px!important}
+.wallet-dock .bottom-actions{
+ position:static!important;inset:auto!important;width:100%!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ gap:12px!important;margin:0!important;padding:0!important;align-items:stretch!important
+}
+.wallet-dock .action-button{
+ width:100%!important;min-width:0!important;height:76px!important;min-height:76px!important;
+ justify-content:flex-start!important;gap:14px!important;padding:0 18px!important;
+ border-radius:18px!important;border:1.5px solid #cfff00!important;
+ font-size:clamp(14px,3.3vw,19px)!important;font-weight:600!important;
+ letter-spacing:.015em!important;white-space:nowrap!important;
+}
+.wallet-dock .action-button .action-svg{
+ flex:0 0 42px!important;width:42px!important;height:42px!important;
+ box-sizing:border-box!important;padding:9px!important;border-radius:50%!important;
+ background:rgba(4,10,0,.15)!important;stroke-width:4!important
+}
+.wallet-dock .action-button.withdraw-action{
+ justify-content:flex-start!important;background:rgba(7,8,13,.96)!important;
+ color:#f7f7fa!important;border-color:#cfff00!important
+}
+.wallet-dock .action-button.withdraw-action .action-svg{
+ background:rgba(207,255,0,.12)!important;padding:8px!important
+}
+.wallet-dock .action-button:active{transform:scale(.985)!important}
+@media(max-width:420px){
+ .wallet-dock{left:4%!important;right:4%!important;bottom:2%!important;padding:10px!important;gap:9px!important}
+ .wallet-dock .bottom-actions{gap:8px!important}
+ .wallet-dock .action-button{height:66px!important;min-height:66px!important;padding:0 11px!important;gap:9px!important;border-radius:16px!important;font-size:clamp(12px,3.3vw,15px)!important}
+ .wallet-dock .action-button .action-svg{flex-basis:36px!important;width:36px!important;height:36px!important;padding:8px!important}
+}
+@media(max-width:350px){
+ .wallet-dock .action-button{padding:0 8px!important;gap:6px!important;font-size:11px!important}
+ .wallet-dock .action-button .action-svg{flex-basis:31px!important;width:31px!important;height:31px!important;padding:7px!important}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
