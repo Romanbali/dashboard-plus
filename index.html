@@ -1258,7 +1258,7 @@ body{color:#f6f5ff!important}
 .transaction-stat-label{font-size:clamp(10px,1.8vw,12px);color:rgba(239,240,248,.66);white-space:nowrap}
 .transaction-stat strong{font-size:clamp(14px,2.7vw,19px);font-weight:700;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .transaction-stat small{font-size:clamp(8px,1.5vw,10px);color:rgba(239,240,248,.43);white-space:nowrap}
-.deposit-stat strong{color:#55e6c0}
+.deposit-stat strong{color:#55e6c0}.deposit-bonus-meta{color:#caff00!important;font-weight:650}
 .withdrawal-stat strong{color:#ffad8a}
 .net-stat strong{color:#d8ff55}
 @media(max-width:420px){
@@ -1410,7 +1410,7 @@ body{color:#f6f5ff!important}
   <section class="transaction-stats" id="transactionStats" aria-label="Статистика операций">
     <div class="transaction-stats-heading"><span>СТАТИСТИКА ЗА МЕСЯЦ</span><span class="transaction-stats-period" id="transactionStatsPeriod"></span>    <button type="button" id="settingsAction" class="settings-action" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h5m4 0h7M4 17h2m4 0h10M4 12h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="8" cy="17" r="2"/><circle cx="15" cy="12" r="2"/></svg></button></div>
     <div class="transaction-stats-grid">
-      <div class="transaction-stat deposit-stat"><span class="transaction-stat-label">Пополнения</span><strong id="statsDeposits">$0</strong><small id="statsDepositsCount">0 операций</small></div>
+      <div class="transaction-stat deposit-stat"><span class="transaction-stat-label">Пополнения</span><strong id="statsDeposits">$0</strong><small class="deposit-bonus-meta" id="statsDepositBonus">Бонусы +$0</small><small id="statsDepositsCount">0 операций</small></div>
       <div class="transaction-stat withdrawal-stat"><span class="transaction-stat-label">Выводы</span><strong id="statsWithdrawals">$0</strong><small id="statsWithdrawalsCount">0 операций</small></div>
       <div class="transaction-stat net-stat"><span class="transaction-stat-label">Итого</span><strong id="statsNet">$0</strong><small>Выводы − пополнения</small></div>
     </div>
@@ -1774,11 +1774,13 @@ function renderTransactionStats(){
   const deposits=monthTransactions.filter(t=>t.type==='deposit');
   const withdrawals=monthTransactions.filter(t=>t.type==='withdrawal');
   const depositTotal=deposits.reduce((sum,t)=>sum+Number(t.amount||0),0);
+  const depositBonusTotal=deposits.reduce((sum,t)=>sum+Number(t.bonusAmount||0),0);
   const withdrawalTotal=withdrawals.reduce((sum,t)=>sum+Number(t.amount||0),0);
   const format=value=>String.fromCharCode(36)+value.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
   const operations=count=>count+' '+(count===1?'операция':count>=2&&count<=4?'операции':'операций');
   document.getElementById('transactionStatsPeriod').textContent=monthLabel();
   document.getElementById('statsDeposits').textContent=format(depositTotal);
+  document.getElementById('statsDepositBonus').textContent='Бонусы +'+format(depositBonusTotal);
   document.getElementById('statsWithdrawals').textContent=format(withdrawalTotal);
   document.getElementById('statsNet').textContent=(withdrawalTotal===depositTotal?format(0):'+'+format(Math.abs(withdrawalTotal-depositTotal)));
   document.getElementById('statsDepositsCount').textContent=operations(deposits.length);
