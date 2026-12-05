@@ -2527,7 +2527,6 @@ function calculateAnnualSummary(year){
   };
 }
 function renderAnnualStats(data=calculateAnnualSummary(viewYear)){
-  const data=calculateAnnualSummary(viewYear);
   const format=n=>String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
   const futureOnly=data.daysIncluded===0;
   document.querySelector('.transaction-stats-heading>span:first-child').textContent='СТАТИСТИКА ЗА ГОД';
