@@ -1850,7 +1850,8 @@ function renderTransactionStats(){
   document.getElementById('statsDeposits').textContent=format(depositTotal);
   document.getElementById('statsDepositBonus').textContent='Бонусы +'+format(depositBonusTotal);
   document.getElementById('statsWithdrawals').textContent=format(withdrawalTotal);
-  document.getElementById('statsNet').textContent=(withdrawalTotal===depositTotal?format(0):'+'+format(Math.abs(withdrawalTotal-depositTotal)));
+  document.getElementById('statsNet').textContent=(withdrawalTotal===depositTotal?format(0):(withdrawalTotal>depositTotal?'+':'−')+format(Math.abs(withdrawalTotal-depositTotal)));
+  document.querySelector('.net-stat small').textContent='Выводы − пополнения';
   document.getElementById('statsDepositsCount').textContent=operations(deposits.length);
   document.getElementById('statsWithdrawalsCount').textContent=operations(withdrawals.length);
 }
@@ -2513,7 +2514,7 @@ function renderAnnualView(){
   document.getElementById('statsWithdrawals').textContent=format(withdrawals);
   const annualNet=deposits+bonus+dailyNetTotal-withdrawals;
   document.getElementById('statsNet').textContent=(annualNet>0?'+':annualNet<0?'−':'')+format(Math.abs(annualNet));
-  document.querySelector('.net-stat small').textContent='Пополнения + бонусы + дневной результат − выводы';
+  document.querySelector('.net-stat small').textContent='С учётом бонусов и дневного результата';
   const operations=count=>count+' '+(count===1?'операция':count>=2&&count<=4?'операции':'операций');
   document.getElementById('statsDepositsCount').textContent=operations(depositCount);
   document.getElementById('statsWithdrawalsCount').textContent=operations(withdrawalCount);
