@@ -171,18 +171,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .deposit-dialog.topup-mode .transaction-date-field{display:block}
 .deposit-dialog.topup-mode>label[for="depositInput"],.deposit-dialog.topup-mode>#depositInput,.deposit-dialog.topup-mode .selection-editor{display:none!important}
 
-.transaction-point .transaction-stem{stroke-width:2;stroke-linecap:round;opacity:.9}
+.transaction-point .transaction-stem{stroke-width:1.2;stroke-linecap:round;opacity:.58}
 .transaction-point.deposit .transaction-stem{stroke:#19e6d1}
 .transaction-point.withdrawal .transaction-stem{stroke:#ff9b70}
-.transaction-point .transaction-halo{stroke:none;opacity:.42;filter:blur(6px)}
-.transaction-point .transaction-core{stroke:rgba(255,255,255,.96);stroke-width:2.2}
+.transaction-point .transaction-halo{stroke:none;opacity:.34;filter:blur(4px)}
+.transaction-point .transaction-core{stroke:rgba(255,255,255,.96);stroke-width:1.6}
 .transaction-point.deposit .transaction-halo,.transaction-point.deposit .transaction-core{fill:#08d8d0}
 .transaction-point.withdrawal .transaction-halo,.transaction-point.withdrawal .transaction-core{fill:#f07850}
 .transaction-point .transaction-amount{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y}
-.transaction-point .transaction-amount{font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(7,12,21,.72);stroke-width:4px;stroke-linejoin:round}
+.transaction-point .transaction-amount{font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(7,12,21,.82);stroke-width:3px;stroke-linejoin:round}
 .transaction-point.deposit .transaction-amount{fill:#18e4d5}
 .transaction-point.withdrawal .transaction-amount{fill:#ffad8a}
-.transaction-point .transaction-bonus-label{fill:#caff00;font-size:17px;letter-spacing:.01em}
+.transaction-point .transaction-bonus-label{fill:#caff00;font-size:12px;letter-spacing:.01em}
 /* New background: midnight graphite with restrained indigo and blue light */
 html,body{background:#080d18 !important}
 body{background:radial-gradient(ellipse at 50% 0%,#18243a 0%,#0b1220 58%,#070c15 100%) !important}
@@ -2166,27 +2166,30 @@ function choose(i){
       '<circle class="negative-point" cx="'+end.x+'" cy="'+end.y+'" r="2.8"/>';
   }).join('');
   const transactionLayer=document.getElementById('transactionPoints');
+  // Show only completed days. Today's operations stay off the chart so their
+  // markers never collide with the live balance marker; they appear tomorrow.
+  const now=new Date();
+  const currentMonthStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const viewedMonthStart=new Date(viewYear,viewMonth,1).getTime();
+  const visibleTransactions=monthTransactions.filter(t=>
+    viewedMonthStart<currentMonthStart || (viewedMonthStart===currentMonthStart && t.day<todayIndex)
+  );
   const transactionCounts={};
-  const transactionsPerDay=monthTransactions.reduce((counts,t)=>{counts[t.day]=(counts[t.day]||0)+1;return counts;},{});
-  transactionLayer.innerHTML=monthTransactions.map((t,transactionIndex)=>{
+  const transactionsPerDay=visibleTransactions.reduce((counts,t)=>{counts[t.day]=(counts[t.day]||0)+1;return counts;},{});
+  transactionLayer.innerHTML=visibleTransactions.map(t=>{
+    const transactionIndex=monthTransactions.indexOf(t);
     const p=points[t.day+1];
+    if(!p)return '';
     const slot=transactionCounts[t.day]||0;
     transactionCounts[t.day]=slot+1;
     const sameDayCount=transactionsPerDay[t.day]||1;
-    // Separate same-day operations horizontally so one stem never crosses
-    // the amount label belonging to another operation.
-    const xOffset=(slot-(sameDayCount-1)/2)*18;
+    // Wider spacing keeps markers and their labels visually distinct.
+    const xOffset=(slot-(sameDayCount-1)/2)*30;
     const baseAmount=Number(t.amount||0);
     const bonusAmount=t.type==='deposit'?Number(t.bonusAmount||0):0;
     const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+baseAmount.toLocaleString('en-US',{maximumFractionDigits:2});
-    const labelY=Math.min(228-p.y-(bonusAmount>0?18:0),36+slot*30);
-    const stemEnd=Math.max(14,labelY-15);
-    const bonusLabel=bonusAmount>0?'<tspan x="0" dy="21" class="transaction-bonus-label">+$'+bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
-    return '<g class="transaction-point '+t.type+'" data-transaction-index="'+transactionIndex+'" transform="translate('+(p.x+xOffset)+' '+p.y+')">'+
-      '<line class="transaction-stem" x1="0" y1="8" x2="0" y2="'+stemEnd+'"/>'+
-      '<circle class="transaction-halo" r="17"/><circle class="transaction-core" r="11.5"/>'+
-      '<text x="0" y="'+labelY+'" class="transaction-amount"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text></g>';
-  }).join('');
+    const labelY=Math.min(228-p.y-(bonusAmount>0?14:0),34+slot*27);
+    const bonusLabel=bonusAmount>0?'<tspan x="0" dy="16" class="transaction-bonus-label">+
   const balanceIndex=i+1;
   const point=points[balanceIndex];
   // A quiet forecast stays pinned to the final calendar day, independent of selection.
@@ -2600,7 +2603,8 @@ dashboardStage.addEventListener('click',event=>{
 </html>
 +bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
     return '<g class="transaction-point '+t.type+'" data-transaction-index="'+transactionIndex+'" transform="translate('+(p.x+xOffset)+' '+p.y+')">'+
-      '<line class="transaction-stem" x1="0" y1="8" x2="0" y2="'+stemEnd+'"/>'+      '<circle class="transaction-halo" r="11.5"/><circle class="transaction-core" r="7.5"/>'+
+      '<line class="transaction-stem" x1="0" y1="7" x2="0" y2="12"/>'+
+      '<circle class="transaction-halo" r="12"/><circle class="transaction-core" r="6.5"/>'+
       '<text x="0" y="'+labelY+'" class="transaction-amount"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text></g>';
   }).join('');
   const balanceIndex=i+1;
