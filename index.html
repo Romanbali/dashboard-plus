@@ -997,8 +997,7 @@ body{color:#f6f5ff!important}
   order:1!important;height:19px!important;min-height:19px!important;
   margin:0 0 5px!important;padding:0!important;
   font-size:clamp(11px,2.65vw,17px)!important;line-height:19px!important;
-}
-.day > .date{
+}.day > .date{
   order:2!important;height:38px!important;min-height:38px!important;
   margin:0 0 4px!important;padding:0!important;
   display:flex!important;align-items:center!important;justify-content:center!important;
@@ -1997,8 +1996,7 @@ function curvePath(points,from,to){
     const c2x=p2.x-dx/3;
     const c1y=p1.y+(p2.y-p0.y)*tension;
     const c2y=p2.y-(p3.y-p1.y)*tension;
-    d+=' C '+c1x+' '+c1y+' '+c2x+' '+c2y+' '+p2.x+' '+p2.y;
-  }
+    d+=' C '+c1x+' '+c1y+' '+c2x+' '+c2y+' '+p2.x+' '+p2.y;  }
   return d;
 }
 
@@ -2183,7 +2181,12 @@ function choose(i){
     const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+baseAmount.toLocaleString('en-US',{maximumFractionDigits:2});
     const labelY=Math.min(228-p.y-(bonusAmount>0?18:0),36+slot*30);
     const stemEnd=Math.max(14,labelY-15);
-    const bonusLabel=bonusAmount>0?'<tspan x="0" dy="21" class="transaction-bonus-label">+
+    const bonusLabel=bonusAmount>0?'<tspan x="0" dy="21" class="transaction-bonus-label">+$'+bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
+    return '<g class="transaction-point '+t.type+'" data-transaction-index="'+transactionIndex+'" transform="translate('+(p.x+xOffset)+' '+p.y+')">'+
+      '<line class="transaction-stem" x1="0" y1="8" x2="0" y2="'+stemEnd+'"/>'+
+      '<circle class="transaction-halo" r="17"/><circle class="transaction-core" r="11.5"/>'+
+      '<text x="0" y="'+labelY+'" class="transaction-amount"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text></g>';
+  }).join('');
   const balanceIndex=i+1;
   const point=points[balanceIndex];
   // A quiet forecast stays pinned to the final calendar day, independent of selection.
@@ -2597,8 +2600,7 @@ dashboardStage.addEventListener('click',event=>{
 </html>
 +bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
     return '<g class="transaction-point '+t.type+'" data-transaction-index="'+transactionIndex+'" transform="translate('+(p.x+xOffset)+' '+p.y+')">'+
-      '<line class="transaction-stem" x1="0" y1="8" x2="0" y2="'+stemEnd+'"/>'+
-      '<circle class="transaction-halo" r="11.5"/><circle class="transaction-core" r="7.5"/>'+
+      '<line class="transaction-stem" x1="0" y1="8" x2="0" y2="'+stemEnd+'"/>'+      '<circle class="transaction-halo" r="11.5"/><circle class="transaction-core" r="7.5"/>'+
       '<text x="0" y="'+labelY+'" class="transaction-amount"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text></g>';
   }).join('');
   const balanceIndex=i+1;
