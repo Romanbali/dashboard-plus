@@ -178,6 +178,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .transaction-point .transaction-core{stroke:rgba(255,255,255,.96);stroke-width:1.6}
 .transaction-point.deposit .transaction-halo,.transaction-point.deposit .transaction-core{fill:#08d8d0}
 .transaction-point.withdrawal .transaction-halo,.transaction-point.withdrawal .transaction-core{fill:#f07850}
+.transaction-point.mixed .transaction-stem{stroke:url(#transactionMixedStem)}
+.transaction-point .transaction-halo-half{stroke:none;opacity:.34;filter:blur(4px)}
+.transaction-point .transaction-core-half{stroke:none}
+.transaction-point .withdrawal-half{fill:#f07850}
+.transaction-point .deposit-half{fill:#08d8d0}
+.transaction-point .transaction-outline{fill:none;stroke:rgba(255,255,255,.96);stroke-width:1.4}
+.transaction-point .transaction-amount.deposit{fill:#18e4d5}
+.transaction-point .transaction-amount.withdrawal{fill:#ffad8a}
 .transaction-point .transaction-amount{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .transaction-point .transaction-amount{font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(7,12,21,.82);stroke-width:3px;stroke-linejoin:round}
 .transaction-point.deposit .transaction-amount{fill:#18e4d5}
@@ -2173,28 +2181,33 @@ function choose(i){
   const visibleTransactions=monthTransactions.filter(t=>
     viewedMonthStart<currentMonthStart || (viewedMonthStart===currentMonthStart && t.day<todayIndex)
   );
-  const transactionCounts={};
-  const transactionsPerDay=visibleTransactions.reduce((counts,t)=>{
-    counts[t.day]=(counts[t.day]||0)+1;
-    return counts;
-  },{});
-  transactionLayer.innerHTML=visibleTransactions.map(t=>{
-    const transactionIndex=monthTransactions.indexOf(t);
-    const p=points[t.day+1];
+  const transactionsByDay={};
+  visibleTransactions.forEach(t=>{
+    (transactionsByDay[t.day]||(transactionsByDay[t.day]=[])).push(t);
+  });
+  transactionLayer.innerHTML=Object.keys(transactionsByDay).map(dayKey=>{
+    const dayTransactions=transactionsByDay[dayKey];
+    const day=Number(dayKey);
+    const p=points[day+1];
     if(!p)return '';
-    const slot=transactionCounts[t.day]||0;
-    transactionCounts[t.day]=slot+1;
-    const sameDayCount=transactionsPerDay[t.day]||1;
-    const xOffset=(slot-(sameDayCount-1)/2)*30;
-    const baseAmount=Number(t.amount||0);
-    const bonusAmount=t.type==='deposit'?Number(t.bonusAmount||0):0;
-    const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+baseAmount.toLocaleString('en-US',{maximumFractionDigits:2});
-    const labelY=Math.min(228-p.y-(bonusAmount>0?14:0),34+slot*27);
-    const bonusLabel=bonusAmount>0?'<tspan x="0" dy="16" class="transaction-bonus-label">+'+String.fromCharCode(36)+bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
-    return '<g class="transaction-point '+t.type+'" data-transaction-index="'+transactionIndex+'" transform="translate('+(p.x+xOffset)+' '+p.y+')">'+
-      '<line class="transaction-stem" x1="0" y1="7" x2="0" y2="12"/>'+
-      '<circle class="transaction-halo" r="12"/><circle class="transaction-core" r="6.5"/>'+
-      '<text x="0" y="'+labelY+'" class="transaction-amount"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text></g>';
+    const hasDeposit=dayTransactions.some(t=>t.type==='deposit');
+    const hasWithdrawal=dayTransactions.some(t=>t.type==='withdrawal');
+    const mixed=hasDeposit&&hasWithdrawal;
+    const marker=mixed
+      ? '<path class="transaction-halo-half withdrawal-half" d="M0,-11 A11,11 0 0 0 0,11 Z"/><path class="transaction-halo-half deposit-half" d="M0,-11 A11,11 0 0 1 0,11 Z"/><path class="transaction-core-half withdrawal-half" d="M0,-7 A7 7 0 0 0 0 7 Z"/><path class="transaction-core-half deposit-half" d="M0,-7 A7 7 0 0 1 0 7 Z"/><circle class="transaction-outline" r="7"/>'
+      : '<circle class="transaction-halo" r="11"/><circle class="transaction-core" r="7"/>';
+    const labels=dayTransactions.map((t,slot)=>{
+      const transactionIndex=monthTransactions.indexOf(t);
+      const baseAmount=Number(t.amount||0);
+      const bonusAmount=t.type==='deposit'?Number(t.bonusAmount||0):0;
+      const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+baseAmount.toLocaleString('en-US',{maximumFractionDigits:2});
+      const labelY=Math.min(228-p.y-(bonusAmount>0?14:0),34+slot*27);
+      const bonusLabel=bonusAmount>0?'<tspan x="0" dy="16" class="transaction-bonus-label">+'+String.fromCharCode(36)+bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
+      return '<text x="0" y="'+labelY+'" class="transaction-amount '+t.type+'" data-transaction-index="'+transactionIndex+'"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text>';
+    }).join('');
+    const markerType=mixed?'mixed':(hasDeposit?'deposit':'withdrawal');
+    return '<g class="transaction-point '+markerType+'" transform="translate('+p.x+' '+p.y+')">'+
+      '<line class="transaction-stem" x1="0" y1="8" x2="0" y2="12"/>'+marker+labels+'</g>';
   }).join('');
   const balanceIndex=i+1;
   const point=points[balanceIndex];
