@@ -155,7 +155,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .period-option.active{background:rgba(119,205,255,.25);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
 .stage.year-view .days-window,.stage.year-view .edit-selection-button{display:none!important}
 .stage.year-view .chart{top:15.5%;height:22%}
-.stage.year-view .wallet-dock{top:43%!important}
+.stage.year-view .wallet-dock{top:43%!important;bottom:auto!important}
 .stage.year-view .pill{display:none!important}
 .stage.year-view .forecast-value{top:38%!important}
 @media(max-width:600px){.period-switch{top:6.5%}.period-option{min-width:68px;height:28px;font-size:12px}}
@@ -2350,7 +2350,7 @@ function scrollCalendarToToday(smooth=true){
 scrollCalendarToToday(false);
 const earliestCalendarMonth=new Date(2026,9,1);
 function changeMonth(offset){
-  if(depositBackdrop.classList.contains('open')) return;
+  if(isYearView||depositBackdrop.classList.contains('open')) return;
   const nextMonthDate=new Date(viewYear,viewMonth+offset,1);
   if(nextMonthDate<earliestCalendarMonth) return;
   viewYear=nextMonthDate.getFullYear();
@@ -2385,10 +2385,16 @@ function setPeriodView(yearMode){
   document.title=(isYearView?String(viewYear):monthLabel())+' · Dashboard Plus';
   if(isYearView) renderAnnualView();
   else{
+    loadMonthData();
+    loadMonthTransactions();
+    startingDeposit=monthOpeningBalance(viewYear,viewMonth);
+    document.getElementById('monthTitle').textContent=monthLabel();
     days.innerHTML='';
     buildMonthDays();
     document.getElementById('previousMonth').setAttribute('aria-label','Previous month');
     document.getElementById('nextMonth').setAttribute('aria-label','Next month');
+    document.getElementById('previousMonth').disabled=(viewYear===2026&&viewMonth===9);
+    document.getElementById('previousMonth').setAttribute('aria-disabled',String(document.getElementById('previousMonth').disabled));
     choose(Math.min(selectedDay,amounts.length-1));
     scrollCalendarToToday(false);
   }
