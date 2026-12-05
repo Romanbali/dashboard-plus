@@ -2457,18 +2457,19 @@ function annualMonthData(year,month,openingBalance){
   }catch(error){}
   const dailyNet=daily.reduce((sum,n)=>sum+Number(n||0),0);
   const transactionNet=transactions.reduce((sum,t)=>sum+(t.type==='deposit'?Number(t.amount||0)+Math.max(0,Number(t.bonusAmount)||0):t.type==='withdrawal'?-Number(t.amount||0):0),0);
-  return {closing:Math.round((openingBalance+dailyNet+transactionNet)*100)/100,transactions};
+  return {closing:Math.round((openingBalance+dailyNet+transactionNet)*100)/100,transactions,dailyNet};
 }
 function renderAnnualView(){
   document.getElementById('monthTitle').textContent=String(viewYear);
   document.querySelector('.transaction-stats-heading>span:first-child').textContent='СТАТИСТИКА ЗА ГОД';
   document.getElementById('transactionStatsPeriod').textContent=String(viewYear);
   const points=[];
-  let deposits=0,withdrawals=0,bonus=0,depositCount=0,withdrawalCount=0;
+  let deposits=0,withdrawals=0,bonus=0,dailyNetTotal=0,depositCount=0,withdrawalCount=0;
   let runningBalance=monthOpeningBalance(viewYear,0);
   for(let month=0;month<12;month++){
     const data=annualMonthData(viewYear,month,runningBalance);
     runningBalance=data.closing;
+    dailyNetTotal+=data.dailyNet;
     points.push({x:20+920*(month+1)/12,balance:data.closing});
     data.transactions.forEach(t=>{
       if(t.type==='deposit'){deposits+=Number(t.amount||0);bonus+=Math.max(0,Number(t.bonusAmount)||0);depositCount++;}
@@ -2510,7 +2511,9 @@ function renderAnnualView(){
   document.getElementById('statsDeposits').textContent=format(deposits);
   document.getElementById('statsDepositBonus').textContent='Бонусы +'+format(bonus);
   document.getElementById('statsWithdrawals').textContent=format(withdrawals);
-  document.getElementById('statsNet').textContent=(withdrawals===deposits?format(0):(withdrawals>deposits?'+':'−')+format(Math.abs(withdrawals-deposits)));
+  const annualNet=deposits+bonus+dailyNetTotal-withdrawals;
+  document.getElementById('statsNet').textContent=(annualNet>0?'+':annualNet<0?'−':'')+format(Math.abs(annualNet));
+  document.querySelector('.net-stat small').textContent='Пополнения + бонусы + дневной результат − выводы';
   const operations=count=>count+' '+(count===1?'операция':count>=2&&count<=4?'операции':'операций');
   document.getElementById('statsDepositsCount').textContent=operations(depositCount);
   document.getElementById('statsWithdrawalsCount').textContent=operations(withdrawalCount);
