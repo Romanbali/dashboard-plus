@@ -150,6 +150,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .month-arrow{pointer-events:auto;position:absolute;top:50%;transform:translateY(-50%);width:clamp(34px,8vw,58px);height:clamp(34px,8vw,58px);border:1px solid rgba(205,229,255,.18);border-radius:50%;background:rgba(180,211,255,.09);color:rgba(239,248,255,.8);font:300 clamp(25px,6vw,42px)/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
 .month-arrow:active{background:rgba(44,211,255,.2);border-color:rgba(60,224,255,.6);transform:translateY(-50%) scale(.94)}
 .month-arrow:disabled{opacity:.22;cursor:default;pointer-events:none;box-shadow:none}
+.period-switch{position:absolute;z-index:5;top:6.45%;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:3px;border:1px solid rgba(205,229,255,.16);border-radius:999px;background:rgba(2,28,83,.34);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.period-option{min-width:76px;height:30px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:rgba(235,245,255,.72);font:500 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+.period-option.active{background:rgba(119,205,255,.25);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.stage.year-view .days-window,.stage.year-view .edit-selection-button{display:none!important}
+.stage.year-view .chart{top:15.5%;height:22%}
+.stage.year-view .wallet-dock{top:43%!important}
+.stage.year-view .pill{display:none!important}
+.stage.year-view .forecast-value{top:38%!important}
+@media(max-width:600px){.period-switch{top:6.5%}.period-option{min-width:68px;height:28px;font-size:12px}}
+
 #previousMonth{left:4%}#nextMonth{right:4%}
 @media(min-width:700px){#previousMonth{left:12%}#nextMonth{right:12%}}
 
@@ -1382,10 +1392,14 @@ body{color:#f6f5ff!important}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
-  <div class="month-navigation" aria-label="Month navigation">
+  <div class="month-navigation" aria-label="Period navigation">
     <button class="month-arrow" id="previousMonth" type="button" aria-label="Previous month">‹</button>
     <h1 class="month" id="monthTitle"></h1>
     <button class="month-arrow" id="nextMonth" type="button" aria-label="Next month">›</button>
+  </div>
+  <div class="period-switch" role="group" aria-label="Период графика">
+    <button type="button" id="monthViewButton" class="period-option active" aria-pressed="true">Месяц</button>
+    <button type="button" id="yearViewButton" class="period-option" aria-pressed="false">Год</button>
   </div>
 
   <div class="chart">
@@ -2358,8 +2372,102 @@ function changeMonth(offset){
   syncEditorDateFields();
   scrollCalendarToToday(false);
 }
-document.getElementById('previousMonth').addEventListener('click',()=>changeMonth(-1));
-document.getElementById('nextMonth').addEventListener('click',()=>changeMonth(1));
+let isYearView=false;
+function setPeriodView(yearMode){
+  isYearView=Boolean(yearMode);
+  const stage=document.querySelector('.stage');
+  stage.classList.toggle('year-view',isYearView);
+  document.getElementById('monthViewButton').classList.toggle('active',!isYearView);
+  document.getElementById('yearViewButton').classList.toggle('active',isYearView);
+  document.getElementById('monthViewButton').setAttribute('aria-pressed',String(!isYearView));
+  document.getElementById('yearViewButton').setAttribute('aria-pressed',String(isYearView));
+  document.getElementById('monthTitle').textContent=isYearView?String(viewYear):monthLabel();
+  document.title=(isYearView?String(viewYear):monthLabel())+' · Dashboard Plus';
+  if(isYearView) renderAnnualView();
+  else{
+    days.innerHTML='';
+    buildMonthDays();
+    document.getElementById('previousMonth').setAttribute('aria-label','Previous month');
+    document.getElementById('nextMonth').setAttribute('aria-label','Next month');
+    choose(Math.min(selectedDay,amounts.length-1));
+    scrollCalendarToToday(false);
+  }
+}
+function annualMonthData(year,month){
+  const count=new Date(year,month+1,0).getDate();
+  const key=monthKey(year,month);
+  let daily=storedMonthAmounts(year,month);
+  let transactions=[];
+  try{
+    const raw=JSON.parse(localStorage.getItem(key+'-transactions')||'[]');
+    if(Array.isArray(raw))transactions=raw.filter(t=>t&&Number.isFinite(Number(t.amount))&&Number(t.amount)>0);
+  }catch(error){}
+  const opening=monthOpeningBalance(year,month);
+  const dailyNet=daily.reduce((sum,n)=>sum+Number(n||0),0);
+  const transactionNet=transactions.reduce((sum,t)=>sum+(t.type==='deposit'?Number(t.amount||0)+Math.max(0,Number(t.bonusAmount)||0):t.type==='withdrawal'?-Number(t.amount||0):0),0);
+  return {closing:Math.round((opening+dailyNet+transactionNet)*100)/100,transactions};
+}
+function renderAnnualView(){
+  const points=[];
+  let deposits=0,withdrawals=0,bonus=0,depositCount=0,withdrawalCount=0;
+  for(let month=0;month<12;month++){
+    const data=annualMonthData(viewYear,month);
+    points.push({x:20+920*(month+1)/12,balance:data.closing});
+    data.transactions.forEach(t=>{
+      if(t.type==='deposit'){deposits+=Number(t.amount||0);bonus+=Math.max(0,Number(t.bonusAmount)||0);depositCount++;}
+      else if(t.type==='withdrawal'){withdrawals+=Number(t.amount||0);withdrawalCount++;}
+    });
+  }
+  const opening=monthOpeningBalance(viewYear,0);
+  const balances=[opening,...points.map(p=>p.balance)];
+  const min=Math.min(...balances),max=Math.max(...balances),range=max-min||1;
+  const chartPointsYear=balances.map((balance,index)=>({x:20+920*index/12,y:120-88*(balance-(max+min)/2)/(range*1.22),balance}));
+  const now=baliDateParts();
+  const elapsed=viewYear<now.year?12:viewYear>now.year?0:now.month+1;
+  const active=curvePath(chartPointsYear,0,elapsed);
+  const future=elapsed<12?curvePath(chartPointsYear,elapsed,12):'';
+  document.getElementById('activeLine').setAttribute('d',active);
+  document.querySelector('svg path.glow').setAttribute('d',active);
+  document.querySelector('svg path.future').setAttribute('d',future);
+  document.getElementById('negativePoints').innerHTML='';
+  document.getElementById('transactionPoints').innerHTML='';
+  const marker=chartPointsYear[elapsed];
+  document.querySelector('.marker').setAttribute('cx',marker.x);
+  document.querySelector('.marker').setAttribute('cy',marker.y);
+  document.querySelector('.marker-halo').setAttribute('cx',marker.x);
+  document.querySelector('.marker-halo').setAttribute('cy',marker.y);
+  const end=chartPointsYear[12];
+  document.getElementById('forecastMarker').setAttribute('cx',end.x);
+  document.getElementById('forecastMarker').setAttribute('cy',end.y);
+  const format=n=>String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+  const forecast=document.getElementById('forecastValue');
+  forecast.textContent='Декабрь · '+format(end.balance);
+  forecast.style.left='50%';forecast.style.top='39%';forecast.style.transform='translateX(-50%)';
+  document.getElementById('transactionStatsPeriod').textContent=String(viewYear);
+  document.getElementById('statsDeposits').textContent=format(deposits);
+  document.getElementById('statsDepositBonus').textContent='Бонусы +'+format(bonus);
+  document.getElementById('statsWithdrawals').textContent=format(withdrawals);
+  document.getElementById('statsNet').textContent=(withdrawals===deposits?format(0):(withdrawals>deposits?'+':'−')+format(Math.abs(withdrawals-deposits)));
+  const operations=count=>count+' '+(count===1?'операция':count>=2&&count<=4?'операции':'операций');
+  document.getElementById('statsDepositsCount').textContent=operations(depositCount);
+  document.getElementById('statsWithdrawalsCount').textContent=operations(withdrawalCount);
+  document.getElementById('previousMonth').setAttribute('aria-label','Предыдущий год');
+  document.getElementById('nextMonth').setAttribute('aria-label','Следующий год');
+  document.getElementById('previousMonth').disabled=viewYear<=2026;
+  document.getElementById('previousMonth').setAttribute('aria-disabled',String(viewYear<=2026));
+  document.getElementById('nextMonth').disabled=viewYear>=now.year;
+  document.getElementById('nextMonth').setAttribute('aria-disabled',String(viewYear>=now.year));
+}
+document.getElementById('monthViewButton').addEventListener('click',()=>setPeriodView(false));
+document.getElementById('yearViewButton').addEventListener('click',()=>setPeriodView(true));
+document.getElementById('previousMonth').addEventListener('click',()=>{
+  if(isYearView){if(viewYear>2026){viewYear--;document.getElementById('monthTitle').textContent=String(viewYear);document.title=viewYear+' · Dashboard Plus';renderAnnualView();}}
+  else changeMonth(-1);
+});
+document.getElementById('nextMonth').addEventListener('click',()=>{
+  if(isYearView){const now=baliDateParts();if(viewYear<now.year){viewYear++;document.getElementById('monthTitle').textContent=String(viewYear);document.title=viewYear+' · Dashboard Plus';renderAnnualView();}}
+  else changeMonth(1);
+});
 // Horizontal swipe anywhere on the dashboard (except the date strip) changes month.
 let monthSwipeStart=null;
 const stageForSwipe=document.querySelector('.stage');
