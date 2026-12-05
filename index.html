@@ -1840,7 +1840,7 @@ function loadMonthTransactions(){
 function saveMonthTransactions(){try{localStorage.setItem(monthKey()+'-transactions',JSON.stringify(monthTransactions));}catch(error){}}
 
 function renderTransactionStats(){
-  if(isYearView){renderAnnualStats();return;}
+  if(isYearView){renderAnnualView();return;}
   const deposits=monthTransactions.filter(t=>t.type==='deposit');
   const withdrawals=monthTransactions.filter(t=>t.type==='withdrawal');
   const depositTotal=deposits.reduce((sum,t)=>sum+Number(t.amount||0),0);
@@ -2572,7 +2572,9 @@ function renderAnnualView(){
   document.getElementById('forecastMarker').setAttribute('cy',end.y);
   const format=n=>String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
   const forecast=document.getElementById('forecastValue');
-  forecast.textContent='Конец года · '+format(end.balance);
+  if(viewYear>now.year) forecast.textContent='Начальный баланс · '+format(data.opening);
+  else if(viewYear===now.year) forecast.textContent='Баланс на '+now.day+' '+new Intl.DateTimeFormat('ru-RU',{month:'short'}).format(new Date(now.year,now.month,1)).replace('.','')+' · '+format(data.closing);
+  else forecast.textContent='Баланс на конец года · '+format(data.closing);
   forecast.style.left='50%';forecast.style.top='39%';forecast.style.transform='translateX(-50%)';
   renderAnnualStats();
   const monthNames=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
