@@ -2391,15 +2391,20 @@ function updateSelectionFromEditor(){
 syncEditorDateFields();
 window.addEventListener('resize',()=>choose(selectedDay));
 
-// Outside the date strip, leave date-editing mode and return to today's date.
-// Taps on the chart, balance pill, date cards or edit button keep their own behavior.
-document.querySelector('.stage').addEventListener('click',event=>{
-  if(event.target.closest('.days-window, #editSelectionButton')) return;
+// Clicking outside the date strip exits date-editing mode and returns to today.
+// Use capture phase so child controls cannot accidentally swallow this dashboard gesture.
+// Wallet actions are excluded: they must keep the date the user selected for the transaction.
+const dashboardStage=document.querySelector('.stage');
+dashboardStage.addEventListener('click',event=>{
+  const target=event.target instanceof Element ? event.target : event.target.parentElement;
+  if(!target || !dashboardStage.contains(target)) return;
+  if(target.closest('.days-window, #editSelectionButton, .bottom-actions, #quickTransactionBackdrop, .deposit-backdrop, .month-arrow, .chart, #value')) return;
   if(depositBackdrop.classList.contains('open')) return;
-  const stage=document.querySelector('.stage');
-  if(stage.classList.contains('date-selection-active')){
+
+  if(dashboardStage.classList.contains('date-selection-active')){
     dateSelectionActive=false;
-    stage.classList.remove('date-selection-active');
+    dashboardStage.classList.remove('date-selection-active');
+    document.querySelector('.deposit-dialog')?.classList.remove('date-selection-active');
     rangeStartIndex=null;
     rangeEndIndex=null;
     rangeMode=false;
@@ -2407,9 +2412,8 @@ document.querySelector('.stage').addEventListener('click',event=>{
     dateSelectionCleared=false;
     renderDateSelection();
   }
-  if(event.target.closest('.chart, #value')) return;
   scrollCalendarToToday(true);
-});
+}, true);
 </script>
 <script>
 (()=>{
