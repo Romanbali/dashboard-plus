@@ -2526,7 +2526,7 @@ function calculateAnnualSummary(year){
     deposits,bonus,withdrawals,dailyNet,depositCount,withdrawalCount,daysIncluded,now
   };
 }
-function renderAnnualStats(){
+function renderAnnualStats(data=calculateAnnualSummary(viewYear)){
   const data=calculateAnnualSummary(viewYear);
   const format=n=>String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
   const futureOnly=data.daysIncluded===0;
@@ -2538,7 +2538,7 @@ function renderAnnualStats(){
   document.getElementById('statsWithdrawals').textContent=futureOnly?'—':format(data.withdrawals);
   const annualNet=data.deposits+data.bonus+data.dailyNet-data.withdrawals;
   document.getElementById('statsNet').textContent=futureOnly?'—':(annualNet>0?'+':annualNet<0?'−':'')+format(Math.abs(annualNet));
-  document.querySelector('.net-stat small').textContent='С учётом бонусов и дневного результата';
+  document.querySelector('.net-stat small').textContent='С учётом дневного результата';
   const operations=count=>count+' '+(count===1?'операция':count>=2&&count<=4?'операции':'операций');
   document.getElementById('statsDepositsCount').textContent=futureOnly?'Нет данных':operations(data.depositCount);
   document.getElementById('statsWithdrawalsCount').textContent=futureOnly?'Нет данных':operations(data.withdrawalCount);
@@ -2576,7 +2576,7 @@ function renderAnnualView(){
   else if(viewYear===now.year) forecast.textContent='Баланс на '+now.day+' '+new Intl.DateTimeFormat('ru-RU',{month:'short'}).format(new Date(now.year,now.month,1)).replace('.','')+' · '+format(data.closing);
   else forecast.textContent='Баланс на конец года · '+format(data.closing);
   forecast.style.left='50%';forecast.style.top='39%';forecast.style.transform='translateX(-50%)';
-  renderAnnualStats();
+  renderAnnualStats(data);
   const monthNames=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
   document.getElementById('yearAxis').innerHTML=monthNames.map((name,index)=>{
     const p=chartPointsYear[index+1];
