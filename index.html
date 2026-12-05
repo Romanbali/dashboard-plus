@@ -2477,11 +2477,16 @@ function renderAnnualView(){
   }
   const opening=monthOpeningBalance(viewYear,0);
   const balances=[opening,...points.map(p=>p.balance)];
-  const min=Math.min(...balances),max=Math.max(...balances),range=max-min||1;
-  const chartPointsYear=balances.map((balance,index)=>({x:20+920*index/12,y:174-132*(balance-min)/range,balance}));
+  const min=Math.min(...balances),max=Math.max(...balances),range=max-min;
+  // Keep a flat year centered in the chart instead of pinning every month to the bottom.
+  const chartPointsYear=balances.map((balance,index)=>({
+    x:20+920*index/12,
+    y:range<0.01?108:178-136*(balance-min)/range,
+    balance
+  }));
   const now=baliDateParts();
   const elapsed=viewYear<now.year?12:viewYear>now.year?0:now.month+1;
-  const active=curvePath(chartPointsYear,0,elapsed);
+  const active=elapsed>0?curvePath(chartPointsYear,0,elapsed):'';
   const future=elapsed<12?curvePath(chartPointsYear,elapsed,12):'';
   document.getElementById('activeLine').setAttribute('d',active);
   document.querySelector('svg path.glow').setAttribute('d',active);
@@ -2518,8 +2523,8 @@ function renderAnnualView(){
   document.getElementById('nextMonth').setAttribute('aria-label','Следующий год');
   document.getElementById('previousMonth').disabled=viewYear<=2026;
   document.getElementById('previousMonth').setAttribute('aria-disabled',String(viewYear<=2026));
-  document.getElementById('nextMonth').disabled=viewYear>=now.year;
-  document.getElementById('nextMonth').setAttribute('aria-disabled',String(viewYear>=now.year));
+  document.getElementById('nextMonth').disabled=viewYear>=2100;
+  document.getElementById('nextMonth').setAttribute('aria-disabled',String(viewYear>=2100));
 }
 document.getElementById('monthViewButton').addEventListener('click',()=>setPeriodView(false));
 document.getElementById('yearViewButton').addEventListener('click',()=>setPeriodView(true));
@@ -2528,10 +2533,10 @@ document.getElementById('previousMonth').addEventListener('click',()=>{
   else changeMonth(-1);
 });
 document.getElementById('nextMonth').addEventListener('click',()=>{
-  if(isYearView){const now=baliDateParts();if(viewYear<now.year){viewYear++;document.getElementById('monthTitle').textContent=String(viewYear);document.title=viewYear+' · Dashboard Plus';renderAnnualView();}}
+  if(isYearView){if(viewYear<2100){viewYear++;document.getElementById('monthTitle').textContent=String(viewYear);document.title=viewYear+' · Dashboard Plus';renderAnnualView();}}
   else changeMonth(1);
 });
-// Horizontal swipe anywhere on the dashboard (except the date strip) changes month.
+// Horizontal swipe anywhere on the dashboard (except the date strip) changes the active period.
 let monthSwipeStart=null;
 const stageForSwipe=document.querySelector('.stage');
 stageForSwipe.addEventListener('touchstart',event=>{
