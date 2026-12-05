@@ -2813,6 +2813,7 @@ dashboardStage.addEventListener('click',event=>{
    startingDeposit=monthOpeningBalance(viewYear,viewMonth);
    await pushMonth();
   }
+  if(isYearView)renderAnnualView();
  }
  window.addEventListener('dashboardPlusImportComplete',async()=>{
   try{
