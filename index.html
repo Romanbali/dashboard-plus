@@ -1418,6 +1418,21 @@ body{color:#f6f5ff!important}
  .wallet-dock .action-button .action-svg{flex-basis:34px!important;width:34px!important;height:34px!important;padding:7px!important}
  .wallet-dock .transaction-stats-heading .settings-action{flex-basis:32px!important;width:32px!important;height:32px!important;min-width:32px!important}
 }
+/* Final responsive period-control placement: never cover the month/year heading. */
+.period-switch{top:9.5%!important;z-index:7!important}
+.month-navigation{z-index:6!important}
+.month-navigation .month{white-space:nowrap!important}
+@media(max-width:600px){
+  .period-switch{top:9.5%!important}
+  .month-navigation{top:.4%!important;height:5.2%!important}
+  .month-navigation .month{font-size:clamp(22px,5.4vw,40px)!important}
+}
+@media(max-width:420px){
+  .period-switch{top:9.5%!important}
+  .month-navigation{top:.4%!important;height:5.2%!important}
+}
+.stage.year-view .period-switch{top:9.5%!important}
+.stage.year-view .month-navigation{top:.4%!important;height:5.2%!important}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
