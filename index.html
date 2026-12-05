@@ -187,6 +187,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .transaction-point .transaction-amount.deposit{fill:#18e4d5}
 .transaction-point .transaction-amount.withdrawal{fill:#ffad8a}
 .transaction-point .transaction-amount{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.transaction-point .transaction-label-hit{pointer-events:all;cursor:pointer;touch-action:pan-y;-webkit-touch-callout:none}.transaction-point .transaction-hitarea{fill:transparent;stroke:none;pointer-events:all}
 .transaction-point .transaction-amount{font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(7,12,21,.82);stroke-width:3px;stroke-linejoin:round}
 .transaction-point.deposit .transaction-amount{fill:#18e4d5}
 .transaction-point.withdrawal .transaction-amount{fill:#ffad8a}
@@ -2113,25 +2114,22 @@ function showTransactionDeleteDialog(transaction,shownAmount,kind){
     cancel.focus({preventScroll:true});
   });
 }
-// Long-press a transaction amount to remove that exact operation.
+// Long-press any transaction label to delete that exact operation.
 const transactionHoldLayer=document.getElementById('transactionPoints');
 let transactionHoldTimer=null;
-let transactionHoldGroup=null;
+let transactionHoldIndex=null;
 transactionHoldLayer.addEventListener('pointerdown',event=>{
-  const amountText=event.target.closest('.transaction-amount');
-  if(!amountText)return;
-  const group=amountText.closest('[data-transaction-index]');
-  if(!group)return;
-  transactionHoldGroup=group;
+  const hit=event.target.closest('[data-transaction-index]');
+  if(!hit)return;
+  if(event.pointerType==='mouse'&&event.button!==0)return;
   clearTimeout(transactionHoldTimer);
+  transactionHoldIndex=Number(hit.getAttribute('data-transaction-index'));
   transactionHoldTimer=setTimeout(()=>{
-    const index=Number(transactionHoldGroup.getAttribute('data-transaction-index'));
-    const transaction=monthTransactions[index];
+    const transaction=monthTransactions[transactionHoldIndex];
     if(!transaction)return;
     const kind=transaction.type==='deposit'?'пополнение':'вывод';
     const sign=transaction.type==='deposit'?'+':'−';
     const shownAmount=sign+'$'+Number(transaction.amount).toLocaleString('en-US',{maximumFractionDigits:2});
-    transactionHoldGroup=null;
     showTransactionDeleteDialog(transaction,shownAmount,kind).then(confirmed=>{
       if(!confirmed)return;
       const currentIndex=monthTransactions.indexOf(transaction);
@@ -2140,16 +2138,18 @@ transactionHoldLayer.addEventListener('pointerdown',event=>{
       saveMonthTransactions();
       choose(Math.min(selectedDay,amounts.length-1));
     });
-  },650);
+    transactionHoldIndex=null;
+  },600);
 });
-['pointerup','pointercancel','pointerleave'].forEach(eventName=>{
-  transactionHoldLayer.addEventListener(eventName,()=>{
-    clearTimeout(transactionHoldTimer);
-    if(eventName!=='pointerup')transactionHoldGroup=null;
-  });
-});
+const cancelTransactionHold=()=>{
+  clearTimeout(transactionHoldTimer);
+  transactionHoldTimer=null;
+  transactionHoldIndex=null;
+};
+document.addEventListener('pointerup',cancelTransactionHold,{passive:true});
+document.addEventListener('pointercancel',cancelTransactionHold,{passive:true});
 transactionHoldLayer.addEventListener('contextmenu',event=>{
-  if(event.target.closest('.transaction-amount'))event.preventDefault();
+  if(event.target.closest('[data-transaction-index]'))event.preventDefault();
 });
 function choose(i){
   selectedDay=i;
@@ -2174,13 +2174,12 @@ function choose(i){
       '<circle class="negative-point" cx="'+end.x+'" cy="'+end.y+'" r="2.8"/>';
   }).join('');
   const transactionLayer=document.getElementById('transactionPoints');
-  // Show completed days only: today's operations appear on the chart tomorrow.
-  const now=new Date();
-  const currentMonthStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
-  const viewedMonthStart=new Date(viewYear,viewMonth,1).getTime();
+  // Keep today's operations visible. Hide only their marker while today itself is selected.
+  const currentView=isCurrentViewMonth();
   const visibleTransactions=monthTransactions.filter(t=>
-    viewedMonthStart<currentMonthStart || (viewedMonthStart===currentMonthStart && t.day<todayIndex)
+    !currentView || t.day<=todayIndex
   );
+  const hideTodayMarker=currentView && selectedDay===todayIndex;
   const transactionsByDay={};
   visibleTransactions.forEach(t=>{
     (transactionsByDay[t.day]||(transactionsByDay[t.day]=[])).push(t);
@@ -2196,6 +2195,7 @@ function choose(i){
     const marker=mixed
       ? '<path class="transaction-halo-half withdrawal-half" d="M0,-11 A11,11 0 0 0 0,11 Z"/><path class="transaction-halo-half deposit-half" d="M0,-11 A11,11 0 0 1 0,11 Z"/><path class="transaction-core-half withdrawal-half" d="M0,-7 A7 7 0 0 0 0 7 Z"/><path class="transaction-core-half deposit-half" d="M0,-7 A7 7 0 0 1 0 7 Z"/><circle class="transaction-outline" r="7"/>'
       : '<circle class="transaction-halo" r="11"/><circle class="transaction-core" r="7"/>';
+    const showMarker=!(currentView && day===todayIndex && hideTodayMarker);
     const labels=dayTransactions.map((t,slot)=>{
       const transactionIndex=monthTransactions.indexOf(t);
       const baseAmount=Number(t.amount||0);
@@ -2203,11 +2203,13 @@ function choose(i){
       const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+baseAmount.toLocaleString('en-US',{maximumFractionDigits:2});
       const labelY=Math.min(228-p.y-(bonusAmount>0?14:0),34+slot*27);
       const bonusLabel=bonusAmount>0?'<tspan x="0" dy="16" class="transaction-bonus-label">+'+String.fromCharCode(36)+bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
-      return '<text x="0" y="'+labelY+'" class="transaction-amount '+t.type+'" data-transaction-index="'+transactionIndex+'"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text>';
+      return '<g class="transaction-label-hit" data-transaction-index="'+transactionIndex+'">'+
+        '<rect class="transaction-hitarea" x="-62" y="'+(labelY-12)+'" width="124" height="25" rx="7"/>'+
+        '<text x="0" y="'+labelY+'" class="transaction-amount '+t.type+'"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text></g>';
     }).join('');
     const markerType=mixed?'mixed':(hasDeposit?'deposit':'withdrawal');
     return '<g class="transaction-point '+markerType+'" transform="translate('+p.x+' '+p.y+')">'+
-      '<line class="transaction-stem" x1="0" y1="8" x2="0" y2="12"/>'+marker+labels+'</g>';
+      (showMarker?'<line class="transaction-stem" x1="0" y1="8" x2="0" y2="12"/>'+marker:'')+labels+'</g>';
   }).join('');
   const balanceIndex=i+1;
   const point=points[balanceIndex];
