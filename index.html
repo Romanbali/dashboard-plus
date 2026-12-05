@@ -2166,8 +2166,7 @@ function choose(i){
       '<circle class="negative-point" cx="'+end.x+'" cy="'+end.y+'" r="2.8"/>';
   }).join('');
   const transactionLayer=document.getElementById('transactionPoints');
-  // Show only completed days. Today's operations stay off the chart so their
-  // markers never collide with the live balance marker; they appear tomorrow.
+  // Show completed days only: today's operations appear on the chart tomorrow.
   const now=new Date();
   const currentMonthStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
   const viewedMonthStart=new Date(viewYear,viewMonth,1).getTime();
@@ -2175,7 +2174,10 @@ function choose(i){
     viewedMonthStart<currentMonthStart || (viewedMonthStart===currentMonthStart && t.day<todayIndex)
   );
   const transactionCounts={};
-  const transactionsPerDay=visibleTransactions.reduce((counts,t)=>{counts[t.day]=(counts[t.day]||0)+1;return counts;},{});
+  const transactionsPerDay=visibleTransactions.reduce((counts,t)=>{
+    counts[t.day]=(counts[t.day]||0)+1;
+    return counts;
+  },{});
   transactionLayer.innerHTML=visibleTransactions.map(t=>{
     const transactionIndex=monthTransactions.indexOf(t);
     const p=points[t.day+1];
@@ -2183,15 +2185,17 @@ function choose(i){
     const slot=transactionCounts[t.day]||0;
     transactionCounts[t.day]=slot+1;
     const sameDayCount=transactionsPerDay[t.day]||1;
-    // Wider spacing keeps markers and their labels visually distinct.
     const xOffset=(slot-(sameDayCount-1)/2)*30;
     const baseAmount=Number(t.amount||0);
     const bonusAmount=t.type==='deposit'?Number(t.bonusAmount||0):0;
     const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+baseAmount.toLocaleString('en-US',{maximumFractionDigits:2});
     const labelY=Math.min(228-p.y-(bonusAmount>0?14:0),34+slot*27);
     const bonusLabel=bonusAmount>0?'<tspan x="0" dy="16" class="transaction-bonus-label">+'+String.fromCharCode(36)+bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
+    return '<g class="transaction-point '+t.type+'" data-transaction-index="'+transactionIndex+'" transform="translate('+(p.x+xOffset)+' '+p.y+')">'+
+      '<line class="transaction-stem" x1="0" y1="7" x2="0" y2="12"/>'+
+      '<circle class="transaction-halo" r="12"/><circle class="transaction-core" r="6.5"/>'+
+      '<text x="0" y="'+labelY+'" class="transaction-amount"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text></g>';
   }).join('');
-
   const balanceIndex=i+1;
   const point=points[balanceIndex];
   // A quiet forecast stays pinned to the final calendar day, independent of selection.
