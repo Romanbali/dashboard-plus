@@ -2514,5 +2514,43 @@ document.querySelector('.stage').addEventListener('click',event=>{
  client.auth.getSession().then(({data})=>activateSession(data.session));
  client.auth.onAuthStateChange((_event,session)=>{if(session)activateSession(session);else{cloudReady=false;cloudUserId=null;authLayer.hidden=false;}});
 })();
-</script></body>
+</script>
+<script>
+/* Reliable delegated controls for the wallet action buttons. */
+(()=>{
+ const bind=(id,type)=>{
+  const original=document.getElementById(id);
+  if(!original)return;
+  const button=original.cloneNode(true);
+  original.replaceWith(button);
+  button.addEventListener('click',event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   try{
+    if(typeof window.openQuickTransaction==='function'){
+     window.openQuickTransaction(type);
+    }else{
+     const modal=document.getElementById('quickTransactionBackdrop');
+     const title=document.getElementById('quickTransactionTitle');
+     if(!modal||!title)throw new Error('Окно операции не найдено');
+     title.textContent=type==='deposit'?'Пополнить баланс':'Вывести средства';
+     const bonus=document.getElementById('quickBonusToggle');
+     const panel=document.getElementById('quickBonusPanel');
+     if(bonus)bonus.hidden=type!=='deposit';
+     if(panel)panel.hidden=type!=='deposit';
+     modal.classList.add('open');
+     modal.setAttribute('aria-hidden','false');
+    }
+   }catch(error){
+    console.error('Wallet action failed:',error);
+    const modal=document.getElementById('quickTransactionBackdrop');
+    if(modal){modal.classList.add('open');modal.setAttribute('aria-hidden','false');}
+   }
+  });
+ };
+ bind('topUpAction','deposit');
+ bind('withdrawAction','withdrawal');
+})();
+</script>
+</body>
 </html>
