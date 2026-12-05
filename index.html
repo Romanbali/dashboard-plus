@@ -1853,7 +1853,15 @@ function monthOpeningBalance(year,month){
     const raw=JSON.parse(localStorage.getItem(monthKey(previousMonth.getFullYear(),previousMonth.getMonth())+'-transactions')||'[]');
     if(Array.isArray(raw))previousTransactions=raw;
   }catch(error){}
-  const transactionNet=previousTransactions.reduce((sum,t)=>sum+(t&&Number.isFinite(t.amount)&&t.amount>0?(t.type==='deposit'?t.amount:t.type==='withdrawal'?-t.amount:0):0),0);
+  // Carry the previous month's closing balance forward as-is. Deposits include
+  // their credited bonus; withdrawals reduce the balance. Daily amounts are
+  // summed across the month so the next month continues the same running ledger.
+  const transactionNet=previousTransactions.reduce((sum,t)=>{
+    if(!t||!Number.isFinite(t.amount)||t.amount<=0)return sum;
+    if(t.type==='deposit')return sum+t.amount+Math.max(0,Number(t.bonusAmount)||0);
+    if(t.type==='withdrawal')return sum-t.amount;
+    return sum;
+  },0);
   return Math.round((previousOpening+previousAmounts.reduce((sum,amount)=>sum+amount,0)+transactionNet)*100)/100;
 }
 loadMonthData();
