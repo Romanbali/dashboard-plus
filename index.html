@@ -182,6 +182,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .transaction-point .transaction-amount{font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(7,12,21,.72);stroke-width:4px;stroke-linejoin:round}
 .transaction-point.deposit .transaction-amount{fill:#18e4d5}
 .transaction-point.withdrawal .transaction-amount{fill:#ffad8a}
+.transaction-point .transaction-bonus-label{fill:#caff00;font-size:17px;letter-spacing:.01em}
 /* New background: midnight graphite with restrained indigo and blue light */
 html,body{background:#080d18 !important}
 body{background:radial-gradient(ellipse at 50% 0%,#18243a 0%,#0b1220 58%,#070c15 100%) !important}
@@ -2170,14 +2171,16 @@ function choose(i){
     const p=points[t.day+1];
     const slot=transactionCounts[t.day]||0;
     transactionCounts[t.day]=slot+1;
-    const creditedAmount=t.type==='deposit'?transactionCredit(t):Number(t.amount);
-    const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+creditedAmount.toLocaleString('en-US',{maximumFractionDigits:2});
-    const labelY=Math.min(228-p.y,36+slot*28);
+    const baseAmount=Number(t.amount||0);
+    const bonusAmount=t.type==='deposit'?Number(t.bonusAmount||0):0;
+    const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+baseAmount.toLocaleString('en-US',{maximumFractionDigits:2});
+    const labelY=Math.min(228-p.y-(bonusAmount>0?18:0),36+slot*28);
     const stemEnd=Math.max(14,labelY-12);
+    const bonusLabel=bonusAmount>0?'<tspan x="0" dy="21" class="transaction-bonus-label">+$'+bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
     return '<g class="transaction-point '+t.type+'" data-transaction-index="'+transactionIndex+'" transform="translate('+p.x+' '+p.y+')">'+
       '<line class="transaction-stem" x1="0" y1="12" x2="0" y2="'+stemEnd+'"/>'+
       '<circle class="transaction-halo" r="17"/><circle class="transaction-core" r="11.5"/>'+
-      '<text x="0" y="'+labelY+'" class="transaction-amount">'+amountLabel+'</text></g>';
+      '<text x="0" y="'+labelY+'" class="transaction-amount"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text></g>';
   }).join('');
   const balanceIndex=i+1;
   const point=points[balanceIndex];
