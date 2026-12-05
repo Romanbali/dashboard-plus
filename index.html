@@ -1716,6 +1716,7 @@ document.getElementById('saveDeposit').addEventListener('click',()=>{
   try{
     saveMonthData();
     localStorage.setItem(monthKey()+'-openingOverride',String(startingDeposit));
+    localStorage.setItem(monthKey()+'-openingOverride-manual','1');
     localStorage.setItem('dashboardPlusStartingDeposit',String(startingDeposit));
     localStorage.removeItem('dashboardPlusBalanceOverrides');
   }catch(error){}
@@ -1830,7 +1831,12 @@ function monthOpeningBalance(year,month){
   const key=monthKey(year,month)+'-openingOverride';
   try{
     const override=localStorage.getItem(key);
-    if(override!==null&&Number.isFinite(Number(override))) return Number(override);
+    const firstMonthKey=new Date(2026,9,1);
+    const isFirstMonth=new Date(year,month,1).getTime()===firstMonthKey.getTime();
+    const isManual=localStorage.getItem(key+'-manual')==='1';
+    // The later month's opening is inherited from the previous close unless
+    // the user explicitly corrected that month's opening in the balance editor.
+    if(override!==null&&Number.isFinite(Number(override))&&(isFirstMonth||isManual)) return Number(override);
   }catch(error){}
   const firstMonth=new Date(2026,9,1);
   const currentMonth=new Date(year,month,1);
@@ -2527,17 +2533,48 @@ dashboardStage.addEventListener('click',event=>{
   else setStatus('Синхронизация включена · данные сохранены в облаке');
  }
  async function pullMonth(){
-  const {data,error}=await client.from('finance_months').select('daily_amounts,opening_balance,transactions').eq('year',viewYear).eq('month',viewMonth+1).maybeSingle();
+  // Hydrate the complete cloud ledger before calculating this month's opening.
+  const {data:ledger,error}=await client.from('finance_months')
+   .select('year,month,daily_amounts,opening_balance,transactions')
+   .eq('user_id',cloudUserId);
   if(error)throw error;
-  if(data){
-   if(Array.isArray(data.daily_amounts)&&data.daily_amounts.length===daysInViewMonth()&&data.daily_amounts.every(Number.isFinite))amounts=data.daily_amounts;
-   if(Number.isFinite(Number(data.opening_balance)))startingDeposit=Number(data.opening_balance);
-   monthTransactions=Array.isArray(data.transactions)?data.transactions:[];
-   localStorage.setItem(monthKey(),JSON.stringify(amounts));localStorage.setItem(monthKey()+'-edited','1');
+  const rows=Array.isArray(ledger)?ledger:[];
+  const firstMonthKey=new Date(2026,9,1).getTime();
+  rows.forEach(row=>{
+   const year=Number(row.year),month=Number(row.month)-1;
+   if(!Number.isInteger(year)||!Number.isInteger(month)||month<0||month>11)return;
+   const count=new Date(year,month+1,0).getDate();
+   const key=monthKey(year,month);
+   if(Array.isArray(row.daily_amounts)&&row.daily_amounts.length===count&&row.daily_amounts.every(Number.isFinite)){
+    localStorage.setItem(key,JSON.stringify(row.daily_amounts));
+    localStorage.setItem(key+'-edited','1');
+   }
+   if(Array.isArray(row.transactions))localStorage.setItem(key+'-transactions',JSON.stringify(row.transactions));
+   const isFirstMonth=new Date(year,month,1).getTime()===firstMonthKey;
+   const isManual=localStorage.getItem(key+'-openingOverride-manual')==='1';
+   if(isFirstMonth&&Number.isFinite(Number(row.opening_balance))){
+    localStorage.setItem(key+'-openingOverride',String(Number(row.opening_balance)));
+   }else if(!isManual){
+    localStorage.removeItem(key+'-openingOverride');
+   }
+  });
+  const current=rows.find(row=>Number(row.year)===viewYear&&Number(row.month)===viewMonth+1);
+  if(current){
+   const count=daysInViewMonth();
+   if(Array.isArray(current.daily_amounts)&&current.daily_amounts.length===count&&current.daily_amounts.every(Number.isFinite))amounts=current.daily_amounts;
+   monthTransactions=Array.isArray(current.transactions)?current.transactions:[];
+   localStorage.setItem(monthKey(),JSON.stringify(amounts));
+   localStorage.setItem(monthKey()+'-edited','1');
    localStorage.setItem(monthKey()+'-transactions',JSON.stringify(monthTransactions));
-   localStorage.setItem(monthKey()+'-openingOverride',String(startingDeposit));
-   days.innerHTML='';buildMonthDays();choose(Math.min(selectedDay,amounts.length-1));
-  }else await pushMonth();
+   startingDeposit=monthOpeningBalance(viewYear,viewMonth);
+   days.innerHTML='';
+   buildMonthDays();
+   choose(Math.min(selectedDay,amounts.length-1));
+   await pushMonth();
+  }else{
+   startingDeposit=monthOpeningBalance(viewYear,viewMonth);
+   await pushMonth();
+  }
  }
  window.addEventListener('dashboardPlusImportComplete',async()=>{
   try{
