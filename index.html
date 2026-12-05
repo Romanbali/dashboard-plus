@@ -1576,6 +1576,21 @@ const quickBonusPanel=document.getElementById('quickBonusPanel');
 let quickBonusEnabled=false;
 let quickBonusPercent=100;
 function moneyText(amount){return '$'+Number(amount||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});}
+function updateQuickBonusPreview(){
+  const base=Math.max(0,Number(quickTransactionAmount.value)||0);
+  const bonus=quickBonusEnabled?Math.round(base*quickBonusPercent)/100:0;
+  document.getElementById('quickBonusAmount').textContent=moneyText(bonus);
+  document.getElementById('quickBonusTotal').textContent=moneyText(base+bonus);
+}
+function setQuickBonusEnabled(enabled){
+  quickBonusEnabled=Boolean(enabled);
+  quickBonusToggle.setAttribute('aria-expanded',String(quickBonusEnabled));
+  quickBonusToggle.classList.toggle('active',quickBonusEnabled);
+  quickBonusToggle.textContent=quickBonusEnabled?'✓ Бонус включён':'＋ Бонус';
+  quickBonusPanel.classList.toggle('open',quickBonusEnabled);
+  updateQuickBonusPreview();
+}
+
 function openQuickTransaction(type){
   quickTransactionType=type;
   document.getElementById('quickTransactionTitle').textContent=type==='deposit'?'Пополнить баланс':'Вывести средства';
@@ -1588,6 +1603,7 @@ function openQuickTransaction(type){
     button.setAttribute('aria-pressed',String(active));
   });
   setQuickBonusEnabled(false);
+  updateQuickBonusPreview();
   quickBonusToggle.hidden=type!=='deposit';
   quickBonusPanel.hidden=type!=='deposit';
   const day=String(selectedDay+1).padStart(2,'0');
@@ -1602,6 +1618,23 @@ function closeQuickTransaction(){
   quickTransactionBackdrop.classList.remove('open');
   quickTransactionBackdrop.setAttribute('aria-hidden','true');
 }
+quickBonusToggle.addEventListener('click',()=>{
+  if(quickTransactionType!=='deposit')return;
+  setQuickBonusEnabled(!quickBonusEnabled);
+});
+document.getElementById('quickBonusOptions').addEventListener('click',event=>{
+  const option=event.target.closest('[data-bonus]');
+  if(!option)return;
+  quickBonusPercent=Number(option.dataset.bonus);
+  document.querySelectorAll('.quick-bonus-option').forEach(button=>{
+    const active=button===option;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',String(active));
+  });
+  updateQuickBonusPreview();
+});
+quickTransactionAmount.addEventListener('input',updateQuickBonusPreview);
+
 document.getElementById('topUpAction').addEventListener('click',()=>openQuickTransaction('deposit'));
 document.getElementById('withdrawAction').addEventListener('click',()=>openQuickTransaction('withdrawal'));
 document.getElementById('quickTransactionCancel').addEventListener('click',closeQuickTransaction);
