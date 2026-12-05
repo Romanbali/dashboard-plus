@@ -2400,6 +2400,7 @@ function setPeriodView(yearMode){
   else{
     document.querySelector('.transaction-stats-heading>span:first-child').textContent='СТАТИСТИКА ЗА МЕСЯЦ';
     document.getElementById('yearAxis').innerHTML='';
+    document.getElementById('forecastValue').style.transform='';
     loadMonthData();
     loadMonthTransactions();
     startingDeposit=monthOpeningBalance(viewYear,viewMonth);
