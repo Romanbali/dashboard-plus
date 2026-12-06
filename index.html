@@ -169,7 +169,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .stage.year-view .month-navigation .month{font-size:clamp(25px,6vw,54px);line-height:1.15}
 .stage.year-view .period-switch{top:9.2%}
 .stage.year-view .chart{top:17%;height:25%}
-.stage.year-view .wallet-dock{top:53%!important;bottom:auto!important}
+.stage.year-view .wallet-dock{top:60%!important;bottom:auto!important}
 .stage.year-view .forecast-value{top:44%!important;font-size:clamp(12px,3vw,24px)}
 .stage.year-view .transaction-stats-heading>span:first-child{font-size:9px}
 .stage.year-view .transaction-stats{padding-top:14px}
@@ -184,7 +184,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
  .stage.year-view .month-navigation{top:2.4%;height:5%}
  .stage.year-view .period-switch{top:9.5%}
  .stage.year-view .chart{top:18%;height:24%}
- .stage.year-view .wallet-dock{top:54%!important}
+ .stage.year-view .wallet-dock{top:60%!important}
  .stage.year-view .forecast-value{top:44%!important}
  .stage.year-view #yearLabels{top:41.5%;font-size:9px}
 }
@@ -2535,9 +2535,9 @@ function renderAnnualStats(data=calculateAnnualSummary(viewYear)){
   document.getElementById('statsDeposits').textContent=futureOnly?'—':format(data.deposits);
   document.getElementById('statsDepositBonus').textContent='Бонусы '+(futureOnly?'—':'+'+format(data.bonus));
   document.getElementById('statsWithdrawals').textContent=futureOnly?'—':format(data.withdrawals);
-  const annualNet=data.deposits+data.bonus+data.dailyNet-data.withdrawals;
+  const annualNet=Math.round((data.closing-data.opening)*100)/100;
   document.getElementById('statsNet').textContent=futureOnly?'—':(annualNet>0?'+':annualNet<0?'−':'')+format(Math.abs(annualNet));
-  document.querySelector('.net-stat small').textContent='С учётом дневного результата';
+  document.querySelector('.net-stat small').textContent='Изменение баланса за год';
   const operations=count=>count+' '+(count===1?'операция':count>=2&&count<=4?'операции':'операций');
   document.getElementById('statsDepositsCount').textContent=futureOnly?'Нет данных':operations(data.depositCount);
   document.getElementById('statsWithdrawalsCount').textContent=futureOnly?'Нет данных':operations(data.withdrawalCount);
