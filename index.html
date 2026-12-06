@@ -2535,9 +2535,9 @@ function renderAnnualStats(data=calculateAnnualSummary(viewYear)){
   document.getElementById('statsDeposits').textContent=futureOnly?'—':format(data.deposits);
   document.getElementById('statsDepositBonus').textContent='Бонусы '+(futureOnly?'—':'+'+format(data.bonus));
   document.getElementById('statsWithdrawals').textContent=futureOnly?'—':format(data.withdrawals);
-  const annualNet=Math.round((data.closing-data.opening)*100)/100;
+  const annualNet=Math.round((data.withdrawals-data.deposits)*100)/100;
   document.getElementById('statsNet').textContent=futureOnly?'—':(annualNet>0?'+':annualNet<0?'−':'')+format(Math.abs(annualNet));
-  document.querySelector('.net-stat small').textContent='Изменение баланса за год';
+  document.querySelector('.net-stat small').textContent='Выводы − пополнения';
   const operations=count=>count+' '+(count===1?'операция':count>=2&&count<=4?'операции':'операций');
   document.getElementById('statsDepositsCount').textContent=futureOnly?'Нет данных':operations(data.depositCount);
   document.getElementById('statsWithdrawalsCount').textContent=futureOnly?'Нет данных':operations(data.withdrawalCount);
