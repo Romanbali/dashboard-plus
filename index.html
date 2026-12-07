@@ -1691,6 +1691,27 @@ body{color:#f6f5ff!important}
   }
 }
 </style>
+<style>
+/* Keep a deposit and its credited bonus together as one calendar badge. */
+.days-window .day > .transactions .calendar-transaction.deposit-bundle{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  width:max-content!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.days-window .day > .transactions .calendar-transaction-bonus{
+  display:inline!important;
+  color:#e2ff70!important;
+  font-size:.92em!important;
+  font-weight:750!important;
+  text-shadow:none!important;
+}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Финансовая история хранится в облаке. Войдите в существующий аккаунт, чтобы восстановить её после очистки данных браузера.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти по паролю</button><button id="cloudMagicLink" class="secondary" type="button">Получить ссылку для входа на почту</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
@@ -2267,8 +2288,7 @@ function transactionSummaryMarkup(day){
   const fmt=value=>Number(value).toLocaleString('en-US',{maximumFractionDigits:2});
   if(!deposits&&!withdrawals)return '';
   return (withdrawals?'<span class="calendar-transaction withdrawal">-'+String.fromCharCode(36)+fmt(withdrawals)+' вывод</span>':'')+
-    (deposits?'<span class="calendar-transaction deposit">+'+String.fromCharCode(36)+fmt(deposits)+'</span>':'')+
-    (bonus>0?'<span class="calendar-transaction bonus">+'+String.fromCharCode(36)+fmt(bonus)+' бонус</span>':'');
+    (deposits?'<span class="calendar-transaction deposit deposit-bundle">+'+String.fromCharCode(36)+fmt(deposits)+(bonus>0?'<span class="calendar-transaction-bonus"> · +'+String.fromCharCode(36)+fmt(bonus)+' бонус</span>':'')+'</span>':'');
 }
 function buildMonthDays(){
   const weekdays=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat('en-US',{weekday:'short'}).format(new Date(viewYear,viewMonth,i+1)));
