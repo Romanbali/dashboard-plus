@@ -2052,18 +2052,35 @@ function renderSelectedDayTransactions(){
   list.replaceChildren();
   const dayTransactions=monthTransactions
     .map((transaction,index)=>({transaction,index}))
-    .filter(item=>item.transaction.day===selectedDay);
+    .filter(item=>Number(item.transaction.day)===selectedDay);
   panel.hidden=dayTransactions.length===0;
-  const format=value=>'
-  const dayDeposits=monthTransactions.filter(t=>t.day===day&&t.type==='deposit');
-  const withdrawals=monthTransactions.filter(t=>t.day===day&&t.type==='withdrawal').reduce((sum,t)=>sum+t.amount,0);
-  const deposits=dayDeposits.reduce((sum,t)=>sum+Number(t.amount||0),0);
-  const bonus=dayDeposits.reduce((sum,t)=>sum+Number(t.bonusAmount||0),0);
-  const fmt=value=>Number(value).toLocaleString('en-US',{maximumFractionDigits:2});
-  if(!deposits&&!withdrawals)return '';
-  return (withdrawals?'<span class="calendar-transaction withdrawal">-'+String.fromCharCode(36)+fmt(withdrawals)+' вывод</span>':'')+
-    (deposits?'<span class="calendar-transaction deposit">+'+String.fromCharCode(36)+fmt(deposits)+'</span>':'')+
-    (bonus>0?'<span class="calendar-transaction bonus">+'+String.fromCharCode(36)+fmt(bonus)+' бонус</span>':'');
+  const money=value=>'$'+Number(value||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+  dayTransactions.forEach(({transaction,index})=>{
+    const row=document.createElement('div');
+    row.className='selected-day-transaction '+(transaction.type==='withdrawal'?'withdrawal':'deposit');
+    const copy=document.createElement('div');
+    copy.className='selected-day-transaction-copy';
+    const title=document.createElement('strong');
+    if(transaction.type==='withdrawal'){
+      title.textContent='Вывод −'+money(transaction.amount);
+    }else{
+      title.textContent='Пополнение +'+money(transaction.amount);
+    }
+    copy.appendChild(title);
+    if(transaction.type==='deposit'&&Number(transaction.bonusAmount)>0){
+      const bonus=document.createElement('small');
+      bonus.textContent='Бонус +'+money(transaction.bonusAmount);
+      copy.appendChild(bonus);
+    }
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.className='selected-day-transaction-delete';
+    remove.dataset.transactionIndex=String(index);
+    remove.setAttribute('aria-label','Удалить операцию');
+    remove.textContent='×';
+    row.append(copy,remove);
+    list.appendChild(row);
+  });
 }
 function buildMonthDays(){
   const weekdays=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat('en-US',{weekday:'short'}).format(new Date(viewYear,viewMonth,i+1)));
@@ -2311,10 +2328,19 @@ document.getElementById('selectedDayTransactionsList').addEventListener('click',
   if(!button)return;
   const index=Number(button.dataset.transactionIndex);
   const transaction=monthTransactions[index];
-  if(!transaction||transaction.day!==selectedDay)return;
+  if(!transaction||Number(transaction.day)!==selectedDay)return;
   const kind=transaction.type==='deposit'?'пополнение':'вывод';
   const sign=transaction.type==='deposit'?'+':'−';
-  const shownAmount=sign+'
+  const shownAmount=sign+'$'+Number(transaction.amount||0).toLocaleString('en-US',{maximumFractionDigits:2});
+  const confirmed=await showTransactionDeleteDialog(transaction,shownAmount,kind);
+  if(!confirmed)return;
+  const currentIndex=monthTransactions.indexOf(transaction);
+  if(currentIndex<0)return;
+  monthTransactions.splice(currentIndex,1);
+  saveMonthTransactions();
+  choose(selectedDay);
+  renderSelectedDayTransactions();
+});
 const transactionHoldLayer=document.getElementById('transactionPoints');
 let transactionHoldTimer=null;
 let transactionHoldIndex=null;
