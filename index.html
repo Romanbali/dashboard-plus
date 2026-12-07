@@ -1496,7 +1496,18 @@ body{color:#f6f5ff!important}
   line-height:18px!important;
   vertical-align:baseline!important;
 }
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* Calendar transaction badges: give the full labels room */
+.days-window{
+  height:11.2%!important;
+}
+@media(max-width:420px){
+  .days-window{height:11.2%!important}
+}
+</style>
+
+</head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
   <div class="month-navigation" aria-label="Period navigation">
