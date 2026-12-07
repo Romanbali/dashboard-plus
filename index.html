@@ -1261,6 +1261,28 @@ body{color:#f6f5ff!important}
   line-height:38px!important;
 }
 
+
+ 
+/* Keep the selected day's amount on the exact same baseline as every other day. */
+.days .day .amount,
+.days .day.selected .amount{
+  position:static!important;
+  display:block!important;
+  flex:0 0 auto!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:24px!important;
+  min-height:24px!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:24px!important;
+  font-size:clamp(13px,3.2vw,20px)!important;
+  font-weight:500!important;
+  transform:none!important;
+  vertical-align:baseline!important;
+}
+
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
