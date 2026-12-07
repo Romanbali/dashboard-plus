@@ -1712,6 +1712,47 @@ body{color:#f6f5ff!important}
   text-shadow:none!important;
 }
 </style>
+<style>
+/* Mobile calendar: show the deposit and its bonus together without clipping. */
+@media(max-width:600px){
+  .days-window .days .day > .transactions .calendar-transaction.deposit-bundle{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:1px!important;
+    width:100%!important;
+    max-width:100%!important;
+    padding:3px 1px!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    line-height:1.1!important;
+  }
+  .days-window .days .day > .transactions .calendar-transaction.deposit-bundle .calendar-deposit-amount,
+  .days-window .days .day > .transactions .calendar-transaction.deposit-bundle .calendar-transaction-bonus{
+    display:block!important;
+    max-width:100%!important;
+    white-space:nowrap!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    font-size:7px!important;
+    line-height:9px!important;
+  }
+  .days-window .days .day > .transactions .calendar-transaction.deposit-bundle .calendar-transaction-bonus{
+    color:#e2ff70!important;
+  }
+  .days-window .days .day > .transactions .calendar-transaction.withdrawal{
+    width:100%!important;
+    max-width:100%!important;
+    padding:3px 1px!important;
+    font-size:7px!important;
+    line-height:9px!important;
+    text-align:center!important;
+    white-space:nowrap!important;
+  }
+}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Финансовая история хранится в облаке. Войдите в существующий аккаунт, чтобы восстановить её после очистки данных браузера.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти по паролю</button><button id="cloudMagicLink" class="secondary" type="button">Получить ссылку для входа на почту</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
@@ -2287,8 +2328,8 @@ function transactionSummaryMarkup(day){
   const bonus=dayDeposits.reduce((sum,t)=>sum+Number(t.bonusAmount||0),0);
   const fmt=value=>Number(value).toLocaleString('en-US',{maximumFractionDigits:2});
   if(!deposits&&!withdrawals)return '';
-  return (withdrawals?'<span class="calendar-transaction withdrawal">-'+String.fromCharCode(36)+fmt(withdrawals)+' вывод</span>':'')+
-    (deposits?'<span class="calendar-transaction deposit deposit-bundle">+'+String.fromCharCode(36)+fmt(deposits)+(bonus>0?'<span class="calendar-transaction-bonus"> · +'+String.fromCharCode(36)+fmt(bonus)+' бонус</span>':'')+'</span>':'');
+  return (withdrawals?'<span class="calendar-transaction withdrawal">−'+String.fromCharCode(36)+fmt(withdrawals)+'</span>':'')+
+    (deposits?'<span class="calendar-transaction deposit deposit-bundle"><span class="calendar-deposit-amount">+'+String.fromCharCode(36)+fmt(deposits)+'</span>'+(bonus>0?'<span class="calendar-transaction-bonus">+'+String.fromCharCode(36)+fmt(bonus)+' бонус</span>':'')+'</span>':'');
 }
 function buildMonthDays(){
   const weekdays=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat('en-US',{weekday:'short'}).format(new Date(viewYear,viewMonth,i+1)));
