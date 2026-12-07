@@ -1507,6 +1507,14 @@ body{color:#f6f5ff!important}
 }
 </style>
 
+
+<style>
+/* Transaction annotations: withdrawals first; deposits include the bonus in one credited total. */
+.transaction-point .transaction-amount.deposit{fill:#18e4d5!important;font-weight:700}
+.transaction-point .transaction-amount.withdrawal{fill:#e6a0ff!important;font-weight:700}
+.transaction-point .transaction-deposit-detail{fill:#18e4d5;font-size:12px;font-weight:600}
+.transaction-point .transaction-bonus-label{fill:#caff00;font-size:12px;font-weight:600}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Финансовая история хранится в облаке. Войдите в существующий аккаунт, чтобы восстановить её после очистки данных браузера.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти по паролю</button><button id="cloudMagicLink" class="secondary" type="button">Получить ссылку для входа на почту</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
@@ -2346,16 +2354,22 @@ function choose(i){
       ? '<path class="transaction-halo-half withdrawal-half" d="M0,-11 A11,11 0 0 0 0,11 Z"/><path class="transaction-halo-half deposit-half" d="M0,-11 A11,11 0 0 1 0,11 Z"/><path class="transaction-core-half withdrawal-half" d="M0,-7 A7 7 0 0 0 0 7 Z"/><path class="transaction-core-half deposit-half" d="M0,-7 A7 7 0 0 1 0 7 Z"/><circle class="transaction-outline" r="7"/>'
       : '<circle class="transaction-halo" r="11"/><circle class="transaction-core" r="7"/>';
     const showMarker=!(currentView && day===todayIndex && hideTodayMarker);
-    const labels=dayTransactions.map((t,slot)=>{
+    const labels=[...dayTransactions].sort((a,b)=>(a.type==='withdrawal'?0:1)-(b.type==='withdrawal'?0:1)).map((t,slot)=>{
       const transactionIndex=monthTransactions.indexOf(t);
       const baseAmount=Number(t.amount||0);
-      const bonusAmount=t.type==='deposit'?Number(t.bonusAmount||0):0;
-      const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+baseAmount.toLocaleString('en-US',{maximumFractionDigits:2});
-      const labelY=Math.min(228-p.y-(bonusAmount>0?14:0),34+slot*27);
-      const bonusLabel=bonusAmount>0?'<tspan x="0" dy="16" class="transaction-bonus-label">+'+String.fromCharCode(36)+bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
+      const bonusAmount=t.type==='deposit'?Math.max(0,Number(t.bonusAmount||0)):0;
+      const totalAmount=baseAmount+bonusAmount;
+      const fmt=value=>value.toLocaleString('en-US',{maximumFractionDigits:2});
+      const amountLabel=t.type==='deposit'?'+':'−';
+      const labelY=Math.min(228-p.y-(bonusAmount>0?30:0),34+slot*42);
+      const details=t.type==='deposit'
+        ?'<tspan x="0" dy="16" class="transaction-deposit-detail">+'+String.fromCharCode(36)+fmt(baseAmount)+' пополнение</tspan>'+
+         (bonusAmount>0?'<tspan x="0" dy="14" class="transaction-bonus-label">+'+String.fromCharCode(36)+fmt(bonusAmount)+' бонус</tspan>':'')
+        :'';
+      const shownAmount=t.type==='deposit'?totalAmount:baseAmount;
       return '<g class="transaction-label-hit" data-transaction-index="'+transactionIndex+'">'+
-        '<rect class="transaction-hitarea" x="-62" y="'+(labelY-12)+'" width="124" height="25" rx="7"/>'+
-        '<text x="0" y="'+labelY+'" class="transaction-amount '+t.type+'"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text></g>';
+        '<rect class="transaction-hitarea" x="-72" y="'+(labelY-12)+'" width="144" height="'+(bonusAmount>0?48:25)+'" rx="7"/>'+
+        '<text x="0" y="'+labelY+'" class="transaction-amount '+t.type+'"><tspan x="0">'+amountLabel+String.fromCharCode(36)+fmt(shownAmount)+(t.type==='withdrawal'?' вывод':'')+'</tspan>'+details+'</text></g>';
     }).join('');
     const markerType=mixed?'mixed':(hasDeposit?'deposit':'withdrawal');
     return '<g class="transaction-point '+markerType+'" transform="translate('+p.x+' '+p.y+')">'+
