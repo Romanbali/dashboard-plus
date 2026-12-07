@@ -170,13 +170,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .stage.year-view .period-switch{top:9.2%}
 .stage.year-view .chart{top:17%;height:25%}
 .stage.year-view .wallet-dock{top:60%!important;bottom:auto!important}
-.stage.year-view .forecast-value{top:27%!important;font-size:clamp(12px,3vw,24px)}
+.stage.year-view .forecast-value{top:35%!important;font-size:clamp(12px,3vw,24px)}
 .stage.year-view .transaction-stats-heading>span:first-child{font-size:9px}
 .stage.year-view .transaction-stats{padding-top:14px}
 #yearAxis{display:none}
 .stage.year-view #yearAxis{display:block}
 #yearLabels{display:none}
-.stage.year-view #yearLabels{position:absolute;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));left:2.7%;width:94.6%;top:24.5%;height:20px;align-items:center;text-align:center;color:rgba(231,239,255,.7);font-size:clamp(8px,2vw,13px);letter-spacing:-.03em;pointer-events:none}
+.stage.year-view #yearLabels{position:absolute;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));left:2.7%;width:94.6%;top:24.5%;height:58px;align-items:start;text-align:center;color:rgba(231,239,255,.7);font-size:clamp(8px,2vw,13px);letter-spacing:-.03em;pointer-events:none}
+.stage.year-view #yearLabels>span{display:flex;min-width:0;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
+.stage.year-view .year-month-name{font-size:clamp(8px,1.9vw,12px);line-height:1.2;margin-bottom:2px}
+.stage.year-view .year-month-metric{font-size:clamp(5px,1.35vw,8px);line-height:1.2;letter-spacing:-.04em;color:rgba(225,235,255,.68)}
+.stage.year-view .year-month-metric:first-of-type{color:#d6ff22}
+.stage.year-view .year-month-metric:nth-of-type(2){color:#d9a2ff}
+.stage.year-view .year-month-metric:nth-of-type(3){color:#52d9c5}
 #yearAxis text{fill:rgba(231,239,255,.62);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-anchor:middle}
 #yearAxis line{stroke:rgba(210,230,255,.12);stroke-width:1}
 #yearAxis circle{fill:#d6ff22;stroke:rgba(214,255,34,.28);stroke-width:4}
@@ -185,7 +191,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
  .stage.year-view .period-switch{top:9.5%}
  .stage.year-view .chart{top:18%;height:24%}
  .stage.year-view .wallet-dock{top:60%!important}
- .stage.year-view .forecast-value{top:27%!important}
+ .stage.year-view .forecast-value{top:35%!important}
  .stage.year-view #yearLabels{top:24.5%;font-size:9px}
 }
 
@@ -2893,6 +2899,7 @@ function calculateAnnualSummary(year){
   let runningBalance=annualOpeningBalance(year,now);
   let deposits=0,bonus=0,withdrawals=0,dailyNet=0,depositCount=0,withdrawalCount=0,daysIncluded=0;
   const points=[];
+  const months=[];
   for(let month=0;month<12;month++){
     const limit=annualDaysToInclude(year,month,now);
     // Never read an opening balance from a future month: it may contain future-day data.
@@ -2906,10 +2913,14 @@ function calculateAnnualSummary(year){
     depositCount+=data.depositCount;
     withdrawalCount+=data.withdrawalCount;
     daysIncluded+=limit;
+    months.push({
+      month,daysIncluded:limit,balance:limit>0?data.closing:null,
+      deposits:data.deposits,withdrawals:data.withdrawals,bonus:data.bonus
+    });
     points.push({x:20+920*(month+1)/12,balance:runningBalance});
   }
   return {
-    points,opening:annualOpeningBalance(year,now),closing:runningBalance,
+    points,months,opening:annualOpeningBalance(year,now),closing:runningBalance,
     deposits,bonus,withdrawals,dailyNet,depositCount,withdrawalCount,daysIncluded,now
   };
 }
@@ -2977,9 +2988,348 @@ function renderAnnualView(){
   const yearSvgRect=yearSvg.getBoundingClientRect();
   const yearLabelsRect=document.getElementById('yearLabels').getBoundingClientRect();
   const labelY=Math.max(0,Math.min(240,(yearLabelsRect.top+yearLabelsRect.height/2-yearSvgRect.top)*240/yearSvgRect.height));
+  const money=n=>'
+  document.getElementById('previousMonth').setAttribute('aria-label','Предыдущий год');
+  document.getElementById('nextMonth').setAttribute('aria-label','Следующий год');
+  document.getElementById('previousMonth').disabled=viewYear<=2026;
+  document.getElementById('previousMonth').setAttribute('aria-disabled',String(viewYear<=2026));
+  document.getElementById('nextMonth').disabled=viewYear>=2100;
+  document.getElementById('nextMonth').setAttribute('aria-disabled',String(viewYear>=2100));
+}
+document.getElementById('monthViewButton').addEventListener('click',()=>setPeriodView(false));
+document.getElementById('yearViewButton').addEventListener('click',()=>setPeriodView(true));
+document.getElementById('previousMonth').addEventListener('click',()=>{
+  if(isYearView){if(viewYear>2026){viewYear--;document.getElementById('monthTitle').textContent=String(viewYear);document.title=viewYear+' · Dashboard Plus';renderAnnualView();}}
+  else changeMonth(-1);
+});
+document.getElementById('nextMonth').addEventListener('click',()=>{
+  if(isYearView){if(viewYear<2100){viewYear++;document.getElementById('monthTitle').textContent=String(viewYear);document.title=viewYear+' · Dashboard Plus';renderAnnualView();}}
+  else changeMonth(1);
+});
+// Horizontal swipe anywhere on the dashboard (except the date strip) changes the active period.
+let monthSwipeStart=null;
+const stageForSwipe=document.querySelector('.stage');
+stageForSwipe.addEventListener('touchstart',event=>{
+  if(depositBackdrop.classList.contains('open')||event.target.closest('.days-window,.edit-selection-button,.month-arrow')){monthSwipeStart=null;return;}
+  const touch=event.changedTouches[0];monthSwipeStart={x:touch.clientX,y:touch.clientY};
+},{passive:true});
+stageForSwipe.addEventListener('touchend',event=>{
+  if(!monthSwipeStart)return;
+  const touch=event.changedTouches[0],dx=touch.clientX-monthSwipeStart.x,dy=touch.clientY-monthSwipeStart.y;
+  monthSwipeStart=null;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25) changeMonth(dx>0?-1:1);
+},{passive:true});
+let mouseSwipeStart=null;
+stageForSwipe.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='mouse'||event.target.closest('.days-window,.edit-selection-button,.month-arrow'))return;
+  mouseSwipeStart={x:event.clientX,y:event.clientY};
+});
+stageForSwipe.addEventListener('pointerup',event=>{
+  if(!mouseSwipeStart)return;
+  const dx=event.clientX-mouseSwipeStart.x,dy=event.clientY-mouseSwipeStart.y;mouseSwipeStart=null;
+  if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25)changeMonth(dx>0?-1:1);
+});
+
+rangeStartDateInput.addEventListener('input',updateSelectionFromEditor);
+rangeEndDateInput.addEventListener('input',updateSelectionFromEditor);
+clearDateSelectionButton.addEventListener('click',()=>{
+  dateSelectionActive=false;
+  document.querySelector('.stage').classList.remove('date-selection-active');
+  document.querySelector('.deposit-dialog').classList.remove('date-selection-active');
+  rangeStartIndex=null;
+  rangeEndIndex=null;
+  rangeMode=false;
+  hasUserDateSelection=false;
+  dateSelectionCleared=true;
+  renderDateSelection();
+  rangeStartDateInput.value='';
+  rangeEndDateInput.value='';
+  periodAmountInput.value='';
+  selectedDay=todayIndex;
+  choose(todayIndex);
+  document.getElementById('depositTitle').textContent='Edit balance';
+  document.getElementById('depositDescription').textContent='Date selection cleared. Select a date on the calendar or enter a day above.';
+});
+function updateSelectionFromEditor(){
+  dateSelectionActive=true;
+  document.querySelector('.stage').classList.add('date-selection-active');
+  document.querySelector('.deposit-dialog').classList.add('date-selection-active');
+  const startValue=rangeStartDateInput.value===''?null:Number(rangeStartDateInput.value);
+  const endValue=rangeEndDateInput.value===''?null:Number(rangeEndDateInput.value);
+  if(startValue===null&&endValue===null){
+    rangeStartIndex=null;rangeEndIndex=null;rangeMode=false;hasUserDateSelection=false;
+    renderDateSelection();periodAmountInput.value='';return;
+  }
+  const effectiveStart=startValue===null?endValue:startValue;
+  const effectiveEnd=endValue===null?effectiveStart:endValue;
+  if(!Number.isInteger(effectiveStart)||!Number.isInteger(effectiveEnd)||effectiveStart<1||effectiveStart>daysInViewMonth()||effectiveEnd<1||effectiveEnd>daysInViewMonth()) return;
+  rangeStartIndex=Math.min(effectiveStart,effectiveEnd)-1;
+  rangeEndIndex=Math.max(effectiveStart,effectiveEnd)-1;
+  dateSelectionCleared=false;
+  rangeMode=rangeStartIndex!==rangeEndIndex;
+  hasUserDateSelection=true;
+  selectedDay=rangeEndIndex;
+  choose(selectedDay);
+  periodAmountInput.value='';
+  const points=chartPoints();
+  depositInput.value=String(points[selectedDay+1].balance);
+  document.getElementById('depositTitle').textContent=rangeMode?'Edit period · '+startValue+'–'+endValue+' '+monthLabel():'Edit balance · '+endValue+' '+monthLabel();
+}
+syncEditorDateFields();
+window.addEventListener('resize',()=>choose(selectedDay));
+
+// A tap anywhere outside the calendar/date controls returns BOTH the graph
+// and the calendar highlight/scroll position to today's date. Run in bubble
+// phase so chart handlers finish first and cannot overwrite today's selection.
+const dashboardStage=document.querySelector('.stage');
+dashboardStage.addEventListener('click',event=>{
+  const target=event.target instanceof Element ? event.target : event.target.parentElement;
+  if(!target || !dashboardStage.contains(target)) return;
+  if(target.closest('.days-window, #editSelectionButton, .bottom-actions, #quickTransactionBackdrop, .deposit-backdrop, .month-arrow')) return;
+  if(depositBackdrop.classList.contains('open')) return;
+
+  dateSelectionActive=false;
+  dashboardStage.classList.remove('date-selection-active');
+  document.querySelector('.deposit-dialog')?.classList.remove('date-selection-active');
+  rangeStartIndex=null;
+  rangeEndIndex=null;
+  rangeMode=false;
+  hasUserDateSelection=false;
+  dateSelectionCleared=false;
+  selectedDay=todayIndex;
+  renderDateSelection();
+  scrollCalendarToToday(true);
+}, false);
+</script>
+<script>
+(()=>{
+ const backdrop=document.getElementById('settingsBackdrop');
+ const message=document.getElementById('settingsMessage');
+ const fileInput=document.getElementById('importFile');
+ const close=()=>{backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');};
+ document.getElementById('settingsAction').addEventListener('click',()=>{backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');message.textContent='Резервная копия включает все сохранённые месяцы и настройки баланса.';});
+ document.getElementById('closeSettings').addEventListener('click',close);
+ backdrop.addEventListener('click',event=>{if(event.target===backdrop)close();});
+ document.getElementById('exportData').addEventListener('click',async()=>{
+  try{
+   const data={};
+   for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('dashboardPlus'))data[key]=localStorage.getItem(key);}
+   let cloudMonths=[];
+   if(window.dashboardPlusCloudExport)cloudMonths=await window.dashboardPlusCloudExport();
+   const backup={app:'Dashboard Plus',version:1,exportedAt:new Date().toISOString(),data,cloudMonths};
+   const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob),link=document.createElement('a');
+   link.href=url;link.download='dashboard-plus-backup-'+new Date().toISOString().slice(0,10)+'.json';
+   document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+   message.textContent='Резервная копия скачана. Сохраните файл в надёжном месте.';
+  }catch(error){message.textContent='Не удалось экспортировать данные: '+error.message;}
+ });
+ document.getElementById('importData').addEventListener('click',()=>fileInput.click());
+ fileInput.addEventListener('change',()=>{
+  const file=fileInput.files&&fileInput.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async()=>{
+   try{
+    const backup=JSON.parse(String(reader.result));
+    if(!backup||backup.app!=='Dashboard Plus'||backup.version!==1||!backup.data||typeof backup.data!=='object'||Array.isArray(backup.data))throw new Error('Это не резервная копия Dashboard Plus.');
+    const entries=Object.entries(backup.data);
+    if(!entries.length||entries.some(([key,value])=>!key.startsWith('dashboardPlus')||typeof value!=='string'))throw new Error('Файл резервной копии повреждён или содержит неподдерживаемые данные.');
+    if(!confirm('Импортировать '+entries.length+' записей? Совпадающие данные Dashboard Plus в этом браузере будут заменены.'))return;
+    for(const [key,value] of entries)localStorage.setItem(key,value);
+    if(Array.isArray(backup.cloudMonths)&&backup.cloudMonths.length&&window.dashboardPlusCloudImport){message.textContent='Восстанавливаем облачные данные…';await window.dashboardPlusCloudImport(backup.cloudMonths);}
+    message.textContent='Данные импортированы. Обновляю календарь…';
+    window.dispatchEvent(new CustomEvent('dashboardPlusImportComplete'));
+    setTimeout(()=>location.reload(),1200);
+   }catch(error){message.textContent='Ошибка импорта: '+error.message;}
+   finally{fileInput.value='';}
+  };
+  reader.onerror=()=>{message.textContent='Не удалось прочитать файл.';fileInput.value='';};
+  reader.readAsText(file);
+ });
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&backdrop.classList.contains('open'))close();});
+})();
+</script>
+<script>
+(()=> {
+ const SUPABASE_URL='https://oqxkfueikopfkhcesyaj.supabase.co';
+ const SUPABASE_KEY='sb_publishable_zh00z27Z8t4aJCJtq6vGEw_yK4n4F_S';
+ const ACCOUNT_EMAIL='ubudroman@gmail.com';
+ const usernameEmail=()=>ACCOUNT_EMAIL;
+ const authLayer=document.getElementById('cloudAuth'), status=document.getElementById('authStatus');
+ const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+ if(!client){authLayer.hidden=false;status.textContent='Не удалось загрузить авторизацию. Проверьте интернет.';return;}
+ let cloudReady=false, cloudUserId=null;
+ window.dashboardPlusCloudExport=async()=>{
+  if(!cloudReady||!cloudUserId)return [];
+  const {data,error}=await client.from('finance_months').select('year,month,daily_amounts,opening_balance,transactions,updated_at').eq('user_id',cloudUserId);
+  if(error)throw error;return Array.isArray(data)?data:[];
+ };
+ window.dashboardPlusCloudImport=async(rows)=>{
+  if(!cloudReady||!cloudUserId)throw new Error('Войдите в аккаунт, чтобы восстановить облачную копию.');
+  const payload=rows.map(row=>({user_id:cloudUserId,year:Number(row.year),month:Number(row.month),daily_amounts:row.daily_amounts,opening_balance:row.opening_balance,transactions:row.transactions||[]}));
+  if(payload.some(row=>!Number.isInteger(row.year)||!Number.isInteger(row.month)||row.month<1||row.month>12||!Array.isArray(row.daily_amounts)))throw new Error('В облачной копии обнаружены некорректные месяцы.');
+  const {error}=await client.from('finance_months').upsert(payload,{onConflict:'user_id,year,month'});if(error)throw error;
+ };
+ const setStatus=t=>status.textContent=t;
+ function snapshot(){return {user_id:cloudUserId,year:viewYear,month:viewMonth+1,daily_amounts:amounts.slice(),opening_balance:Number(startingDeposit)||0,transactions:monthTransactions.map(t=>({...t}))};}
+ async function pushMonth(){
+  if(!cloudReady)return;
+  const {error}=await client.from('finance_months').upsert(snapshot(),{onConflict:'user_id,year,month'});
+  if(error){console.error('Cloud save failed',error);setStatus('Ошибка облачного сохранения: '+error.message);}
+  else setStatus('Синхронизация включена · данные сохранены в облаке');
+ }
+ async function pullMonth(){
+  // Hydrate the complete cloud ledger before calculating this month's opening.
+  const {data:ledger,error}=await client.from('finance_months')
+   .select('year,month,daily_amounts,opening_balance,transactions')
+   .eq('user_id',cloudUserId);
+  if(error)throw error;
+  const rows=Array.isArray(ledger)?ledger:[];
+  const firstMonthKey=new Date(2026,9,1).getTime();
+  rows.forEach(row=>{
+   const year=Number(row.year),month=Number(row.month)-1;
+   if(!Number.isInteger(year)||!Number.isInteger(month)||month<0||month>11)return;
+   const count=new Date(year,month+1,0).getDate();
+   const key=monthKey(year,month);
+   if(Array.isArray(row.daily_amounts)&&row.daily_amounts.length===count&&row.daily_amounts.every(Number.isFinite)){
+    localStorage.setItem(key,JSON.stringify(row.daily_amounts));
+    localStorage.setItem(key+'-edited','1');
+   }
+   if(Array.isArray(row.transactions))localStorage.setItem(key+'-transactions',JSON.stringify(row.transactions));
+   const isFirstMonth=new Date(year,month,1).getTime()===firstMonthKey;
+   const isManual=localStorage.getItem(key+'-openingOverride-manual')==='1';
+   if(isFirstMonth&&Number.isFinite(Number(row.opening_balance))){
+    localStorage.setItem(key+'-openingOverride',String(Number(row.opening_balance)));
+   }else if(!isManual){
+    localStorage.removeItem(key+'-openingOverride');
+   }
+  });
+  const current=rows.find(row=>Number(row.year)===viewYear&&Number(row.month)===viewMonth+1);
+  if(current){
+   const count=daysInViewMonth();
+   if(Array.isArray(current.daily_amounts)&&current.daily_amounts.length===count&&current.daily_amounts.every(Number.isFinite))amounts=current.daily_amounts;
+   monthTransactions=Array.isArray(current.transactions)?current.transactions:[];
+   localStorage.setItem(monthKey(),JSON.stringify(amounts));
+   localStorage.setItem(monthKey()+'-edited','1');
+   localStorage.setItem(monthKey()+'-transactions',JSON.stringify(monthTransactions));
+   startingDeposit=monthOpeningBalance(viewYear,viewMonth);
+   days.innerHTML='';
+   buildMonthDays();
+   choose(Math.min(selectedDay,amounts.length-1));
+   await pushMonth();
+  }else{
+   startingDeposit=monthOpeningBalance(viewYear,viewMonth);
+   await pushMonth();
+  }
+  if(isYearView)renderAnnualView();
+ }
+ window.addEventListener('dashboardPlusImportComplete',async()=>{
+  try{
+   const imported=JSON.parse(localStorage.getItem(monthKey())||'null');
+   if(Array.isArray(imported)&&imported.length===daysInViewMonth()&&imported.every(Number.isFinite))amounts=imported;
+   const tx=JSON.parse(localStorage.getItem(monthKey()+'-transactions')||'[]');
+   monthTransactions=Array.isArray(tx)?tx:[];
+   const opening=Number(localStorage.getItem(monthKey()+'-openingOverride'));
+   if(Number.isFinite(opening))startingDeposit=opening;
+   if(cloudReady)await pushMonth();
+  }catch(error){setStatus('Ошибка синхронизации импортированных данных: '+error.message);}
+ });
+ async function activateSession(session){
+  if(!session?.user){authLayer.hidden=false;return;}
+  authLayer.hidden=true;cloudReady=true;cloudUserId=session.user.id;
+  try{await pullMonth();setStatus('Синхронизация включена');}
+  catch(error){cloudReady=false;authLayer.hidden=false;setStatus('Не удалось загрузить данные из облака: '+error.message);}
+ }
+ document.getElementById('cloudLogin').addEventListener('click',async()=>{
+  const username=document.getElementById('cloudUsername').value.trim(),password=document.getElementById('cloudPassword').value;
+  if(!/^[a-z0-9._-]{3,32}$/i.test(username)||!password){setStatus('Проверьте логин и пароль.');return;}
+  setStatus('Выполняется вход…');
+  const {data,error}=await client.auth.signInWithPassword({email:usernameEmail(username),password});
+  if(error){setStatus('Не удалось войти: '+error.message);return;} await activateSession(data.session);
+ });
+ document.getElementById('cloudMagicLink').addEventListener('click',async()=>{
+  setStatus('Отправляем ссылку для входа…');
+  const {error}=await client.auth.signInWithOtp({
+   email:ACCOUNT_EMAIL,
+   options:{shouldCreateUser:false}
+  });
+  if(error){setStatus('Не удалось отправить ссылку: '+error.message);return;}
+  setStatus('Ссылка для входа отправлена на почту, привязанную к аккаунту. Откройте письмо и перейдите по ссылке — история загрузится из облака.');
+ });
+ const originalSave=saveMonthData;
+ saveMonthData=function(){const ok=originalSave();if(ok)pushMonth();return ok;};
+ const originalTransactions=saveMonthTransactions;
+ saveMonthTransactions=function(){originalTransactions();pushMonth();};
+ const originalChange=changeMonth;
+ changeMonth=function(offset){originalChange(offset);if(cloudReady)pullMonth().catch(error=>setStatus('Ошибка загрузки месяца: '+error.message));};
+ function syncCalendarToBaliMonth(){
+  const now=baliDateParts();
+  const delta=(now.year-viewYear)*12+(now.month-viewMonth);
+  if(delta!==0)changeMonth(delta);
+ }
+ document.getElementById('monthTitle').textContent=monthLabel();
+ document.title=monthLabel()+' · Dashboard Plus';
+ syncCalendarToBaliMonth();
+ setInterval(syncCalendarToBaliMonth,60000);
+ client.auth.getSession().then(({data})=>activateSession(data.session));
+ client.auth.onAuthStateChange((_event,session)=>{if(session)activateSession(session);else{cloudReady=false;cloudUserId=null;authLayer.hidden=false;}});
+})();
+</script>
+<script>
+/* Reliable delegated controls for the wallet action buttons. */
+(()=>{
+ const bind=(id,type)=>{
+  const original=document.getElementById(id);
+  if(!original)return;
+  const button=original.cloneNode(true);
+  original.replaceWith(button);
+  button.addEventListener('click',event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   try{
+    if(typeof window.openQuickTransaction==='function'){
+     window.openQuickTransaction(type);
+    }else{
+     const modal=document.getElementById('quickTransactionBackdrop');
+     const title=document.getElementById('quickTransactionTitle');
+     if(!modal||!title)throw new Error('Окно операции не найдено');
+     title.textContent=type==='deposit'?'Пополнить баланс':'Вывести средства';
+     const bonus=document.getElementById('quickBonusToggle');
+     const panel=document.getElementById('quickBonusPanel');
+     if(bonus)bonus.hidden=type!=='deposit';
+     if(panel)panel.hidden=type!=='deposit';
+     modal.classList.add('open');
+     modal.setAttribute('aria-hidden','false');
+    }
+   }catch(error){
+    console.error('Wallet action failed:',error);
+    const modal=document.getElementById('quickTransactionBackdrop');
+    if(modal){modal.classList.add('open');modal.setAttribute('aria-hidden','false');}
+   }
+  });
+ };
+ bind('topUpAction','deposit');
+ bind('withdrawAction','withdrawal');
+})();
+</script>
+</body>
+</html>
++Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+  document.querySelectorAll('#yearLabels span').forEach((label,index)=>{
+    const month=data.months[index];
+    const balance=month.balance===null?'—':money(month.balance);
+    const deposits=month.daysIncluded===0?'—':money(month.deposits);
+    const withdrawals=month.daysIncluded===0?'—':money(month.withdrawals);
+    label.innerHTML='<span class="year-month-name">'+monthNames[index]+'</span>'+
+      '<span class="year-month-metric">Б '+balance+'</span>'+
+      '<span class="year-month-metric">В '+withdrawals+'</span>'+
+      '<span class="year-month-metric">П '+deposits+'</span>';
+    label.title=monthNames[index]+': баланс '+balance+', выведено '+withdrawals+', пополнено '+deposits;
+  });
+  const labelTop=Math.max(0,Math.min(240,(yearLabelsRect.top-yearSvgRect.top)*240/yearSvgRect.height));
   document.getElementById('yearAxis').innerHTML=monthNames.map((name,index)=>{
     const p=chartPointsYear[index+1];
-    const guideEnd=Math.max(p.y, labelY);
+    const guideEnd=Math.max(p.y, labelTop);
     return '<line x1="'+p.x+'" y1="'+(p.y+4)+'" x2="'+p.x+'" y2="'+guideEnd+'" stroke="rgba(214,255,34,.34)" stroke-width="1.25" stroke-dasharray="3 4"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3.5"/>';
   }).join('');
   document.getElementById('previousMonth').setAttribute('aria-label','Предыдущий год');
