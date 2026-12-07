@@ -1694,6 +1694,7 @@ const periodAmountInput=document.getElementById('periodAmount');
 const clearDateSelectionButton=document.getElementById('clearDateSelection');
 const transactionDateInput=document.getElementById('transactionDate');
 let transactionOnlyMode=false;
+let editorTransactionsChanged=false;
 
 function updateVisibleViewport(){
   const viewport=window.visualViewport;
@@ -1753,6 +1754,7 @@ function renderEditorTransactions(){
       if(currentIndex<0)return;
       monthTransactions.splice(currentIndex,1);
       saveMonthTransactions();
+      editorTransactionsChanged=true;
       choose(selectedDay);
       renderEditorTransactions();
     });
@@ -1762,6 +1764,7 @@ function renderEditorTransactions(){
 }
 function openDepositEditor(showDateSelection=false){
   dateSelectionActive=showDateSelection;
+  editorTransactionsChanged=false;
   document.querySelector('.deposit-dialog').classList.toggle('date-selection-active',showDateSelection);
   const date=selectedDay+1;
   const start=rangeStartIndex===null?date:Math.min(rangeStartIndex,rangeEndIndex)+1;
@@ -1904,6 +1907,11 @@ document.getElementById('addTransaction').addEventListener('click',()=>{
 });
 
 document.getElementById('saveDeposit').addEventListener('click',()=>{
+  if(editorTransactionsChanged){
+    closeDepositEditor();
+    choose(selectedDay);
+    return;
+  }
   if(dateSelectionActive){
     if(periodAmountInput.value.trim()===''){periodAmountInput.focus();return;}
     const targetPeriodTotal=Number(periodAmountInput.value);
