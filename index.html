@@ -1521,6 +1521,20 @@ body{color:#f6f5ff!important}
 }
 </style>
 
+
+<style>
+/* Operations for the selected date inside the date editor */
+.editor-transactions{margin:14px 0 16px;padding:0;display:flex;flex-direction:column;gap:9px}
+.editor-transactions[hidden]{display:none!important}
+.editor-transaction-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;padding:9px 11px;border:1px solid rgba(220,220,235,.12);border-radius:12px;background:rgba(255,255,255,.045);color:#f6f4ff}
+.editor-transaction-copy{display:flex;min-width:0;flex-direction:column;gap:4px}
+.editor-transaction-main{font-size:14px;line-height:1.25;font-weight:550}
+.editor-transaction-row.deposit .editor-transaction-main{color:#64e8b1}
+.editor-transaction-row.withdrawal .editor-transaction-main{color:#d9a0ff}
+.editor-transaction-bonus{font-size:12px;line-height:1.2;color:#d7ff35}
+.editor-transaction-delete{flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(255,255,255,.07);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.editor-transaction-delete:active{background:rgba(255,90,110,.2);border-color:rgba(255,110,130,.5);transform:scale(.94)}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Финансовая история хранится в облаке. Войдите в существующий аккаунт, чтобы восстановить её после очистки данных браузера.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти по паролю</button><button id="cloudMagicLink" class="secondary" type="button">Получить ссылку для входа на почту</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
@@ -1660,6 +1674,9 @@ body{color:#f6f5ff!important}
     </div>
     <label for="depositInput">Balance on selected day ($)</label>
     <input id="depositInput" type="number" inputmode="decimal" step="0.01" autocomplete="off">
+    <div class="editor-transactions" id="editorTransactions" hidden aria-label="Операции за выбранный день">
+      <div class="editor-transactions-list" id="editorTransactionsList"></div>
+    </div>
     <div class="deposit-actions">
       <button type="button" id="cancelDeposit">Cancel</button>
       <button type="button" class="save" id="saveDeposit">Save</button>
@@ -1696,6 +1713,53 @@ try{
   const savedStart=localStorage.getItem('dashboardPlusStartingDeposit');
   if(savedStart!==null&&Number.isFinite(Number(savedStart))) startingDeposit=Number(savedStart);
 }catch(error){}
+function renderEditorTransactions(){
+  const container=document.getElementById('editorTransactions');
+  const list=document.getElementById('editorTransactionsList');
+  if(!container||!list)return;
+  const transactions=monthTransactions
+    .map((transaction,index)=>({transaction,index}))
+    .filter(item=>item.transaction.day===selectedDay);
+  list.replaceChildren();
+  container.hidden=transactions.length===0;
+  transactions.forEach(({transaction})=>{
+    const row=document.createElement('div');
+    row.className='editor-transaction-row '+(transaction.type==='deposit'?'deposit':'withdrawal');
+    const copy=document.createElement('div');
+    copy.className='editor-transaction-copy';
+    const main=document.createElement('div');
+    main.className='editor-transaction-main';
+    main.textContent=moneyText(transaction.amount)+' '+(transaction.type==='deposit'?'пополнение':'вывод');
+    copy.appendChild(main);
+    const bonus=transaction.type==='deposit'?Number(transaction.bonusAmount||0):0;
+    if(bonus>0){
+      const bonusLine=document.createElement('div');
+      bonusLine.className='editor-transaction-bonus';
+      bonusLine.textContent='+ '+moneyText(bonus)+' бонус';
+      copy.appendChild(bonusLine);
+    }
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.className='editor-transaction-delete';
+    remove.textContent='×';
+    remove.setAttribute('aria-label','Удалить '+(transaction.type==='deposit'?'пополнение':'вывод'));
+    remove.addEventListener('click',async()=>{
+      const kind=transaction.type==='deposit'?'пополнение':'вывод';
+      const sign=transaction.type==='deposit'?'+':'−';
+      const shownAmount=sign+moneyText(transaction.amount);
+      const confirmed=await showTransactionDeleteDialog(transaction,shownAmount,kind);
+      if(!confirmed)return;
+      const currentIndex=monthTransactions.indexOf(transaction);
+      if(currentIndex<0)return;
+      monthTransactions.splice(currentIndex,1);
+      saveMonthTransactions();
+      choose(selectedDay);
+      renderEditorTransactions();
+    });
+    row.append(copy,remove);
+    list.appendChild(row);
+  });
+}
 function openDepositEditor(showDateSelection=false){
   dateSelectionActive=showDateSelection;
   document.querySelector('.deposit-dialog').classList.toggle('date-selection-active',showDateSelection);
@@ -1705,6 +1769,7 @@ function openDepositEditor(showDateSelection=false){
   document.getElementById('depositTitle').textContent=showDateSelection?(rangeMode?'Edit period · '+start+'–'+end+' '+monthLabel():'Edit date · '+date+' '+monthLabel()):'Edit deposit · '+date+' '+monthLabel();
   document.getElementById('depositDescription').textContent=showDateSelection?(rangeMode?'Enter the daily amount to apply separately to every date in the selected period. The chart and balances will update.':'Enter the amount to apply to this date. The chart and balances will update.'):'Set the balance for this date. Previous and following balances will recalculate automatically.';
   syncEditorDateFields();
+  renderEditorTransactions();
   const points=chartPoints();
   depositInput.value=String(points[selectedDay+1].balance);
   depositBackdrop.classList.add('open');
@@ -2234,6 +2299,7 @@ function selectCalendarDate(i){
   }
   choose(i);
   syncEditorDateFields();
+  renderEditorTransactions();
   document.querySelector('.stage').classList.add('date-selection-active');
   if(depositBackdrop.classList.contains('open')){
     const points=chartPoints();
