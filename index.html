@@ -1535,6 +1535,81 @@ body{color:#f6f5ff!important}
 .editor-transaction-delete{flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(255,255,255,.07);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .editor-transaction-delete:active{background:rgba(255,90,110,.2);border-color:rgba(255,110,130,.5);transform:scale(.94)}
 </style>
+<style>
+/* Calendar cash-flow badges: compact, aligned and isolated within each date column. */
+.days-window{
+  height:15.8%!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+}
+.days-window .day > .transactions{
+  position:absolute!important;
+  top:85px!important;
+  bottom:auto!important;
+  left:2px!important;
+  right:2px!important;
+  width:auto!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:48px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:3px!important;
+  margin:0!important;
+  padding:0 1px!important;
+  overflow:hidden!important;
+  white-space:normal!important;
+  line-height:1!important;
+  pointer-events:none!important;
+  z-index:5!important;
+}
+.days-window .day > .transactions .calendar-transaction{
+  display:block!important;
+  flex:0 1 auto!important;
+  box-sizing:border-box!important;
+  width:max-content!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  padding:2px 4px!important;
+  border:1px solid transparent!important;
+  border-radius:5px!important;
+  font-size:clamp(6px,1.55vw,9px)!important;
+  font-weight:750!important;
+  line-height:9px!important;
+  letter-spacing:0!important;
+  text-shadow:none!important;
+  box-shadow:0 2px 6px rgba(0,0,0,.18)!important;
+}
+.days-window .day > .transactions .calendar-transaction.withdrawal{
+  color:#e8b2ff!important;
+  background:rgba(125,65,165,.24)!important;
+  border-color:rgba(205,145,255,.28)!important;
+}
+.days-window .day > .transactions .calendar-transaction.deposit{
+  color:#73f0c1!important;
+  background:rgba(20,135,100,.22)!important;
+  border-color:rgba(83,240,179,.26)!important;
+}
+.days-window .day > .transactions .calendar-transaction.bonus{
+  color:#e2ff70!important;
+  background:rgba(157,175,25,.19)!important;
+  border-color:rgba(215,255,53,.25)!important;
+}
+@media(max-width:420px){
+  .days-window{height:15.8%!important}
+  .days-window .day > .transactions{top:85px!important;max-height:48px!important;gap:2px!important}
+  .days-window .day > .transactions .calendar-transaction{
+    padding:1px 3px!important;
+    font-size:7px!important;
+    line-height:9px!important;
+  }
+}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Финансовая история хранится в облаке. Войдите в существующий аккаунт, чтобы восстановить её после очистки данных браузера.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти по паролю</button><button id="cloudMagicLink" class="secondary" type="button">Получить ссылку для входа на почту</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
