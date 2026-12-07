@@ -2935,7 +2935,10 @@ function renderAnnualView(){
   const balances=[data.opening,...data.points.map(p=>p.balance)];
   const min=Math.min(...balances),max=Math.max(...balances),range=max-min;
   const chartPointsYear=balances.map((balance,index)=>({
-    x:20+920*index/12,
+    // The twelve monthly values sit at the centers of the Jan–Dec labels.
+    // Keep the opening balance at the left edge, then align each month-end point
+    // with its month label instead of placing it on the month boundary.
+    x:index===0?0:40+80*(index-1),
     y:range<0.01?108:178-136*(balance-min)/range,
     balance
   }));
