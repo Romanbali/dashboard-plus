@@ -1433,6 +1433,17 @@ body{color:#f6f5ff!important}
 }
 .stage.year-view .period-switch{top:1.5%!important}
 .stage.year-view .month-navigation{top:6.2%!important;height:5.2%!important}
+
+/* Keep the selected date badge inside the right edge of the calendar. */
+@media(max-width:600px){
+  .days .day:last-child.selected .date{
+    width:9vw!important;
+    min-width:9vw!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
@@ -2907,13 +2918,3 @@ dashboardStage.addEventListener('click',event=>{
 </body>
 </html>
 
-
-/* Keep the selected date badge inside the right edge of the calendar. */
-@media(max-width:600px){
-  .days .day:last-child.selected .date{
-    width:9vw!important;
-    min-width:9vw!important;
-    max-width:100%!important;
-    box-sizing:border-box!important;
-  }
-}
