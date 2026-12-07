@@ -1262,25 +1262,9 @@ body{color:#f6f5ff!important}
 }
 
 
- 
-/* Keep the selected day's amount on the exact same baseline as every other day. */
-.days .day .amount,
-.days .day.selected .amount{
-  position:static!important;
-  display:block!important;
-  flex:0 0 auto!important;
-  align-self:stretch!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  height:24px!important;
-  min-height:24px!important;
-  margin:0!important;
-  padding:0!important;
-  line-height:24px!important;
-  font-size:clamp(13px,3.2vw,20px)!important;
-  font-weight:500!important;
-  transform:none!important;
-  vertical-align:baseline!important;
+/* Match the selected day's amount baseline without changing typography or other days. */
+.days .day.selected > .amount{
+  transform:translateY(3px)!important;
 }
 
 </style>
