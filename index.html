@@ -1261,6 +1261,20 @@ body{color:#f6f5ff!important}
 .transaction-point.withdrawal .transaction-amount{fill:#e6a0ff!important}
 .transaction-delete-dialog.withdrawal .transaction-delete-value{color:#e6a0ff!important}
 .withdrawal-stat strong{color:#e6a0ff!important}
+
+/* Daily transaction details: withdrawal, deposit, then the actual bonus amount. */
+.days-window{height:12.2%}
+.day .transactions{
+  bottom:-14px!important;height:27px!important;min-height:27px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;gap:0!important;overflow:visible!important;
+  white-space:nowrap!important;font-size:clamp(7px,1.25vw,10px)!important;
+  line-height:11px!important;padding:0 1px!important;
+}
+.day .calendar-transaction{display:block!important;flex:none!important;line-height:11px!important}
+.day .calendar-transaction.deposit{color:#54f0b3!important}
+.day .calendar-transaction.withdrawal{color:#d9a0ff!important}
+.day .calendar-transaction.bonus{color:#d7ff35!important;text-shadow:0 0 5px rgba(215,255,53,.42)!important}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
@@ -2017,12 +2031,15 @@ let hasUserDateSelection=false;
 let dateSelectionCleared=false;
 let dateSelectionActive=false;
 function transactionSummaryMarkup(day){
-  const deposits=monthTransactions.filter(t=>t.day===day&&t.type==='deposit').reduce((sum,t)=>sum+t.amount,0);
+  const dayDeposits=monthTransactions.filter(t=>t.day===day&&t.type==='deposit');
   const withdrawals=monthTransactions.filter(t=>t.day===day&&t.type==='withdrawal').reduce((sum,t)=>sum+t.amount,0);
+  const deposits=dayDeposits.reduce((sum,t)=>sum+Number(t.amount||0),0);
+  const bonus=dayDeposits.reduce((sum,t)=>sum+Number(t.bonusAmount||0),0);
   const fmt=value=>Number(value).toLocaleString('en-US',{maximumFractionDigits:2});
   if(!deposits&&!withdrawals)return '';
-  return (withdrawals?'<span class="calendar-transaction withdrawal">-'+String.fromCharCode(36)+fmt(withdrawals)+'</span>':'')+
-    (deposits?'<span class="calendar-transaction deposit">+'+String.fromCharCode(36)+fmt(deposits)+'</span>':'');
+  return (withdrawals?'<span class="calendar-transaction withdrawal">-'+String.fromCharCode(36)+fmt(withdrawals)+' вывод</span>':'')+
+    (deposits?'<span class="calendar-transaction deposit">+'+String.fromCharCode(36)+fmt(deposits)+'</span>':'')+
+    (bonus>0?'<span class="calendar-transaction bonus">+'+String.fromCharCode(36)+fmt(bonus)+' бонус</span>':'');
 }
 function buildMonthDays(){
   const weekdays=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat('en-US',{weekday:'short'}).format(new Date(viewYear,viewMonth,i+1)));
