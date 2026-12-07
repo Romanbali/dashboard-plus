@@ -1236,30 +1236,7 @@ body{color:#f6f5ff!important}
 }
 
  
-/* Keep every calendar date in the same fixed-height slot, selected or not. */
-.days .day > .date{
-  box-sizing:border-box!important;
-  flex:0 0 38px!important;
-  height:38px!important;
-  min-height:38px!important;
-  max-height:38px!important;
-  line-height:38px!important;
-  padding:0!important;
-  margin:0 0 3px!important;
-  align-self:center!important;
-  font-size:clamp(19px,4.8vw,25px)!important;
-  font-variant-numeric:tabular-nums!important;
-}
-.days .day.selected > .date{
-  flex:0 0 38px!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:100%!important;
-  height:38px!important;
-  min-height:38px!important;
-  max-height:38px!important;
-  line-height:38px!important;
-}
+/* Restored original date badge sizing and vertical position. */
 
 
 /* Match the selected day's amount baseline without changing typography or other days. */
