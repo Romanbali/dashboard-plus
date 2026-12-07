@@ -2934,11 +2934,17 @@ function renderAnnualView(){
   const data=calculateAnnualSummary(viewYear);
   const balances=[data.opening,...data.points.map(p=>p.balance)];
   const min=Math.min(...balances),max=Math.max(...balances),range=max-min;
+  // Derive each point's SVG x-coordinate from the actual rendered month label.
+  // The labels are positioned relative to the stage, while the SVG chart has
+  // its own horizontal inset; fixed x-values therefore cannot align reliably.
+  const yearSvgForPoints=document.querySelector('.chart svg');
+  const yearSvgRectForPoints=yearSvgForPoints.getBoundingClientRect();
+  const monthLabelCenters=Array.from(document.querySelectorAll('#yearLabels span')).map(label=>{
+    const rect=label.getBoundingClientRect();
+    return (rect.left+rect.width/2-yearSvgRectForPoints.left)*960/yearSvgRectForPoints.width;
+  });
   const chartPointsYear=balances.map((balance,index)=>({
-    // The twelve monthly values sit at the centers of the Jan–Dec labels.
-    // Keep the opening balance at the left edge, then align each month-end point
-    // with its month label instead of placing it on the month boundary.
-    x:index===0?0:40+80*(index-1),
+    x:index===0?0:monthLabelCenters[index-1],
     y:range<0.01?108:178-136*(balance-min)/range,
     balance
   }));
