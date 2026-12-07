@@ -170,7 +170,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .stage.year-view .period-switch{top:9.2%}
 .stage.year-view .chart{top:17%;height:25%}
 .stage.year-view .wallet-dock{top:60%!important;bottom:auto!important}
-.stage.year-view .forecast-value{top:35%!important;font-size:clamp(12px,3vw,24px)}
+.stage.year-view .forecast-value{top:27%!important;font-size:clamp(12px,3vw,24px)}
 .stage.year-view .transaction-stats-heading>span:first-child{font-size:9px}
 .stage.year-view .transaction-stats{padding-top:14px}
 #yearAxis{display:none}
@@ -179,10 +179,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .stage.year-view #yearLabels{position:absolute;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));left:2.7%;width:94.6%;top:24.5%;height:58px;align-items:start;text-align:center;color:rgba(231,239,255,.7);font-size:clamp(8px,2vw,13px);letter-spacing:-.03em;pointer-events:none}
 .stage.year-view #yearLabels>span{display:flex;min-width:0;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
 .stage.year-view .year-month-name{font-size:clamp(8px,1.9vw,12px);line-height:1.2;margin-bottom:2px}
-.stage.year-view .year-month-metric{font-size:clamp(5px,1.35vw,8px);line-height:1.2;letter-spacing:-.04em;color:rgba(225,235,255,.68)}
-.stage.year-view .year-month-metric:first-of-type{color:#d6ff22}
-.stage.year-view .year-month-metric:nth-of-type(2){color:#d9a2ff}
-.stage.year-view .year-month-metric:nth-of-type(3){color:#52d9c5}
+.stage.year-view .year-month-metric{font-size:clamp(5px,1.25vw,8px);line-height:1.2;letter-spacing:-.05em;color:rgba(225,235,255,.7)}
+.stage.year-view .year-month-metric.balance{color:#d6ff22}
+.stage.year-view .year-month-metric.withdrawal{color:#d9a2ff}
+.stage.year-view .year-month-metric.deposit{color:#52d9c5}
 #yearAxis text{fill:rgba(231,239,255,.62);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-anchor:middle}
 #yearAxis line{stroke:rgba(210,230,255,.12);stroke-width:1}
 #yearAxis circle{fill:#d6ff22;stroke:rgba(214,255,34,.28);stroke-width:4}
@@ -191,7 +191,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
  .stage.year-view .period-switch{top:9.5%}
  .stage.year-view .chart{top:18%;height:24%}
  .stage.year-view .wallet-dock{top:60%!important}
- .stage.year-view .forecast-value{top:35%!important}
+ .stage.year-view .forecast-value{top:27%!important}
  .stage.year-view #yearLabels{top:24.5%;font-size:9px}
 }
 
@@ -2913,10 +2913,7 @@ function calculateAnnualSummary(year){
     depositCount+=data.depositCount;
     withdrawalCount+=data.withdrawalCount;
     daysIncluded+=limit;
-    months.push({
-      month,daysIncluded:limit,balance:limit>0?data.closing:null,
-      deposits:data.deposits,withdrawals:data.withdrawals,bonus:data.bonus
-    });
+    months.push({month,daysIncluded:limit,balance:limit>0?data.closing:null,deposits:data.deposits,withdrawals:data.withdrawals});
     points.push({x:20+920*(month+1)/12,balance:runningBalance});
   }
   return {
@@ -2986,9 +2983,13 @@ function renderAnnualView(){
   const monthNames=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
   const yearSvg=document.querySelector('.chart svg');
   const yearSvgRect=yearSvg.getBoundingClientRect();
-  const yearLabelsRect=document.getElementById('yearLabels').getBoundingClientRect();
-  const labelY=Math.max(0,Math.min(240,(yearLabelsRect.top+yearLabelsRect.height/2-yearSvgRect.top)*240/yearSvgRect.height));
+  const yearLabels=document.getElementById('yearLabels');
+  const yearLabelsRect=yearLabels.getBoundingClientRect();
   const money=n=>'
+    const p=chartPointsYear[index+1];
+    const guideEnd=Math.max(p.y, labelY);
+    return '<line x1="'+p.x+'" y1="'+(p.y+4)+'" x2="'+p.x+'" y2="'+guideEnd+'" stroke="rgba(214,255,34,.34)" stroke-width="1.25" stroke-dasharray="3 4"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3.5"/>';
+  }).join('');
   document.getElementById('previousMonth').setAttribute('aria-label','Предыдущий год');
   document.getElementById('nextMonth').setAttribute('aria-label','Следующий год');
   document.getElementById('previousMonth').disabled=viewYear<=2026;
@@ -3315,21 +3316,21 @@ dashboardStage.addEventListener('click',event=>{
 </body>
 </html>
 +Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
-  document.querySelectorAll('#yearLabels span').forEach((label,index)=>{
+  Array.from(yearLabels.children).forEach((label,index)=>{
     const month=data.months[index];
     const balance=month.balance===null?'—':money(month.balance);
-    const deposits=month.daysIncluded===0?'—':money(month.deposits);
-    const withdrawals=month.daysIncluded===0?'—':money(month.withdrawals);
+    const withdrawn=month.daysIncluded===0?'—':money(month.withdrawals);
+    const deposited=month.daysIncluded===0?'—':money(month.deposits);
     label.innerHTML='<span class="year-month-name">'+monthNames[index]+'</span>'+
-      '<span class="year-month-metric">Б '+balance+'</span>'+
-      '<span class="year-month-metric">В '+withdrawals+'</span>'+
-      '<span class="year-month-metric">П '+deposits+'</span>';
-    label.title=monthNames[index]+': баланс '+balance+', выведено '+withdrawals+', пополнено '+deposits;
+      '<span class="year-month-metric balance">Б '+balance+'</span>'+
+      '<span class="year-month-metric withdrawal">В '+withdrawn+'</span>'+
+      '<span class="year-month-metric deposit">П '+deposited+'</span>';
+    label.title=monthNames[index]+': баланс '+balance+', выведено '+withdrawn+', пополнено '+deposited;
   });
-  const labelTop=Math.max(0,Math.min(240,(yearLabelsRect.top-yearSvgRect.top)*240/yearSvgRect.height));
+  const labelY=Math.max(0,Math.min(240,(yearLabelsRect.top-yearSvgRect.top)*240/yearSvgRect.height));
   document.getElementById('yearAxis').innerHTML=monthNames.map((name,index)=>{
     const p=chartPointsYear[index+1];
-    const guideEnd=Math.max(p.y, labelTop);
+    const guideEnd=Math.max(p.y, labelY);
     return '<line x1="'+p.x+'" y1="'+(p.y+4)+'" x2="'+p.x+'" y2="'+guideEnd+'" stroke="rgba(214,255,34,.34)" stroke-width="1.25" stroke-dasharray="3 4"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3.5"/>';
   }).join('');
   document.getElementById('previousMonth').setAttribute('aria-label','Предыдущий год');
