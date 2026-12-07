@@ -1610,6 +1610,87 @@ body{color:#f6f5ff!important}
   }
 }
 </style>
+<style>
+/* FINAL calendar layout: operation badges flow beneath each day's total, not in an overlay. */
+@media(max-width:600px){
+  .days-window{
+    height:15.8%!important;
+    overflow-x:auto!important;
+    overflow-y:visible!important;
+  }
+  .days-window .days .day{
+    height:100%!important;
+    overflow:visible!important;
+  }
+  .days-window .days .day > .transactions,
+  .days-window .days .day > .transactions:has(.withdrawal),
+  .days-window .days .day > .transactions:has(.deposit){
+    position:static!important;
+    inset:auto!important;
+    order:4!important;
+    transform:none!important;
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:3px!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:4px 0 0!important;
+    padding:0 1px!important;
+    overflow:visible!important;
+    background:transparent!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    white-space:normal!important;
+    line-height:1!important;
+    z-index:5!important;
+  }
+  .days-window .days .day > .transactions .calendar-transaction{
+    display:block!important;
+    flex:0 1 auto!important;
+    width:max-content!important;
+    max-width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+    padding:2px 4px!important;
+    margin:0!important;
+    border:1px solid transparent!important;
+    border-radius:6px!important;
+    font-size:clamp(6px,1.55vw,9px)!important;
+    font-weight:700!important;
+    line-height:10px!important;
+    letter-spacing:0!important;
+    text-shadow:none!important;
+    box-shadow:none!important;
+  }
+  .days-window .days .day > .transactions .calendar-transaction.withdrawal{
+    color:#e7b0ff!important;
+    background:rgba(143,75,184,.22)!important;
+    border-color:rgba(207,151,255,.32)!important;
+  }
+  .days-window .days .day > .transactions .calendar-transaction.deposit{
+    color:#68efbd!important;
+    background:rgba(22,143,105,.2)!important;
+    border-color:rgba(104,239,189,.28)!important;
+  }
+  .days-window .days .day > .transactions .calendar-transaction.bonus{
+    color:#e0ff76!important;
+    background:rgba(155,174,32,.17)!important;
+    border-color:rgba(215,255,53,.28)!important;
+  }
+  .days-window .days .day.selected > .transactions .calendar-transaction{
+    filter:brightness(1.08)!important;
+  }
+}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Финансовая история хранится в облаке. Войдите в существующий аккаунт, чтобы восстановить её после очистки данных браузера.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти по паролю</button><button id="cloudMagicLink" class="secondary" type="button">Получить ссылку для входа на почту</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
