@@ -2967,9 +2967,14 @@ function renderAnnualView(){
   forecast.style.left='50%';forecast.style.top='27%';forecast.style.transform='translateX(-50%)';
   renderAnnualStats(data);
   const monthNames=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+  const yearSvg=document.querySelector('.chart svg');
+  const yearSvgRect=yearSvg.getBoundingClientRect();
+  const yearLabelsRect=document.getElementById('yearLabels').getBoundingClientRect();
+  const labelY=Math.max(0,Math.min(240,(yearLabelsRect.top+yearLabelsRect.height/2-yearSvgRect.top)*240/yearSvgRect.height));
   document.getElementById('yearAxis').innerHTML=monthNames.map((name,index)=>{
     const p=chartPointsYear[index+1];
-    return '<circle cx="'+p.x+'" cy="'+p.y+'" r="3.5"/>';
+    const guideEnd=Math.max(p.y, labelY);
+    return '<line x1="'+p.x+'" y1="'+(p.y+4)+'" x2="'+p.x+'" y2="'+guideEnd+'" stroke="rgba(214,255,34,.34)" stroke-width="1.25" stroke-dasharray="3 4"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3.5"/>';
   }).join('');
   document.getElementById('previousMonth').setAttribute('aria-label','Предыдущий год');
   document.getElementById('nextMonth').setAttribute('aria-label','Следующий год');
