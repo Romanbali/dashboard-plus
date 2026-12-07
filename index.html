@@ -1508,7 +1508,7 @@ body{color:#f6f5ff!important}
 </style>
 
 </head>
-<body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
+<body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Финансовая история хранится в облаке. Войдите в существующий аккаунт, чтобы восстановить её после очистки данных браузера.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти по паролю</button><button id="cloudMagicLink" class="secondary" type="button">Получить ссылку для входа на почту</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
   <div class="month-navigation" aria-label="Period navigation">
     <button class="month-arrow" id="previousMonth" type="button" aria-label="Previous month">‹</button>
@@ -2913,14 +2913,14 @@ dashboardStage.addEventListener('click',event=>{
   const {data,error}=await client.auth.signInWithPassword({email:usernameEmail(username),password});
   if(error){setStatus('Не удалось войти: '+error.message);return;} await activateSession(data.session);
  });
- document.getElementById('cloudSignup').addEventListener('click',async()=>{
-  const username=document.getElementById('cloudUsername').value.trim(),password=document.getElementById('cloudPassword').value;
-  if(!/^[a-z0-9._-]{3,32}$/i.test(username)||password.length<6){setStatus('Логин: 3–32 символа (латиница, цифры, точка, _ или -). Пароль — не менее 6 символов.');return;}
-  setStatus('Создаём аккаунт…');
-  const {data,error}=await client.auth.signUp({email:usernameEmail(username),password,options:{data:{username:username.toLowerCase()}}});
-  if(error){setStatus('Не удалось создать аккаунт: '+error.message);return;}
-  if(data.session)await activateSession(data.session);
-  else setStatus('Аккаунт создан. Откройте письмо от Supabase на ubudroman@gmail.com и нажмите ссылку подтверждения, затем войдите с логином и паролем.');
+ document.getElementById('cloudMagicLink').addEventListener('click',async()=>{
+  setStatus('Отправляем ссылку для входа…');
+  const {error}=await client.auth.signInWithOtp({
+   email:ACCOUNT_EMAIL,
+   options:{shouldCreateUser:false}
+  });
+  if(error){setStatus('Не удалось отправить ссылку: '+error.message);return;}
+  setStatus('Ссылка для входа отправлена на почту, привязанную к аккаунту. Откройте письмо и перейдите по ссылке — история загрузится из облака.');
  });
  const originalSave=saveMonthData;
  saveMonthData=function(){const ok=originalSave();if(ok)pushMonth();return ok;};
