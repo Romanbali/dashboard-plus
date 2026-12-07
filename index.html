@@ -2413,6 +2413,13 @@ const dayGap=parseFloat(dayStyle.columnGap||dayStyle.gap)||0;
 const dayStride=firstDay.getBoundingClientRect().width+dayGap;
 // Keep today's card in the same near-right position as the original design.
 function scrollCalendarToToday(smooth=true){
+  // Apply visual ordering only after loadMonthData has calculated today's index.
+  // Keep DOM order chronological so all date/data handlers retain their original indices.
+  [...days.children].forEach((day,index)=>{
+    const visualOrder=todayIndex>0&&index===todayIndex?todayIndex-1:
+      todayIndex>0&&index===todayIndex-1?todayIndex:index;
+    day.style.setProperty('order',String(visualOrder),'important');
+  });
   const stride=days.children[0].getBoundingClientRect().width+
     (parseFloat(getComputedStyle(days).columnGap||getComputedStyle(days).gap)||0);
   const target=Math.max(0,todayIndex-6)*stride;
