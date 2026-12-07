@@ -1444,6 +1444,17 @@ body{color:#f6f5ff!important}
   }
 }
 
+
+/* Keep the selected date badge within its own calendar column, including the last column. */
+.days-window .day.selected .date{
+  box-sizing:border-box!important;
+  width:min(clamp(42px,12vw,66px),calc(100% - 8px))!important;
+  max-width:calc(100% - 8px)!important;
+  flex-basis:min(clamp(42px,12vw,66px),calc(100% - 8px))!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
