@@ -1235,14 +1235,14 @@ body{color:#f6f5ff!important}
   .day{flex:0 0 12vw!important;width:12vw!important;min-width:12vw!important;max-width:12vw!important}
 }
 
-/* Negative daily totals use violet (not the withdrawal/deposit transaction colors). */
+/* Negative daily totals are red; transaction withdrawal labels keep their separate violet accent. */
 .days .day .amount.negative,
 .days .day.selected .amount.negative,
 .days .day.dim .amount.negative,
 .days .day > .amount.negative{
-  color:#c084fc!important;
-  -webkit-text-fill-color:#c084fc!important;
-  text-shadow:0 0 8px rgba(168,85,247,.38),0 0 15px rgba(168,85,247,.18)!important;
+  color:#ff5b6e!important;
+  -webkit-text-fill-color:#ff5b6e!important;
+  text-shadow:0 0 8px rgba(255,65,90,.32),0 0 15px rgba(255,65,90,.16)!important;
 }
 .day .calendar-transaction.withdrawal,
 .day .transactions .withdrawal{
