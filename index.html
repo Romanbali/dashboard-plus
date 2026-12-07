@@ -50,18 +50,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .quick-transaction-dialog .quick-date-control input[type=date]::-webkit-calendar-picker-indicator{width:22px;height:22px;margin-left:6px;opacity:.9;filter:invert(83%) sepia(100%) saturate(1000%) hue-rotate(18deg)}
 .quick-date-hint{display:none}
 .quick-transaction-dialog #quickTransactionError{min-height:18px;margin:10px 0;color:#ffad8c;font-size:13px}
-.quick-bonus-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:14px;border:1px solid rgba(202,255,0,.55);border-radius:13px;background:rgba(202,255,0,.07);color:#d8ff48;font:inherit;font-weight:650;cursor:pointer}
-.quick-bonus-panel{display:none;margin-top:12px;padding:14px;border:1px solid rgba(202,255,0,.2);border-radius:15px;background:linear-gradient(145deg,rgba(202,255,0,.07),rgba(255,255,255,.025))}
-.quick-bonus-panel.open{display:block}
-.quick-bonus-caption{margin:0 0 10px;color:rgba(235,235,245,.68);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
-.quick-bonus-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.quick-bonus-option{min-height:38px;padding:0 3px;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:rgba(255,255,255,.045);color:#e8e8ef;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
-.quick-bonus-option.active{border-color:#caff00;background:rgba(202,255,0,.16);color:#d9ff3c;box-shadow:0 0 14px rgba(202,255,0,.1)}
-.quick-bonus-summary,.quick-bonus-credit{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:13px}
-.quick-bonus-summary{padding-top:11px;border-top:1px solid rgba(255,255,255,.09);color:rgba(235,235,245,.7)}
-.quick-bonus-summary strong,.quick-bonus-credit strong{color:#d7ff35;font-size:16px;font-variant-numeric:tabular-nums}
-.quick-bonus-credit{padding:10px 12px;border-radius:11px;background:rgba(202,255,0,.09);color:#efffb7}
-.quick-transaction-dialog .quick-bonus-toggle[hidden],.quick-bonus-panel[hidden]{display:none!important}
 .quick-transaction-actions{display:flex;gap:10px}
 .quick-transaction-actions button{flex:1;min-height:48px;border:1px solid #caff00;border-radius:14px;background:transparent;color:#fff;font:inherit}
 .quick-transaction-actions #quickTransactionSave{background:#caff00;color:#111;border-color:#caff00;font-weight:700}
@@ -150,45 +138,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .month-arrow{pointer-events:auto;position:absolute;top:50%;transform:translateY(-50%);width:clamp(34px,8vw,58px);height:clamp(34px,8vw,58px);border:1px solid rgba(205,229,255,.18);border-radius:50%;background:rgba(180,211,255,.09);color:rgba(239,248,255,.8);font:300 clamp(25px,6vw,42px)/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
 .month-arrow:active{background:rgba(44,211,255,.2);border-color:rgba(60,224,255,.6);transform:translateY(-50%) scale(.94)}
 .month-arrow:disabled{opacity:.22;cursor:default;pointer-events:none;box-shadow:none}
-.period-switch{position:absolute;z-index:5;top:6.45%;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:3px;border:1px solid rgba(205,229,255,.16);border-radius:999px;background:rgba(2,28,83,.34);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-.period-option{min-width:76px;height:30px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:rgba(235,245,255,.72);font:500 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
-.period-option.active{background:rgba(119,205,255,.25);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-.stage.year-view .days-window,.stage.year-view .edit-selection-button{display:none!important}
-.stage.year-view .chart{top:15.5%;height:22%}
-.stage.year-view .wallet-dock{top:43%!important;bottom:auto!important}
-.stage.year-view .pill{display:none!important}
-.stage.year-view .forecast-value{top:38%!important}
-@media(max-width:600px){.period-switch{top:7.2%}.period-option{min-width:68px;height:28px;font-size:12px}}
-.stage.year-view .month-navigation{z-index:6;top:2%!important;height:5%!important;display:flex!important;visibility:visible!important;opacity:1!important}
-.stage.year-view .month-navigation .month{display:block!important;visibility:visible!important;opacity:1!important;color:#f4f2ff!important;position:relative;z-index:1}
-.stage.year-view .period-switch{z-index:7!important;top:9.5%!important}
-.stage.year-view .chart{z-index:1}
-.stage.year-view #yearLabels{z-index:2}
-/* Dedicated annual layout: keep title, period switch, chart and summary in separate rows. */
-.stage.year-view .month-navigation{top:2%;height:5%}
-.stage.year-view .month-navigation .month{font-size:clamp(25px,6vw,54px);line-height:1.15}
-.stage.year-view .period-switch{top:9.2%}
-.stage.year-view .chart{top:17%;height:25%}
-.stage.year-view .wallet-dock{top:60%!important;bottom:auto!important}
-.stage.year-view .forecast-value{top:44%!important;font-size:clamp(12px,3vw,24px)}
-.stage.year-view .transaction-stats-heading>span:first-child{font-size:9px}
-.stage.year-view .transaction-stats{padding-top:14px}
-#yearAxis{display:none}
-.stage.year-view #yearAxis{display:block}
-#yearLabels{display:none}
-.stage.year-view #yearLabels{position:absolute;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));left:2.7%;width:94.6%;top:42.5%;height:20px;align-items:center;text-align:center;color:rgba(231,239,255,.7);font-size:clamp(8px,2vw,13px);letter-spacing:-.03em;pointer-events:none}
-#yearAxis text{fill:rgba(231,239,255,.62);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-anchor:middle}
-#yearAxis line{stroke:rgba(210,230,255,.12);stroke-width:1}
-#yearAxis circle{fill:#d6ff22;stroke:rgba(214,255,34,.28);stroke-width:4}
-@media(max-width:600px){
- .stage.year-view .month-navigation{top:2.4%;height:5%}
- .stage.year-view .period-switch{top:9.5%}
- .stage.year-view .chart{top:18%;height:24%}
- .stage.year-view .wallet-dock{top:60%!important}
- .stage.year-view .forecast-value{top:44%!important}
- .stage.year-view #yearLabels{top:41.5%;font-size:9px}
-}
-
 #previousMonth{left:4%}#nextMonth{right:4%}
 @media(min-width:700px){#previousMonth{left:12%}#nextMonth{right:12%}}
 
@@ -210,27 +159,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .deposit-dialog.topup-mode .transaction-date-field{display:block}
 .deposit-dialog.topup-mode>label[for="depositInput"],.deposit-dialog.topup-mode>#depositInput,.deposit-dialog.topup-mode .selection-editor{display:none!important}
 
-.transaction-point .transaction-stem{stroke-width:1.2;stroke-linecap:round;opacity:.58}
+.transaction-point .transaction-stem{stroke-width:2;stroke-linecap:round;opacity:.9}
 .transaction-point.deposit .transaction-stem{stroke:#19e6d1}
 .transaction-point.withdrawal .transaction-stem{stroke:#ff9b70}
-.transaction-point .transaction-halo{stroke:none;opacity:.34;filter:blur(4px)}
-.transaction-point .transaction-core{stroke:rgba(255,255,255,.96);stroke-width:1.6}
+.transaction-point .transaction-halo{stroke:none;opacity:.42;filter:blur(6px)}
+.transaction-point .transaction-core{stroke:rgba(255,255,255,.96);stroke-width:2.2}
 .transaction-point.deposit .transaction-halo,.transaction-point.deposit .transaction-core{fill:#08d8d0}
 .transaction-point.withdrawal .transaction-halo,.transaction-point.withdrawal .transaction-core{fill:#f07850}
-.transaction-point.mixed .transaction-stem{stroke:url(#transactionMixedStem)}
-.transaction-point .transaction-halo-half{stroke:none;opacity:.34;filter:blur(4px)}
-.transaction-point .transaction-core-half{stroke:none}
-.transaction-point .withdrawal-half{fill:#f07850}
-.transaction-point .deposit-half{fill:#08d8d0}
-.transaction-point .transaction-outline{fill:none;stroke:rgba(255,255,255,.96);stroke-width:1.4}
-.transaction-point .transaction-amount.deposit{fill:#18e4d5}
-.transaction-point .transaction-amount.withdrawal{fill:#ffad8a}
 .transaction-point .transaction-amount{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y}
-.transaction-point .transaction-label-hit{pointer-events:all;cursor:pointer;touch-action:pan-y;-webkit-touch-callout:none}.transaction-point .transaction-hitarea{fill:transparent;stroke:none;pointer-events:all}
-.transaction-point .transaction-amount{font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(7,12,21,.82);stroke-width:3px;stroke-linejoin:round}
+.transaction-point .transaction-amount{font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(7,12,21,.72);stroke-width:4px;stroke-linejoin:round}
 .transaction-point.deposit .transaction-amount{fill:#18e4d5}
 .transaction-point.withdrawal .transaction-amount{fill:#ffad8a}
-.transaction-point .transaction-bonus-label{fill:#caff00;font-size:12px;letter-spacing:.01em}
 /* New background: midnight graphite with restrained indigo and blue light */
 html,body{background:#080d18 !important}
 body{background:radial-gradient(ellipse at 50% 0%,#18243a 0%,#0b1220 58%,#070c15 100%) !important}
@@ -290,12 +229,12 @@ body{background:radial-gradient(ellipse at 50% 0%,#18243a 0%,#0b1220 58%,#070c15
 .day.dim .calendar-transaction{opacity:.8!important}
 
 /* Larger calendar cards with clear spacing for all labels */
-.day{padding-bottom:30px!important;overflow:visible!important}
+.day{padding-bottom:30px!important}
 .day.selected{padding-bottom:30px!important}
 .day .weekday{flex-basis:17px!important;font-size:clamp(12px,2.3vw,17px)!important;line-height:17px!important}
 .day .date{flex-basis:34px!important;font-size:clamp(23px,4vw,31px)!important;line-height:34px!important}
 .day .amount{bottom:14px!important;height:12px!important;font-size:clamp(10px,1.7vw,13px)!important;line-height:12px!important}
-.day .transactions{bottom:-2px!important;height:11px!important;min-height:11px!important;font-size:clamp(7px,1.3vw,10px)!important;line-height:11px!important}
+.day .transactions{bottom:1px!important;height:11px!important;min-height:11px!important;font-size:clamp(7px,1.3vw,10px)!important;line-height:11px!important}
 
 /* Slightly larger calendar cards for readable date, daily amount and cash-flow */
 .days-window{height:13.2%!important}
@@ -1045,7 +984,8 @@ body{color:#f6f5ff!important}
   order:1!important;height:19px!important;min-height:19px!important;
   margin:0 0 5px!important;padding:0!important;
   font-size:clamp(11px,2.65vw,17px)!important;line-height:19px!important;
-}.day > .date{
+}
+.day > .date{
   order:2!important;height:38px!important;min-height:38px!important;
   margin:0 0 4px!important;padding:0!important;
   display:flex!important;align-items:center!important;justify-content:center!important;
@@ -1147,7 +1087,7 @@ body{color:#f6f5ff!important}
 .day.selected > .amount{color:#eaff9c!important}
 .day > .transactions{
   position:absolute!important;left:0!important;right:0!important;
-  top:85px!important;bottom:auto!important;height:12px!important;
+  top:80px!important;bottom:auto!important;height:12px!important;
   width:100%!important;display:flex!important;
   align-items:center!important;justify-content:center!important;
   overflow:visible!important;z-index:4!important;
@@ -1170,7 +1110,7 @@ body{color:#f6f5ff!important}
  .day > .date{font-size:clamp(19px,4.8vw,25px)!important;flex-basis:38px!important;height:38px!important;min-height:38px!important}
  .day.selected > .date{width:clamp(46px,10vw,54px)!important;min-width:clamp(46px,10vw,54px)!important}
  .day > .amount{font-size:11px!important}
- .day > .transactions{top:85px!important}
+ .day > .transactions{top:80px!important}
 
 }
 
@@ -1234,33 +1174,6 @@ body{color:#f6f5ff!important}
   .days{width:max-content!important;min-width:100%!important;gap:2px!important}
   .day{flex:0 0 12vw!important;width:12vw!important;min-width:12vw!important;max-width:12vw!important}
 }
-
-/* Daily total (the amount directly inside each calendar day) is red when negative. */
-.day > span.amount.negative,
-.day.selected > span.amount.negative,
-.day.dim > span.amount.negative{
-  color:#ff4d5e!important;
-  -webkit-text-fill-color:#ff4d5e!important;
-  text-shadow:0 0 8px rgba(255,65,90,.38),0 0 15px rgba(255,65,90,.2)!important;
-}
-.day .calendar-transaction.withdrawal,
-.day .transactions .withdrawal{
-  color:#e6a0ff!important;
-  text-shadow:0 0 6px rgba(198,105,255,.28)!important;
-}
-.day .transactions:has(.withdrawal):not(:has(.deposit)),
-.day .transactions:has(.withdrawal){
-  border-color:rgba(190,112,255,.4)!important;
-  background:linear-gradient(110deg,rgba(112,55,150,.3),rgba(66,35,105,.22))!important;
-}
-.transaction-point.withdrawal .transaction-stem{stroke:#d98aff!important}
-.transaction-point.withdrawal .transaction-halo,
-.transaction-point.withdrawal .transaction-core,
-.transaction-point .withdrawal-half{fill:#d98aff!important}
-.transaction-point .transaction-amount.withdrawal,
-.transaction-point.withdrawal .transaction-amount{fill:#e6a0ff!important}
-.transaction-delete-dialog.withdrawal .transaction-delete-value{color:#e6a0ff!important}
-.withdrawal-stat strong{color:#e6a0ff!important}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
@@ -1332,7 +1245,7 @@ body{color:#f6f5ff!important}
 .transaction-stat-label{font-size:clamp(10px,1.8vw,12px);color:rgba(239,240,248,.66);white-space:nowrap}
 .transaction-stat strong{font-size:clamp(14px,2.7vw,19px);font-weight:700;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .transaction-stat small{font-size:clamp(8px,1.5vw,10px);color:rgba(239,240,248,.43);white-space:nowrap}
-.deposit-stat strong{color:#55e6c0}.deposit-bonus-meta{color:#caff00!important;font-weight:650}
+.deposit-stat strong{color:#55e6c0}
 .withdrawal-stat strong{color:#ffad8a}
 .net-stat strong{color:#d8ff55}
 @media(max-width:420px){
@@ -1445,79 +1358,13 @@ body{color:#f6f5ff!important}
  .wallet-dock .action-button .action-svg{flex-basis:34px!important;width:34px!important;height:34px!important;padding:7px!important}
  .wallet-dock .transaction-stats-heading .settings-action{flex-basis:32px!important;width:32px!important;height:32px!important;min-width:32px!important}
 }
-/* Period selector first, month/year heading directly underneath. */
-.period-switch{top:1.5%!important;z-index:7!important}
-.month-navigation{top:6.2%!important;height:5.2%!important;z-index:6!important}
-.month-navigation .month{white-space:nowrap!important}
-@media(max-width:600px){
-  .period-switch{top:1.5%!important}
-  .month-navigation{top:6.2%!important;height:5.2%!important}
-  .month-navigation .month{font-size:clamp(22px,5.4vw,40px)!important}
-}
-@media(max-width:420px){
-  .period-switch{top:1.5%!important}
-  .month-navigation{top:6.2%!important;height:5.2%!important}
-}
-.stage.year-view .period-switch{top:1.5%!important}
-.stage.year-view .month-navigation{top:6.2%!important;height:5.2%!important}
-
-/* Calendar alignment: reserve identical vertical slots for every day,
-   including the selected/today column, so amount labels share one baseline. */
-.days-window .days .day > .weekday,
-.days-window .days .day.selected > .weekday{
-  margin:0 0 7px!important;
-}
-.days-window .days .day > .date,
-.days-window .days .day.selected > .date{
-  box-sizing:border-box!important;
-  display:grid!important;
-  place-items:center!important;
-  flex:0 0 clamp(34px,7.4vw,49px)!important;
-  width:clamp(48px,10vw,68px)!important;
-  height:clamp(34px,7.4vw,49px)!important;
-  min-height:clamp(34px,7.4vw,49px)!important;
-  max-height:clamp(34px,7.4vw,49px)!important;
-  padding:0!important;
-  margin:0 0 4px!important;
-  line-height:1.12!important;
-}
-.days-window .days .day > .amount,
-.days-window .days .day.selected > .amount{
-  display:block!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  height:18px!important;
-  min-height:18px!important;
-  margin:0!important;
-  padding:0!important;
-  transform:none!important;
-  font-size:clamp(10px,2.7vw,16px)!important;
-  font-weight:500!important;
-  line-height:18px!important;
-  vertical-align:baseline!important;
-}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-/* Calendar transaction badges: give the full labels room */
-.days-window{
-  height:11.2%!important;
-}
-@media(max-width:420px){
-  .days-window{height:11.2%!important}
-}
-</style>
-
-</head>
-<body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Финансовая история хранится в облаке. Войдите в существующий аккаунт, чтобы восстановить её после очистки данных браузера.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти по паролю</button><button id="cloudMagicLink" class="secondary" type="button">Получить ссылку для входа на почту</button><div id="authStatus" role="status"></div></section></div>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
-  <div class="month-navigation" aria-label="Period navigation">
+  <div class="month-navigation" aria-label="Month navigation">
     <button class="month-arrow" id="previousMonth" type="button" aria-label="Previous month">‹</button>
     <h1 class="month" id="monthTitle"></h1>
     <button class="month-arrow" id="nextMonth" type="button" aria-label="Next month">›</button>
-  </div>
-  <div class="period-switch" role="group" aria-label="Период графика">
-    <button type="button" id="monthViewButton" class="period-option active" aria-pressed="true">Месяц</button>
-    <button type="button" id="yearViewButton" class="period-option" aria-pressed="false">Год</button>
   </div>
 
   <div class="chart">
@@ -1532,10 +1379,9 @@ body{color:#f6f5ff!important}
       
       <circle class="marker-halo" cx="580" cy="30" r="19"/>
       <circle class="marker" cx="580" cy="30" r="8.5"/>
-      <g id="negativePoints" aria-hidden="true"></g><g id="transactionPoints" aria-hidden="true"></g><g id="yearAxis" aria-hidden="true"></g><circle class="forecast-marker" id="forecastMarker" cx="940" cy="87" r="5"/>
+      <g id="negativePoints" aria-hidden="true"></g><g id="transactionPoints" aria-hidden="true"></g><circle class="forecast-marker" id="forecastMarker" cx="940" cy="87" r="5"/>
     </svg>
   </div>
-  <div id="yearLabels" aria-hidden="true"><span>Янв</span><span>Фев</span><span>Мар</span><span>Апр</span><span>Май</span><span>Июн</span><span>Июл</span><span>Авг</span><span>Сен</span><span>Окт</span><span>Ноя</span><span>Дек</span></div>
   <button class="pill" id="value" type="button" aria-label="Edit starting deposit" title="Edit starting deposit">$123</button>
   <div class="forecast-value" id="forecastValue" aria-label="Projected month-end balance">≈ $0</div>
   <div class="days-window" id="daysWindow" aria-label="Scroll dates horizontally">
@@ -1551,7 +1397,7 @@ body{color:#f6f5ff!important}
   <section class="transaction-stats" id="transactionStats" aria-label="Статистика операций">
     <div class="transaction-stats-heading"><span>СТАТИСТИКА ЗА МЕСЯЦ</span><span class="transaction-stats-period" id="transactionStatsPeriod"></span>    <button type="button" id="settingsAction" class="settings-action" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h5m4 0h7M4 17h2m4 0h10M4 12h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="8" cy="17" r="2"/><circle cx="15" cy="12" r="2"/></svg></button></div>
     <div class="transaction-stats-grid">
-      <div class="transaction-stat deposit-stat"><span class="transaction-stat-label">Пополнения</span><strong id="statsDeposits">$0</strong><small class="deposit-bonus-meta" id="statsDepositBonus">Бонусы +$0</small><small id="statsDepositsCount">0 операций</small></div>
+      <div class="transaction-stat deposit-stat"><span class="transaction-stat-label">Пополнения</span><strong id="statsDeposits">$0</strong><small id="statsDepositsCount">0 операций</small></div>
       <div class="transaction-stat withdrawal-stat"><span class="transaction-stat-label">Выводы</span><strong id="statsWithdrawals">$0</strong><small id="statsWithdrawalsCount">0 операций</small></div>
       <div class="transaction-stat net-stat"><span class="transaction-stat-label">Итого</span><strong id="statsNet">$0</strong><small>Выводы − пополнения</small></div>
     </div>
@@ -1583,19 +1429,6 @@ body{color:#f6f5ff!important}
   </div>
   <label for="quickTransactionAmount">Сумма ($)</label>
   <input id="quickTransactionAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Например, 50">
-  <button type="button" class="quick-bonus-toggle" id="quickBonusToggle" aria-expanded="false">＋ Бонус</button>
-  <div class="quick-bonus-panel" id="quickBonusPanel">
-   <p class="quick-bonus-caption">Размер бонуса</p>
-   <div class="quick-bonus-options" id="quickBonusOptions">
-    <button type="button" class="quick-bonus-option active" data-bonus="100" aria-pressed="true">100%</button>
-    <button type="button" class="quick-bonus-option" data-bonus="90" aria-pressed="false">90%</button>
-    <button type="button" class="quick-bonus-option" data-bonus="80" aria-pressed="false">80%</button>
-    <button type="button" class="quick-bonus-option" data-bonus="70" aria-pressed="false">70%</button>
-    <button type="button" class="quick-bonus-option" data-bonus="60" aria-pressed="false">60%</button>
-   </div>
-   <div class="quick-bonus-summary"><span>Бонус к пополнению</span><strong id="quickBonusAmount">$0</strong></div>
-   <div class="quick-bonus-credit"><span>Итого на баланс</span><strong id="quickBonusTotal">$0</strong></div>
-  </div>
   <p id="quickTransactionError" role="status"></p>
   <div class="quick-transaction-actions">
    <button type="button" id="quickTransactionCancel">Отмена</button>
@@ -1713,41 +1546,11 @@ const quickTransactionBackdrop=document.getElementById('quickTransactionBackdrop
 const quickTransactionAmount=document.getElementById('quickTransactionAmount');
 const quickTransactionDate=document.getElementById('quickTransactionDate');
 let quickTransactionType='deposit';
-const quickBonusToggle=document.getElementById('quickBonusToggle');
-const quickBonusPanel=document.getElementById('quickBonusPanel');
-let quickBonusEnabled=false;
-let quickBonusPercent=100;
-function moneyText(amount){return '$'+Number(amount||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});}
-function updateQuickBonusPreview(){
-  const base=Math.max(0,Number(quickTransactionAmount.value)||0);
-  const bonus=quickBonusEnabled?Math.round(base*quickBonusPercent)/100:0;
-  document.getElementById('quickBonusAmount').textContent=moneyText(bonus);
-  document.getElementById('quickBonusTotal').textContent=moneyText(base+bonus);
-}
-function setQuickBonusEnabled(enabled){
-  quickBonusEnabled=Boolean(enabled);
-  quickBonusToggle.setAttribute('aria-expanded',String(quickBonusEnabled));
-  quickBonusToggle.classList.toggle('active',quickBonusEnabled);
-  quickBonusToggle.textContent=quickBonusEnabled?'✓ Бонус включён':'＋ Бонус';
-  quickBonusPanel.classList.toggle('open',quickBonusEnabled);
-  updateQuickBonusPreview();
-}
-
 function openQuickTransaction(type){
   quickTransactionType=type;
   document.getElementById('quickTransactionTitle').textContent=type==='deposit'?'Пополнить баланс':'Вывести средства';
   quickTransactionAmount.value='';
   document.getElementById('quickTransactionError').textContent='';
-  quickBonusPercent=100;
-  document.querySelectorAll('.quick-bonus-option').forEach(button=>{
-    const active=Number(button.dataset.bonus)===100;
-    button.classList.toggle('active',active);
-    button.setAttribute('aria-pressed',String(active));
-  });
-  setQuickBonusEnabled(false);
-  updateQuickBonusPreview();
-  quickBonusToggle.hidden=type!=='deposit';
-  quickBonusPanel.hidden=type!=='deposit';
   const day=String(selectedDay+1).padStart(2,'0');
   const month=String(viewMonth+1).padStart(2,'0');
   quickTransactionDate.value=viewYear+'-'+month+'-'+day;
@@ -1760,23 +1563,6 @@ function closeQuickTransaction(){
   quickTransactionBackdrop.classList.remove('open');
   quickTransactionBackdrop.setAttribute('aria-hidden','true');
 }
-quickBonusToggle.addEventListener('click',()=>{
-  if(quickTransactionType!=='deposit')return;
-  setQuickBonusEnabled(!quickBonusEnabled);
-});
-document.getElementById('quickBonusOptions').addEventListener('click',event=>{
-  const option=event.target.closest('[data-bonus]');
-  if(!option)return;
-  quickBonusPercent=Number(option.dataset.bonus);
-  document.querySelectorAll('.quick-bonus-option').forEach(button=>{
-    const active=button===option;
-    button.classList.toggle('active',active);
-    button.setAttribute('aria-pressed',String(active));
-  });
-  updateQuickBonusPreview();
-});
-quickTransactionAmount.addEventListener('input',updateQuickBonusPreview);
-
 document.getElementById('topUpAction').addEventListener('click',()=>openQuickTransaction('deposit'));
 document.getElementById('withdrawAction').addEventListener('click',()=>openQuickTransaction('withdrawal'));
 document.getElementById('quickTransactionCancel').addEventListener('click',closeQuickTransaction);
@@ -1791,8 +1577,7 @@ document.getElementById('quickTransactionSave').addEventListener('click',()=>{
   if(dateParts.length!==3||dateParts[0]!==viewYear||dateParts[1]!==viewMonth+1){error.textContent='Выбери дату текущего месяца.';return;}
   const day=dateParts[2]-1;
   if(day<0||day>=amounts.length){error.textContent='Некорректная дата.';return;}
-  const bonusAmount=quickTransactionType==='deposit'&&quickBonusEnabled?Math.round(amount*quickBonusPercent)/100:0;
-  monthTransactions.push({day,type:quickTransactionType,amount,bonusAmount,bonusPercent:bonusAmount?quickBonusPercent:0});
+  monthTransactions.push({day,type:quickTransactionType,amount});
   saveMonthTransactions();
   closeQuickTransaction();
   choose(day);
@@ -1849,7 +1634,6 @@ document.getElementById('saveDeposit').addEventListener('click',()=>{
   try{
     saveMonthData();
     localStorage.setItem(monthKey()+'-openingOverride',String(startingDeposit));
-    localStorage.setItem(monthKey()+'-openingOverride-manual','1');
     localStorage.setItem('dashboardPlusStartingDeposit',String(startingDeposit));
     localStorage.removeItem('dashboardPlusBalanceOverrides');
   }catch(error){}
@@ -1907,27 +1691,22 @@ function loadMonthData(){
   }
 }
 let monthTransactions=[];
-let isYearView=false;
 function loadMonthTransactions(){
   try{const raw=JSON.parse(localStorage.getItem(monthKey()+'-transactions')||'[]');monthTransactions=Array.isArray(raw)?raw.filter(t=>t&&Number.isInteger(t.day)&&t.day>=0&&t.day<amounts.length&&(t.type==='deposit'||t.type==='withdrawal')&&Number.isFinite(t.amount)&&t.amount>0):[];}catch(error){monthTransactions=[];}
 }
 function saveMonthTransactions(){try{localStorage.setItem(monthKey()+'-transactions',JSON.stringify(monthTransactions));}catch(error){}}
 
 function renderTransactionStats(){
-  if(isYearView){renderAnnualView();return;}
   const deposits=monthTransactions.filter(t=>t.type==='deposit');
   const withdrawals=monthTransactions.filter(t=>t.type==='withdrawal');
   const depositTotal=deposits.reduce((sum,t)=>sum+Number(t.amount||0),0);
-  const depositBonusTotal=deposits.reduce((sum,t)=>sum+Number(t.bonusAmount||0),0);
   const withdrawalTotal=withdrawals.reduce((sum,t)=>sum+Number(t.amount||0),0);
   const format=value=>String.fromCharCode(36)+value.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
   const operations=count=>count+' '+(count===1?'операция':count>=2&&count<=4?'операции':'операций');
   document.getElementById('transactionStatsPeriod').textContent=monthLabel();
   document.getElementById('statsDeposits').textContent=format(depositTotal);
-  document.getElementById('statsDepositBonus').textContent='Бонусы +'+format(depositBonusTotal);
   document.getElementById('statsWithdrawals').textContent=format(withdrawalTotal);
-  document.getElementById('statsNet').textContent=(withdrawalTotal===depositTotal?format(0):(withdrawalTotal>depositTotal?'+':'−')+format(Math.abs(withdrawalTotal-depositTotal)));
-  document.querySelector('.net-stat small').textContent='Выводы − пополнения';
+  document.getElementById('statsNet').textContent=(withdrawalTotal===depositTotal?format(0):'+'+format(Math.abs(withdrawalTotal-depositTotal)));
   document.getElementById('statsDepositsCount').textContent=operations(deposits.length);
   document.getElementById('statsWithdrawalsCount').textContent=operations(withdrawals.length);
 }
@@ -1967,12 +1746,7 @@ function monthOpeningBalance(year,month){
   const key=monthKey(year,month)+'-openingOverride';
   try{
     const override=localStorage.getItem(key);
-    const firstMonthKey=new Date(2026,9,1);
-    const isFirstMonth=new Date(year,month,1).getTime()===firstMonthKey.getTime();
-    const isManual=localStorage.getItem(key+'-manual')==='1';
-    // The later month's opening is inherited from the previous close unless
-    // the user explicitly corrected that month's opening in the balance editor.
-    if(override!==null&&Number.isFinite(Number(override))&&(isFirstMonth||isManual)) return Number(override);
+    if(override!==null&&Number.isFinite(Number(override))) return Number(override);
   }catch(error){}
   const firstMonth=new Date(2026,9,1);
   const currentMonth=new Date(year,month,1);
@@ -1995,15 +1769,7 @@ function monthOpeningBalance(year,month){
     const raw=JSON.parse(localStorage.getItem(monthKey(previousMonth.getFullYear(),previousMonth.getMonth())+'-transactions')||'[]');
     if(Array.isArray(raw))previousTransactions=raw;
   }catch(error){}
-  // Carry the previous month's closing balance forward as-is. Deposits include
-  // their credited bonus; withdrawals reduce the balance. Daily amounts are
-  // summed across the month so the next month continues the same running ledger.
-  const transactionNet=previousTransactions.reduce((sum,t)=>{
-    if(!t||!Number.isFinite(t.amount)||t.amount<=0)return sum;
-    if(t.type==='deposit')return sum+t.amount+Math.max(0,Number(t.bonusAmount)||0);
-    if(t.type==='withdrawal')return sum-t.amount;
-    return sum;
-  },0);
+  const transactionNet=previousTransactions.reduce((sum,t)=>sum+(t&&Number.isFinite(t.amount)&&t.amount>0?(t.type==='deposit'?t.amount:t.type==='withdrawal'?-t.amount:0):0),0);
   return Math.round((previousOpening+previousAmounts.reduce((sum,amount)=>sum+amount,0)+transactionNet)*100)/100;
 }
 loadMonthData();
@@ -2021,8 +1787,8 @@ function transactionSummaryMarkup(day){
   const withdrawals=monthTransactions.filter(t=>t.day===day&&t.type==='withdrawal').reduce((sum,t)=>sum+t.amount,0);
   const fmt=value=>Number(value).toLocaleString('en-US',{maximumFractionDigits:2});
   if(!deposits&&!withdrawals)return '';
-  return (withdrawals?'<span class="calendar-transaction withdrawal">-'+String.fromCharCode(36)+fmt(withdrawals)+'</span>':'')+
-    (deposits?'<span class="calendar-transaction deposit">+'+String.fromCharCode(36)+fmt(deposits)+'</span>':'');
+  return (deposits?'<span class="calendar-transaction deposit">+'+String.fromCharCode(36)+fmt(deposits)+'</span>':'')+
+    (withdrawals?'<span class="calendar-transaction withdrawal">-'+String.fromCharCode(36)+fmt(withdrawals)+'</span>':'');
 }
 function buildMonthDays(){
   const weekdays=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat('en-US',{weekday:'short'}).format(new Date(viewYear,viewMonth,i+1)));
@@ -2114,12 +1880,11 @@ try{
   }
 }catch(error){}
 
-function transactionCredit(t){return Number(t.amount||0)+(t.type==='deposit'?Number(t.bonusAmount||0):0);}
 function transactionNetForDay(day){
-  return monthTransactions.reduce((sum,t)=>sum+(t.day===day?(t.type==='deposit'?transactionCredit(t):-t.amount):0),0);
+  return monthTransactions.reduce((sum,t)=>sum+(t.day===day?(t.type==='deposit'?t.amount:-t.amount):0),0);
 }
 function transactionNetThroughDay(day){
-  return monthTransactions.reduce((sum,t)=>sum+(t.day<=day?(t.type==='deposit'?transactionCredit(t):-t.amount):0),0);
+  return monthTransactions.reduce((sum,t)=>sum+(t.day<=day?(t.type==='deposit'?t.amount:-t.amount):0),0);
 }
 function chartPoints(){
   const balances=[startingDeposit];
@@ -2155,7 +1920,8 @@ function curvePath(points,from,to){
     const c2x=p2.x-dx/3;
     const c1y=p1.y+(p2.y-p0.y)*tension;
     const c2y=p2.y-(p3.y-p1.y)*tension;
-    d+=' C '+c1x+' '+c1y+' '+c2x+' '+c2y+' '+p2.x+' '+p2.y;  }
+    d+=' C '+c1x+' '+c1y+' '+c2x+' '+c2y+' '+p2.x+' '+p2.y;
+  }
   return d;
 }
 
@@ -2264,22 +2030,25 @@ function showTransactionDeleteDialog(transaction,shownAmount,kind){
     cancel.focus({preventScroll:true});
   });
 }
-// Long-press any transaction label to delete that exact operation.
+// Long-press a transaction amount to remove that exact operation.
 const transactionHoldLayer=document.getElementById('transactionPoints');
 let transactionHoldTimer=null;
-let transactionHoldIndex=null;
+let transactionHoldGroup=null;
 transactionHoldLayer.addEventListener('pointerdown',event=>{
-  const hit=event.target.closest('[data-transaction-index]');
-  if(!hit)return;
-  if(event.pointerType==='mouse'&&event.button!==0)return;
+  const amountText=event.target.closest('.transaction-amount');
+  if(!amountText)return;
+  const group=amountText.closest('[data-transaction-index]');
+  if(!group)return;
+  transactionHoldGroup=group;
   clearTimeout(transactionHoldTimer);
-  transactionHoldIndex=Number(hit.getAttribute('data-transaction-index'));
   transactionHoldTimer=setTimeout(()=>{
-    const transaction=monthTransactions[transactionHoldIndex];
+    const index=Number(transactionHoldGroup.getAttribute('data-transaction-index'));
+    const transaction=monthTransactions[index];
     if(!transaction)return;
     const kind=transaction.type==='deposit'?'пополнение':'вывод';
     const sign=transaction.type==='deposit'?'+':'−';
     const shownAmount=sign+'$'+Number(transaction.amount).toLocaleString('en-US',{maximumFractionDigits:2});
+    transactionHoldGroup=null;
     showTransactionDeleteDialog(transaction,shownAmount,kind).then(confirmed=>{
       if(!confirmed)return;
       const currentIndex=monthTransactions.indexOf(transaction);
@@ -2288,18 +2057,16 @@ transactionHoldLayer.addEventListener('pointerdown',event=>{
       saveMonthTransactions();
       choose(Math.min(selectedDay,amounts.length-1));
     });
-    transactionHoldIndex=null;
-  },600);
+  },650);
 });
-const cancelTransactionHold=()=>{
-  clearTimeout(transactionHoldTimer);
-  transactionHoldTimer=null;
-  transactionHoldIndex=null;
-};
-document.addEventListener('pointerup',cancelTransactionHold,{passive:true});
-document.addEventListener('pointercancel',cancelTransactionHold,{passive:true});
+['pointerup','pointercancel','pointerleave'].forEach(eventName=>{
+  transactionHoldLayer.addEventListener(eventName,()=>{
+    clearTimeout(transactionHoldTimer);
+    if(eventName!=='pointerup')transactionHoldGroup=null;
+  });
+});
 transactionHoldLayer.addEventListener('contextmenu',event=>{
-  if(event.target.closest('[data-transaction-index]'))event.preventDefault();
+  if(event.target.closest('.transaction-amount'))event.preventDefault();
 });
 function choose(i){
   selectedDay=i;
@@ -2324,42 +2091,18 @@ function choose(i){
       '<circle class="negative-point" cx="'+end.x+'" cy="'+end.y+'" r="2.8"/>';
   }).join('');
   const transactionLayer=document.getElementById('transactionPoints');
-  // Keep today's operations visible. Hide only their marker while today itself is selected.
-  const currentView=isCurrentViewMonth();
-  const visibleTransactions=monthTransactions.filter(t=>
-    !currentView || t.day<=todayIndex
-  );
-  const hideTodayMarker=currentView && selectedDay===todayIndex;
-  const transactionsByDay={};
-  visibleTransactions.forEach(t=>{
-    (transactionsByDay[t.day]||(transactionsByDay[t.day]=[])).push(t);
-  });
-  transactionLayer.innerHTML=Object.keys(transactionsByDay).map(dayKey=>{
-    const dayTransactions=transactionsByDay[dayKey];
-    const day=Number(dayKey);
-    const p=points[day+1];
-    if(!p)return '';
-    const hasDeposit=dayTransactions.some(t=>t.type==='deposit');
-    const hasWithdrawal=dayTransactions.some(t=>t.type==='withdrawal');
-    const mixed=hasDeposit&&hasWithdrawal;
-    const marker=mixed
-      ? '<path class="transaction-halo-half withdrawal-half" d="M0,-11 A11,11 0 0 0 0,11 Z"/><path class="transaction-halo-half deposit-half" d="M0,-11 A11,11 0 0 1 0,11 Z"/><path class="transaction-core-half withdrawal-half" d="M0,-7 A7 7 0 0 0 0 7 Z"/><path class="transaction-core-half deposit-half" d="M0,-7 A7 7 0 0 1 0 7 Z"/><circle class="transaction-outline" r="7"/>'
-      : '<circle class="transaction-halo" r="11"/><circle class="transaction-core" r="7"/>';
-    const showMarker=!(currentView && day===todayIndex && hideTodayMarker);
-    const labels=dayTransactions.map((t,slot)=>{
-      const transactionIndex=monthTransactions.indexOf(t);
-      const baseAmount=Number(t.amount||0);
-      const bonusAmount=t.type==='deposit'?Number(t.bonusAmount||0):0;
-      const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+baseAmount.toLocaleString('en-US',{maximumFractionDigits:2});
-      const labelY=Math.min(228-p.y-(bonusAmount>0?14:0),34+slot*27);
-      const bonusLabel=bonusAmount>0?'<tspan x="0" dy="16" class="transaction-bonus-label">+'+String.fromCharCode(36)+bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
-      return '<g class="transaction-label-hit" data-transaction-index="'+transactionIndex+'">'+
-        '<rect class="transaction-hitarea" x="-62" y="'+(labelY-12)+'" width="124" height="25" rx="7"/>'+
-        '<text x="0" y="'+labelY+'" class="transaction-amount '+t.type+'"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text></g>';
-    }).join('');
-    const markerType=mixed?'mixed':(hasDeposit?'deposit':'withdrawal');
-    return '<g class="transaction-point '+markerType+'" transform="translate('+p.x+' '+p.y+')">'+
-      (showMarker?'<line class="transaction-stem" x1="0" y1="8" x2="0" y2="12"/>'+marker:'')+labels+'</g>';
+  const transactionCounts={};
+  transactionLayer.innerHTML=monthTransactions.map((t,transactionIndex)=>{
+    const p=points[t.day+1];
+    const slot=transactionCounts[t.day]||0;
+    transactionCounts[t.day]=slot+1;
+    const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+Number(t.amount).toLocaleString('en-US',{maximumFractionDigits:2});
+    const labelY=Math.min(228-p.y,36+slot*28);
+    const stemEnd=Math.max(14,labelY-12);
+    return '<g class="transaction-point '+t.type+'" data-transaction-index="'+transactionIndex+'" transform="translate('+p.x+' '+p.y+')">'+
+      '<line class="transaction-stem" x1="0" y1="12" x2="0" y2="'+stemEnd+'"/>'+
+      '<circle class="transaction-halo" r="17"/><circle class="transaction-core" r="11.5"/>'+
+      '<text x="0" y="'+labelY+'" class="transaction-amount">'+amountLabel+'</text></g>';
   }).join('');
   const balanceIndex=i+1;
   const point=points[balanceIndex];
@@ -2461,18 +2204,18 @@ const firstDay=days.children[0];
 const dayStyle=getComputedStyle(days);
 const dayGap=parseFloat(dayStyle.columnGap||dayStyle.gap)||0;
 const dayStride=firstDay.getBoundingClientRect().width+dayGap;
-// Keep one day visible after today's card: today is the penultimate visible day.
+// Keep today's card in the same near-right position as the original design.
 function scrollCalendarToToday(smooth=true){
   const stride=days.children[0].getBoundingClientRect().width+
     (parseFloat(getComputedStyle(days).columnGap||getComputedStyle(days).gap)||0);
-  const target=Math.max(0,todayIndex-5)*stride;
+  const target=Math.max(0,todayIndex-6)*stride;
   daysWindow.scrollTo({left:target,behavior:smooth?'smooth':'auto'});
   choose(todayIndex);
 }
 scrollCalendarToToday(false);
 const earliestCalendarMonth=new Date(2026,9,1);
 function changeMonth(offset){
-  if(isYearView||depositBackdrop.classList.contains('open')) return;
+  if(depositBackdrop.classList.contains('open')) return;
   const nextMonthDate=new Date(viewYear,viewMonth+offset,1);
   if(nextMonthDate<earliestCalendarMonth) return;
   viewYear=nextMonthDate.getFullYear();
@@ -2494,185 +2237,9 @@ function changeMonth(offset){
   syncEditorDateFields();
   scrollCalendarToToday(false);
 }
-function setPeriodView(yearMode){
-  isYearView=Boolean(yearMode);
-  const stage=document.querySelector('.stage');
-  stage.classList.toggle('year-view',isYearView);
-  document.getElementById('monthViewButton').classList.toggle('active',!isYearView);
-  document.getElementById('yearViewButton').classList.toggle('active',isYearView);
-  document.getElementById('monthViewButton').setAttribute('aria-pressed',String(!isYearView));
-  document.getElementById('yearViewButton').setAttribute('aria-pressed',String(isYearView));
-  document.getElementById('monthTitle').textContent=isYearView?String(viewYear):monthLabel();
-  document.title=(isYearView?String(viewYear):monthLabel())+' · Dashboard Plus';
-  if(isYearView) renderAnnualView();
-  else{
-    document.querySelector('.transaction-stats-heading>span:first-child').textContent='СТАТИСТИКА ЗА МЕСЯЦ';
-    document.getElementById('yearAxis').innerHTML='';
-    document.getElementById('forecastValue').style.transform='';
-    loadMonthData();
-    loadMonthTransactions();
-    startingDeposit=monthOpeningBalance(viewYear,viewMonth);
-    document.getElementById('monthTitle').textContent=monthLabel();
-    days.innerHTML='';
-    buildMonthDays();
-    document.getElementById('previousMonth').setAttribute('aria-label','Previous month');
-    document.getElementById('nextMonth').setAttribute('aria-label','Next month');
-    document.getElementById('previousMonth').disabled=(viewYear===2026&&viewMonth===9);
-    document.getElementById('previousMonth').setAttribute('aria-disabled',String(document.getElementById('previousMonth').disabled));
-    choose(Math.min(selectedDay,amounts.length-1));
-    scrollCalendarToToday(false);
-  }
-}
-function annualDaysToInclude(year,month,now=baliDateParts()){
-  const daysInMonth=new Date(year,month+1,0).getDate();
-  if(year<now.year)return daysInMonth;
-  if(year>now.year)return 0;
-  if(month<now.month)return daysInMonth;
-  if(month>now.month)return 0;
-  return Math.max(0,Math.min(daysInMonth,now.day));
-}
-function annualMonthData(year,month,openingBalance,daysToInclude){
-  const key=monthKey(year,month);
-  const daily=storedMonthAmounts(year,month);
-  const limit=Math.max(0,Math.min(daily.length,Number(daysToInclude)||0));
-  let transactions=[];
-  try{
-    const raw=JSON.parse(localStorage.getItem(key+'-transactions')||'[]');
-    if(Array.isArray(raw)){
-      transactions=raw.filter(t=>
-        t&&Number.isInteger(t.day)&&t.day>=0&&t.day<limit&&
-        (t.type==='deposit'||t.type==='withdrawal')&&
-        Number.isFinite(Number(t.amount))&&Number(t.amount)>0
-      );
-    }
-  }catch(error){}
-  const dailyNet=daily.slice(0,limit).reduce((sum,n)=>sum+(Number.isFinite(Number(n))?Number(n):0),0);
-  let deposits=0,bonus=0,withdrawals=0,depositCount=0,withdrawalCount=0;
-  transactions.forEach(t=>{
-    if(t.type==='deposit'){
-      deposits+=Number(t.amount);
-      bonus+=Math.max(0,Number(t.bonusAmount)||0);
-      depositCount++;
-    }else{
-      withdrawals+=Number(t.amount);
-      withdrawalCount++;
-    }
-  });
-  const transactionNet=deposits+bonus-withdrawals;
-  return {
-    closing:Math.round((openingBalance+dailyNet+transactionNet)*100)/100,
-    transactions,dailyNet,deposits,bonus,withdrawals,depositCount,withdrawalCount,
-    daysIncluded:limit
-  };
-}
-function annualOpeningBalance(year,now){
-  if(year<=now.year)return monthOpeningBalance(year,0);
-  let balance=monthOpeningBalance(now.year,0);
-  for(let month=0;month<=now.month;month++){
-    const limit=annualDaysToInclude(now.year,month,now);
-    const opening=monthOpeningBalance(now.year,month);
-    balance=annualMonthData(now.year,month,opening,limit).closing;
-  }
-  return balance;
-}
-function calculateAnnualSummary(year){
-  const now=baliDateParts();
-  let runningBalance=annualOpeningBalance(year,now);
-  let deposits=0,bonus=0,withdrawals=0,dailyNet=0,depositCount=0,withdrawalCount=0,daysIncluded=0;
-  const points=[];
-  for(let month=0;month<12;month++){
-    const limit=annualDaysToInclude(year,month,now);
-    // Never read an opening balance from a future month: it may contain future-day data.
-    const opening=limit>0?monthOpeningBalance(year,month):runningBalance;
-    const data=annualMonthData(year,month,opening,limit);
-    if(limit>0)runningBalance=data.closing;
-    deposits+=data.deposits;
-    bonus+=data.bonus;
-    withdrawals+=data.withdrawals;
-    dailyNet+=data.dailyNet;
-    depositCount+=data.depositCount;
-    withdrawalCount+=data.withdrawalCount;
-    daysIncluded+=limit;
-    points.push({x:20+920*(month+1)/12,balance:runningBalance});
-  }
-  return {
-    points,opening:annualOpeningBalance(year,now),closing:runningBalance,
-    deposits,bonus,withdrawals,dailyNet,depositCount,withdrawalCount,daysIncluded,now
-  };
-}
-function renderAnnualStats(data=calculateAnnualSummary(viewYear)){
-  const format=n=>String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-  const futureOnly=data.daysIncluded===0;
-  document.querySelector('.transaction-stats-heading>span:first-child').textContent='СТАТИСТИКА ЗА ГОД';
-  document.getElementById('transactionStatsPeriod').textContent=
-    futureOnly?'Нет наступивших дат':viewYear<data.now.year?'Весь год':'По '+data.now.day+' '+new Intl.DateTimeFormat('ru-RU',{month:'short'}).format(new Date(data.now.year,data.now.month,1)).replace('.','');
-  document.getElementById('statsDeposits').textContent=futureOnly?'—':format(data.deposits);
-  document.getElementById('statsDepositBonus').textContent='Бонусы '+(futureOnly?'—':'+'+format(data.bonus));
-  document.getElementById('statsWithdrawals').textContent=futureOnly?'—':format(data.withdrawals);
-  const annualNet=Math.round((data.withdrawals-data.deposits)*100)/100;
-  document.getElementById('statsNet').textContent=futureOnly?'—':(annualNet>0?'+':annualNet<0?'−':'')+format(Math.abs(annualNet));
-  document.querySelector('.net-stat small').textContent='Выводы − пополнения';
-  const operations=count=>count+' '+(count===1?'операция':count>=2&&count<=4?'операции':'операций');
-  document.getElementById('statsDepositsCount').textContent=futureOnly?'Нет данных':operations(data.depositCount);
-  document.getElementById('statsWithdrawalsCount').textContent=futureOnly?'Нет данных':operations(data.withdrawalCount);
-}
-function renderAnnualView(){
-  document.getElementById('monthTitle').textContent=String(viewYear);
-  const data=calculateAnnualSummary(viewYear);
-  const balances=[data.opening,...data.points.map(p=>p.balance)];
-  const min=Math.min(...balances),max=Math.max(...balances),range=max-min;
-  const chartPointsYear=balances.map((balance,index)=>({
-    x:20+920*index/12,
-    y:range<0.01?108:178-136*(balance-min)/range,
-    balance
-  }));
-  const now=data.now;
-  const elapsed=viewYear<now.year?12:viewYear>now.year?0:now.month+1;
-  const active=elapsed>0?curvePath(chartPointsYear,0,elapsed):'';
-  const future=elapsed<12?curvePath(chartPointsYear,elapsed,12):'';
-  document.getElementById('activeLine').setAttribute('d',active);
-  document.querySelector('svg path.glow').setAttribute('d',active);
-  document.querySelector('svg path.future').setAttribute('d',future);
-  document.getElementById('negativePoints').innerHTML='';
-  document.getElementById('transactionPoints').innerHTML='';
-  const marker=chartPointsYear[elapsed];
-  document.querySelector('.marker').setAttribute('cx',marker.x);
-  document.querySelector('.marker').setAttribute('cy',marker.y);
-  document.querySelector('.marker-halo').setAttribute('cx',marker.x);
-  document.querySelector('.marker-halo').setAttribute('cy',marker.y);
-  const end=chartPointsYear[12];
-  document.getElementById('forecastMarker').setAttribute('cx',end.x);
-  document.getElementById('forecastMarker').setAttribute('cy',end.y);
-  const format=n=>String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-  const forecast=document.getElementById('forecastValue');
-  if(viewYear>now.year) forecast.textContent='Начальный баланс · '+format(data.opening);
-  else if(viewYear===now.year) forecast.textContent='Баланс на '+now.day+' '+new Intl.DateTimeFormat('ru-RU',{month:'short'}).format(new Date(now.year,now.month,1)).replace('.','')+' · '+format(data.closing);
-  else forecast.textContent='Баланс на конец года · '+format(data.closing);
-  forecast.style.left='50%';forecast.style.top='39%';forecast.style.transform='translateX(-50%)';
-  renderAnnualStats(data);
-  const monthNames=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
-  document.getElementById('yearAxis').innerHTML=monthNames.map((name,index)=>{
-    const p=chartPointsYear[index+1];
-    return '<circle cx="'+p.x+'" cy="'+p.y+'" r="3.5"/>';
-  }).join('');
-  document.getElementById('previousMonth').setAttribute('aria-label','Предыдущий год');
-  document.getElementById('nextMonth').setAttribute('aria-label','Следующий год');
-  document.getElementById('previousMonth').disabled=viewYear<=2026;
-  document.getElementById('previousMonth').setAttribute('aria-disabled',String(viewYear<=2026));
-  document.getElementById('nextMonth').disabled=viewYear>=2100;
-  document.getElementById('nextMonth').setAttribute('aria-disabled',String(viewYear>=2100));
-}
-document.getElementById('monthViewButton').addEventListener('click',()=>setPeriodView(false));
-document.getElementById('yearViewButton').addEventListener('click',()=>setPeriodView(true));
-document.getElementById('previousMonth').addEventListener('click',()=>{
-  if(isYearView){if(viewYear>2026){viewYear--;document.getElementById('monthTitle').textContent=String(viewYear);document.title=viewYear+' · Dashboard Plus';renderAnnualView();}}
-  else changeMonth(-1);
-});
-document.getElementById('nextMonth').addEventListener('click',()=>{
-  if(isYearView){if(viewYear<2100){viewYear++;document.getElementById('monthTitle').textContent=String(viewYear);document.title=viewYear+' · Dashboard Plus';renderAnnualView();}}
-  else changeMonth(1);
-});
-// Horizontal swipe anywhere on the dashboard (except the date strip) changes the active period.
+document.getElementById('previousMonth').addEventListener('click',()=>changeMonth(-1));
+document.getElementById('nextMonth').addEventListener('click',()=>changeMonth(1));
+// Horizontal swipe anywhere on the dashboard (except the date strip) changes month.
 let monthSwipeStart=null;
 const stageForSwipe=document.querySelector('.stage');
 stageForSwipe.addEventListener('touchstart',event=>{
@@ -2744,28 +2311,25 @@ function updateSelectionFromEditor(){
 syncEditorDateFields();
 window.addEventListener('resize',()=>choose(selectedDay));
 
-// A tap anywhere outside the calendar/date controls returns BOTH the graph
-// and the calendar highlight/scroll position to today's date. Run in bubble
-// phase so chart handlers finish first and cannot overwrite today's selection.
-const dashboardStage=document.querySelector('.stage');
-dashboardStage.addEventListener('click',event=>{
-  const target=event.target instanceof Element ? event.target : event.target.parentElement;
-  if(!target || !dashboardStage.contains(target)) return;
-  if(target.closest('.days-window, #editSelectionButton, .bottom-actions, #quickTransactionBackdrop, .deposit-backdrop, .month-arrow')) return;
+// Outside the date strip, leave date-editing mode and return to today's date.
+// Taps on the chart, balance pill, date cards or edit button keep their own behavior.
+document.querySelector('.stage').addEventListener('click',event=>{
+  if(event.target.closest('.days-window, #editSelectionButton')) return;
   if(depositBackdrop.classList.contains('open')) return;
-
-  dateSelectionActive=false;
-  dashboardStage.classList.remove('date-selection-active');
-  document.querySelector('.deposit-dialog')?.classList.remove('date-selection-active');
-  rangeStartIndex=null;
-  rangeEndIndex=null;
-  rangeMode=false;
-  hasUserDateSelection=false;
-  dateSelectionCleared=false;
-  selectedDay=todayIndex;
-  renderDateSelection();
+  const stage=document.querySelector('.stage');
+  if(stage.classList.contains('date-selection-active')){
+    dateSelectionActive=false;
+    stage.classList.remove('date-selection-active');
+    rangeStartIndex=null;
+    rangeEndIndex=null;
+    rangeMode=false;
+    hasUserDateSelection=false;
+    dateSelectionCleared=false;
+    renderDateSelection();
+  }
+  if(event.target.closest('.chart, #value')) return;
   scrollCalendarToToday(true);
-}, false);
+});
 </script>
 <script>
 (()=>{
@@ -2845,49 +2409,17 @@ dashboardStage.addEventListener('click',event=>{
   else setStatus('Синхронизация включена · данные сохранены в облаке');
  }
  async function pullMonth(){
-  // Hydrate the complete cloud ledger before calculating this month's opening.
-  const {data:ledger,error}=await client.from('finance_months')
-   .select('year,month,daily_amounts,opening_balance,transactions')
-   .eq('user_id',cloudUserId);
+  const {data,error}=await client.from('finance_months').select('daily_amounts,opening_balance,transactions').eq('year',viewYear).eq('month',viewMonth+1).maybeSingle();
   if(error)throw error;
-  const rows=Array.isArray(ledger)?ledger:[];
-  const firstMonthKey=new Date(2026,9,1).getTime();
-  rows.forEach(row=>{
-   const year=Number(row.year),month=Number(row.month)-1;
-   if(!Number.isInteger(year)||!Number.isInteger(month)||month<0||month>11)return;
-   const count=new Date(year,month+1,0).getDate();
-   const key=monthKey(year,month);
-   if(Array.isArray(row.daily_amounts)&&row.daily_amounts.length===count&&row.daily_amounts.every(Number.isFinite)){
-    localStorage.setItem(key,JSON.stringify(row.daily_amounts));
-    localStorage.setItem(key+'-edited','1');
-   }
-   if(Array.isArray(row.transactions))localStorage.setItem(key+'-transactions',JSON.stringify(row.transactions));
-   const isFirstMonth=new Date(year,month,1).getTime()===firstMonthKey;
-   const isManual=localStorage.getItem(key+'-openingOverride-manual')==='1';
-   if(isFirstMonth&&Number.isFinite(Number(row.opening_balance))){
-    localStorage.setItem(key+'-openingOverride',String(Number(row.opening_balance)));
-   }else if(!isManual){
-    localStorage.removeItem(key+'-openingOverride');
-   }
-  });
-  const current=rows.find(row=>Number(row.year)===viewYear&&Number(row.month)===viewMonth+1);
-  if(current){
-   const count=daysInViewMonth();
-   if(Array.isArray(current.daily_amounts)&&current.daily_amounts.length===count&&current.daily_amounts.every(Number.isFinite))amounts=current.daily_amounts;
-   monthTransactions=Array.isArray(current.transactions)?current.transactions:[];
-   localStorage.setItem(monthKey(),JSON.stringify(amounts));
-   localStorage.setItem(monthKey()+'-edited','1');
+  if(data){
+   if(Array.isArray(data.daily_amounts)&&data.daily_amounts.length===daysInViewMonth()&&data.daily_amounts.every(Number.isFinite))amounts=data.daily_amounts;
+   if(Number.isFinite(Number(data.opening_balance)))startingDeposit=Number(data.opening_balance);
+   monthTransactions=Array.isArray(data.transactions)?data.transactions:[];
+   localStorage.setItem(monthKey(),JSON.stringify(amounts));localStorage.setItem(monthKey()+'-edited','1');
    localStorage.setItem(monthKey()+'-transactions',JSON.stringify(monthTransactions));
-   startingDeposit=monthOpeningBalance(viewYear,viewMonth);
-   days.innerHTML='';
-   buildMonthDays();
-   choose(Math.min(selectedDay,amounts.length-1));
-   await pushMonth();
-  }else{
-   startingDeposit=monthOpeningBalance(viewYear,viewMonth);
-   await pushMonth();
-  }
-  if(isYearView)renderAnnualView();
+   localStorage.setItem(monthKey()+'-openingOverride',String(startingDeposit));
+   days.innerHTML='';buildMonthDays();choose(Math.min(selectedDay,amounts.length-1));
+  }else await pushMonth();
  }
  window.addEventListener('dashboardPlusImportComplete',async()=>{
   try{
@@ -2913,14 +2445,14 @@ dashboardStage.addEventListener('click',event=>{
   const {data,error}=await client.auth.signInWithPassword({email:usernameEmail(username),password});
   if(error){setStatus('Не удалось войти: '+error.message);return;} await activateSession(data.session);
  });
- document.getElementById('cloudMagicLink').addEventListener('click',async()=>{
-  setStatus('Отправляем ссылку для входа…');
-  const {error}=await client.auth.signInWithOtp({
-   email:ACCOUNT_EMAIL,
-   options:{shouldCreateUser:false}
-  });
-  if(error){setStatus('Не удалось отправить ссылку: '+error.message);return;}
-  setStatus('Ссылка для входа отправлена на почту, привязанную к аккаунту. Откройте письмо и перейдите по ссылке — история загрузится из облака.');
+ document.getElementById('cloudSignup').addEventListener('click',async()=>{
+  const username=document.getElementById('cloudUsername').value.trim(),password=document.getElementById('cloudPassword').value;
+  if(!/^[a-z0-9._-]{3,32}$/i.test(username)||password.length<6){setStatus('Логин: 3–32 символа (латиница, цифры, точка, _ или -). Пароль — не менее 6 символов.');return;}
+  setStatus('Создаём аккаунт…');
+  const {data,error}=await client.auth.signUp({email:usernameEmail(username),password,options:{data:{username:username.toLowerCase()}}});
+  if(error){setStatus('Не удалось создать аккаунт: '+error.message);return;}
+  if(data.session)await activateSession(data.session);
+  else setStatus('Аккаунт создан. Откройте письмо от Supabase на ubudroman@gmail.com и нажмите ссылку подтверждения, затем войдите с логином и паролем.');
  });
  const originalSave=saveMonthData;
  saveMonthData=function(){const ok=originalSave();if(ok)pushMonth();return ok;};
@@ -2940,43 +2472,5 @@ dashboardStage.addEventListener('click',event=>{
  client.auth.getSession().then(({data})=>activateSession(data.session));
  client.auth.onAuthStateChange((_event,session)=>{if(session)activateSession(session);else{cloudReady=false;cloudUserId=null;authLayer.hidden=false;}});
 })();
-</script>
-<script>
-/* Reliable delegated controls for the wallet action buttons. */
-(()=>{
- const bind=(id,type)=>{
-  const original=document.getElementById(id);
-  if(!original)return;
-  const button=original.cloneNode(true);
-  original.replaceWith(button);
-  button.addEventListener('click',event=>{
-   event.preventDefault();
-   event.stopPropagation();
-   try{
-    if(typeof window.openQuickTransaction==='function'){
-     window.openQuickTransaction(type);
-    }else{
-     const modal=document.getElementById('quickTransactionBackdrop');
-     const title=document.getElementById('quickTransactionTitle');
-     if(!modal||!title)throw new Error('Окно операции не найдено');
-     title.textContent=type==='deposit'?'Пополнить баланс':'Вывести средства';
-     const bonus=document.getElementById('quickBonusToggle');
-     const panel=document.getElementById('quickBonusPanel');
-     if(bonus)bonus.hidden=type!=='deposit';
-     if(panel)panel.hidden=type!=='deposit';
-     modal.classList.add('open');
-     modal.setAttribute('aria-hidden','false');
-    }
-   }catch(error){
-    console.error('Wallet action failed:',error);
-    const modal=document.getElementById('quickTransactionBackdrop');
-    if(modal){modal.classList.add('open');modal.setAttribute('aria-hidden','false');}
-   }
-  });
- };
- bind('topUpAction','deposit');
- bind('withdrawAction','withdrawal');
-})();
-</script>
-</body>
+</script></body>
 </html>
