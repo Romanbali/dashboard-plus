@@ -2423,11 +2423,11 @@ const firstDay=days.children[0];
 const dayStyle=getComputedStyle(days);
 const dayGap=parseFloat(dayStyle.columnGap||dayStyle.gap)||0;
 const dayStride=firstDay.getBoundingClientRect().width+dayGap;
-// Keep today's card in the same near-right position as the original design.
+// Keep one day visible after today's card: today is the penultimate visible day.
 function scrollCalendarToToday(smooth=true){
   const stride=days.children[0].getBoundingClientRect().width+
     (parseFloat(getComputedStyle(days).columnGap||getComputedStyle(days).gap)||0);
-  const target=Math.max(0,todayIndex-6)*stride;
+  const target=Math.max(0,todayIndex-5)*stride;
   daysWindow.scrollTo({left:target,behavior:smooth?'smooth':'auto'});
   choose(todayIndex);
 }
