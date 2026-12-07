@@ -2440,7 +2440,7 @@ function choose(i){
       /* Keep the original chart treatment: deposit and bonus are shown as separate amounts. */
       const labelY=Math.min(228-p.y-(bonusAmount>0?14:0),34+slot*15-(t.type==='deposit'&&hasWithdrawal?14:0));
       const details=t.type==='deposit'
-        ?'<tspan x="0" dy="16" class="transaction-deposit-detail">+'+String.fromCharCode(36)+fmt(baseAmount)+' пополнение</tspan>'+
+        ?'<tspan x="0" dy="5" class="transaction-deposit-detail">+'+String.fromCharCode(36)+fmt(baseAmount)+' пополнение</tspan>'+
          (bonusAmount>0?'<tspan x="0" dy="14" class="transaction-bonus-label">+'+String.fromCharCode(36)+fmt(bonusAmount)+' бонус</tspan>':'')
         :'';
       const shownAmount=baseAmount;
