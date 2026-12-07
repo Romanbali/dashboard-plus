@@ -1984,6 +1984,8 @@ function buildMonthDays(){
   const dollar=String.fromCharCode(36);
   btn.type='button';
   btn.className='day'+(isFutureDate(index)?' dim':'');
+  // Visually place today's card in the penultimate slot; keep DOM/data indices chronological.
+  btn.style.order=String(todayIndex>0&&index===todayIndex?todayIndex-1:todayIndex>0&&index===todayIndex-1?todayIndex:index);
   weekday.className='weekday';
   weekday.textContent=weekdays[index%7];
   dateLabel.className='date';
