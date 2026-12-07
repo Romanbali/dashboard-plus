@@ -1554,6 +1554,34 @@ body{color:#f6f5ff!important}
   .day .calendar-transaction small{font-size:6px!important}
 }
 </style>
+
+<style>
+/* Mobile calendar: show all seven columns and keep transaction pills inside the viewport. */
+.days-window{
+  height:13.6%!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+}
+.days{
+  gap:2px!important;
+}
+.day{
+  flex:0 0 clamp(42px,11.6vw,86px)!important;
+  width:clamp(42px,11.6vw,86px)!important;
+  min-width:clamp(42px,11.6vw,86px)!important;
+  max-width:clamp(42px,11.6vw,86px)!important;
+}
+@media(max-width:420px){
+  .days-window{height:13.6%!important}
+  .day{
+    flex:0 0 clamp(42px,11.6vw,86px)!important;
+    width:clamp(42px,11.6vw,86px)!important;
+    min-width:clamp(42px,11.6vw,86px)!important;
+    max-width:clamp(42px,11.6vw,86px)!important;
+  }
+}
+</style>
+
 </head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Финансовая история хранится в облаке. Войдите в существующий аккаунт, чтобы восстановить её после очистки данных браузера.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти по паролю</button><button id="cloudMagicLink" class="secondary" type="button">Получить ссылку для входа на почту</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
