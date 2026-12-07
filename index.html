@@ -2906,3 +2906,14 @@ dashboardStage.addEventListener('click',event=>{
 </script>
 </body>
 </html>
+
+
+/* Keep the selected date badge inside the right edge of the calendar. */
+@media(max-width:600px){
+  .days .day:last-child.selected .date{
+    width:9vw!important;
+    min-width:9vw!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+}
