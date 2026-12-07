@@ -2010,8 +2010,8 @@ function transactionSummaryMarkup(day){
   const withdrawals=monthTransactions.filter(t=>t.day===day&&t.type==='withdrawal').reduce((sum,t)=>sum+t.amount,0);
   const fmt=value=>Number(value).toLocaleString('en-US',{maximumFractionDigits:2});
   if(!deposits&&!withdrawals)return '';
-  return (deposits?'<span class="calendar-transaction deposit">+'+String.fromCharCode(36)+fmt(deposits)+'</span>':'')+
-    (withdrawals?'<span class="calendar-transaction withdrawal">-'+String.fromCharCode(36)+fmt(withdrawals)+'</span>':'');
+  return (withdrawals?'<span class="calendar-transaction withdrawal">-'+String.fromCharCode(36)+fmt(withdrawals)+'</span>':'')+
+    (deposits?'<span class="calendar-transaction deposit">+'+String.fromCharCode(36)+fmt(deposits)+'</span>':'');
 }
 function buildMonthDays(){
   const weekdays=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat('en-US',{weekday:'short'}).format(new Date(viewYear,viewMonth,i+1)));
