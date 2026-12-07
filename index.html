@@ -1433,6 +1433,42 @@ body{color:#f6f5ff!important}
 }
 .stage.year-view .period-switch{top:1.5%!important}
 .stage.year-view .month-navigation{top:6.2%!important;height:5.2%!important}
+
+/* Calendar alignment: reserve identical vertical slots for every day,
+   including the selected/today column, so amount labels share one baseline. */
+.days-window .days .day > .weekday,
+.days-window .days .day.selected > .weekday{
+  margin:0 0 7px!important;
+}
+.days-window .days .day > .date,
+.days-window .days .day.selected > .date{
+  box-sizing:border-box!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 clamp(34px,7.4vw,49px)!important;
+  width:clamp(48px,10vw,68px)!important;
+  height:clamp(34px,7.4vw,49px)!important;
+  min-height:clamp(34px,7.4vw,49px)!important;
+  max-height:clamp(34px,7.4vw,49px)!important;
+  padding:0!important;
+  margin:0 0 4px!important;
+  line-height:1.12!important;
+}
+.days-window .days .day > .amount,
+.days-window .days .day.selected > .amount{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:18px!important;
+  min-height:18px!important;
+  margin:0!important;
+  padding:0!important;
+  transform:none!important;
+  font-size:clamp(10px,2.7vw,16px)!important;
+  font-weight:500!important;
+  line-height:18px!important;
+  vertical-align:baseline!important;
+}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Создайте логин и пароль. Для подтверждения аккаунта придёт письмо на ubudroman@gmail.com.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти</button><button id="cloudSignup" class="secondary" type="button">Создать аккаунт</button><div id="authStatus" role="status"></div></section></div>
 <main class="stage" aria-label="Monthly earnings dashboard">
