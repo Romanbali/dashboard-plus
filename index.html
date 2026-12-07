@@ -2447,7 +2447,7 @@ function choose(i){
       const labelOffset=labelX-p.x;
       return '<g class="transaction-label-hit" transform="translate('+labelOffset+' 0)" data-transaction-index="'+transactionIndex+'">'+
         '<rect class="transaction-hitarea" x="-72" y="'+(labelY-12)+'" width="144" height="'+(bonusAmount>0?48:25)+'" rx="7"/>'+
-        '<text x="0" y="'+labelY+'" class="transaction-amount '+t.type+'"><tspan x="0">'+amountLabel+String.fromCharCode(36)+fmt(shownAmount)+(t.type==='withdrawal'?' вывод':'')+'</tspan>'+details+'</text></g>';
+        '<text x="0" y="'+labelY+'" class="transaction-amount '+t.type+'">'+(t.type==='withdrawal'?'<tspan x="0">'+amountLabel+String.fromCharCode(36)+fmt(shownAmount)+' вывод</tspan>':'')+details+'</text></g>';
     }).join('');
     const markerType=mixed?'mixed':(hasDeposit?'deposit':'withdrawal');
     return '<g class="transaction-point '+markerType+'" transform="translate('+p.x+' '+p.y+')">'+
