@@ -1235,13 +1235,14 @@ body{color:#f6f5ff!important}
   .day{flex:0 0 12vw!important;width:12vw!important;min-width:12vw!important;max-width:12vw!important}
 }
 
-/* Withdrawals use a soft neon orchid accent, distinct from mint deposits. */
-.day .amount.negative,
-.day.selected .amount.negative,
-.day.dim .amount.negative,
-.day > .amount.negative{
-  color:#e6a0ff!important;
-  text-shadow:0 0 8px rgba(198,105,255,.28)!important;
+/* Negative daily totals use violet (not the withdrawal/deposit transaction colors). */
+.days .day .amount.negative,
+.days .day.selected .amount.negative,
+.days .day.dim .amount.negative,
+.days .day > .amount.negative{
+  color:#c084fc!important;
+  -webkit-text-fill-color:#c084fc!important;
+  text-shadow:0 0 8px rgba(168,85,247,.38),0 0 15px rgba(168,85,247,.18)!important;
 }
 .day .calendar-transaction.withdrawal,
 .day .transactions .withdrawal{
