@@ -2654,16 +2654,11 @@ function choose(i){
       ? '<path class="transaction-halo-half withdrawal-half" d="M0,-11 A11,11 0 0 0 0,11 Z"/><path class="transaction-halo-half deposit-half" d="M0,-11 A11,11 0 0 1 0,11 Z"/><path class="transaction-core-half withdrawal-half" d="M0,-7 A7 7 0 0 0 0 7 Z"/><path class="transaction-core-half deposit-half" d="M0,-7 A7 7 0 0 1 0 7 Z"/><circle class="transaction-outline" r="7"/>'
       : '<circle class="transaction-halo" r="11"/><circle class="transaction-core" r="7"/>';
     const showMarker=!(currentView && day===todayIndex && hideTodayMarker);
+    // Keep invisible hit areas for existing long-press deletion, but show no transaction text on the graph.
     const labels=dayTransactions.map((t,slot)=>{
-      const transactionIndex=monthTransactions.indexOf(t);
-      const baseAmount=Number(t.amount||0);
-      const bonusAmount=t.type==='deposit'?Number(t.bonusAmount||0):0;
-      const amountLabel=(t.type==='deposit'?'+':'−')+String.fromCharCode(36)+baseAmount.toLocaleString('en-US',{maximumFractionDigits:2});
-      const labelY=Math.min(228-p.y-(bonusAmount>0?14:0),34+slot*27);
-      const bonusLabel=bonusAmount>0?'<tspan x="0" dy="16" class="transaction-bonus-label">+'+String.fromCharCode(36)+bonusAmount.toLocaleString('en-US',{maximumFractionDigits:2})+' бонус</tspan>':'';
-      return '<g class="transaction-label-hit" data-transaction-index="'+transactionIndex+'">'+
-        '<rect class="transaction-hitarea" x="-62" y="'+(labelY-12)+'" width="124" height="25" rx="7"/>'+
-        '<text x="0" y="'+labelY+'" class="transaction-amount '+t.type+'"><tspan x="0">'+amountLabel+'</tspan>'+bonusLabel+'</text></g>';
+      const labelY=Math.min(228-p.y,34+slot*27);
+      return '<g class="transaction-label-hit" data-transaction-index="'+monthTransactions.indexOf(t)+'">'+
+        '<rect class="transaction-hitarea" x="-62" y="'+(labelY-12)+'" width="124" height="25" rx="7"/></g>';
     }).join('');
     const markerType=mixed?'mixed':(hasDeposit?'deposit':'withdrawal');
     return '<g class="transaction-point '+markerType+'" transform="translate('+p.x+' '+p.y+')">'+
