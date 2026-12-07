@@ -1235,33 +1235,32 @@ body{color:#f6f5ff!important}
   .day{flex:0 0 12vw!important;width:12vw!important;min-width:12vw!important;max-width:12vw!important}
 }
 
-/* Withdrawals are transfers to the owner's external account: keep the minus sign,
-   but use cool blue rather than loss/red styling. */
+/* Withdrawals use a soft neon orchid accent, distinct from mint deposits. */
 .day .amount.negative,
 .day.selected .amount.negative,
 .day.dim .amount.negative,
 .day > .amount.negative{
-  color:#69cfff!important;
-  text-shadow:0 0 8px rgba(75,190,255,.2)!important;
+  color:#e6a0ff!important;
+  text-shadow:0 0 8px rgba(198,105,255,.28)!important;
 }
 .day .calendar-transaction.withdrawal,
-.day .transactions .withdrawal{color:#8bdcff!important;text-shadow:0 0 6px rgba(75,190,255,.2)!important}
-.day .transactions:has(.withdrawal):not(:has(.deposit)){
-  border-color:rgba(92,190,255,.42)!important;
-  background:linear-gradient(110deg,rgba(25,112,174,.32),rgba(20,75,130,.22))!important;
+.day .transactions .withdrawal{
+  color:#e6a0ff!important;
+  text-shadow:0 0 6px rgba(198,105,255,.28)!important;
 }
+.day .transactions:has(.withdrawal):not(:has(.deposit)),
 .day .transactions:has(.withdrawal){
-  border-color:rgba(92,190,255,.42)!important;
-  background:linear-gradient(110deg,rgba(25,112,174,.32),rgba(20,75,130,.22))!important;
+  border-color:rgba(190,112,255,.4)!important;
+  background:linear-gradient(110deg,rgba(112,55,150,.3),rgba(66,35,105,.22))!important;
 }
-.transaction-point.withdrawal .transaction-stem{stroke:#69cfff!important}
+.transaction-point.withdrawal .transaction-stem{stroke:#d98aff!important}
 .transaction-point.withdrawal .transaction-halo,
 .transaction-point.withdrawal .transaction-core,
-.transaction-point .withdrawal-half{fill:#69cfff!important}
+.transaction-point .withdrawal-half{fill:#d98aff!important}
 .transaction-point .transaction-amount.withdrawal,
-.transaction-point.withdrawal .transaction-amount{fill:#8bdcff!important}
-.transaction-delete-dialog.withdrawal .transaction-delete-value{color:#69cfff!important}
-.withdrawal-stat strong{color:#69cfff!important}
+.transaction-point.withdrawal .transaction-amount{fill:#e6a0ff!important}
+.transaction-delete-dialog.withdrawal .transaction-delete-value{color:#e6a0ff!important}
+.withdrawal-stat strong{color:#e6a0ff!important}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
