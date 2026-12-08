@@ -2909,7 +2909,7 @@ function calculateAnnualSummary(year){
     depositCount+=data.depositCount;
     withdrawalCount+=data.withdrawalCount;
     daysIncluded+=limit;
-    points.push({x:20+920*(month+1)/12,balance:runningBalance,earned:limit>0?Math.round((data.withdrawals-data.deposits)*100)/100:null});
+    points.push({x:20+920*(month+1)/12,balance:runningBalance,earned:limit>0?data.dailyNet:null});
   }
   return {
     points,opening:annualOpeningBalance(year,now),closing:runningBalance,
@@ -2985,7 +2985,7 @@ function renderAnnualView(){
   document.getElementById('yearAxis').innerHTML=monthNames.map((name,index)=>{
     const p=chartPointsYear[index+1];
     const guideEnd=Math.max(p.y, labelY);
-    const earned=p.earned===null?'—':(p.earned>0?'+':p.earned<0?'−':'')+format(Math.abs(p.earned));
+    const earned=p.earned===null?'—':format(p.earned);
     const amountY=p.y<48?p.y+30:(index%2===0?p.y-16:p.y+30);
     const chipWidth=Math.max(58,earned.length*15+18);
     const chipY=amountY-22;
