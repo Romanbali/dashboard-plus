@@ -2307,12 +2307,18 @@ function monthOpeningBalance(year,month){
   }catch(error){}
   const firstMonth=new Date(2026,9,1);
   const currentMonth=new Date(year,month,1);
-  // Start from zero unless the user explicitly saved a starting balance.
+  // Only honor the legacy global starting balance when the user explicitly
+  // saved a balance in the balance editor. Older versions seeded $200 here.
   let baseDeposit=0;
   try{
+    const firstMonthOverride=monthKey(2026,9)+'-openingOverride';
+    const firstMonthWasManuallySet=localStorage.getItem(firstMonthOverride+'-manual')==='1';
     const legacyBase=localStorage.getItem('dashboardPlusStartingDeposit');
-    if(legacyBase!==null&&Number.isFinite(Number(legacyBase))) baseDeposit=Number(legacyBase);
-    // This key was automatically seeded with $200 by older versions.
+    if(firstMonthWasManuallySet&&legacyBase!==null&&Number.isFinite(Number(legacyBase))){
+      baseDeposit=Number(legacyBase);
+    }else if(legacyBase!==null&&Number(legacyBase)===200){
+      localStorage.removeItem('dashboardPlusStartingDeposit');
+    }
     localStorage.removeItem('dashboardPlusBaseDeposit');
   }catch(error){}
   if(currentMonth<=firstMonth) return baseDeposit;
