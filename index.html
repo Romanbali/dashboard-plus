@@ -2935,23 +2935,25 @@ function renderAnnualStats(data=calculateAnnualSummary(viewYear)){
 function renderAnnualView(){
   document.getElementById('monthTitle').textContent=String(viewYear);
   const data=calculateAnnualSummary(viewYear);
-  const balances=[data.opening,...data.points.map(p=>p.balance)];
-  const min=Math.min(...balances),max=Math.max(...balances),range=max-min;
+  // Plot each month's own net result (withdrawals minus deposits), not the
+  // running account balance. Unknown future months sit on the zero baseline.
+  const monthlyResults=data.points.map(p=>p.earned);
+  const knownResults=monthlyResults.filter(value=>value!==null);
+  const min=Math.min(0,...knownResults),max=Math.max(0,...knownResults),range=max-min;
   // Derive each point's SVG x-coordinate from the actual rendered month label.
-  // The labels are positioned relative to the stage, while the SVG chart has
-  // its own horizontal inset; fixed x-values therefore cannot align reliably.
   const yearSvgForPoints=document.querySelector('.chart svg');
   const yearSvgRectForPoints=yearSvgForPoints.getBoundingClientRect();
   const monthLabelCenters=Array.from(document.querySelectorAll('#yearLabels span')).map(label=>{
     const rect=label.getBoundingClientRect();
     return (rect.left+rect.width/2-yearSvgRectForPoints.left)*960/yearSvgRectForPoints.width;
   });
-  // Use the actual monthly net changes calculated from saved daily records.
-  const chartPointsYear=balances.map((balance,index)=>({
-    x:index===0?0:monthLabelCenters[index-1],
-    y:range<0.01?108:178-136*(balance-min)/range,
-    balance,
-    earned:index===0?null:data.points[index-1].earned
+  const chartPointsYear=[{x:0,earned:null,value:0},...monthlyResults.map((earned,index)=>({
+    x:monthLabelCenters[index],
+    earned,
+    value:earned===null?0:earned
+  }))].map(point=>({
+    ...point,
+    y:range<0.01?108:178-136*(point.value-min)/range
   }));
   const now=data.now;
   const elapsed=viewYear<now.year?12:viewYear>now.year?0:now.month+1;
