@@ -2295,6 +2295,10 @@ function storedMonthAmounts(year,month){
   return Array(count).fill(0);
 }
 function monthOpeningBalance(year,month){
+  const firstMonth=new Date(2026,9,1);
+  const currentMonth=new Date(year,month,1);
+  // No opening balance is valid before tracking began on 13 October 2026.
+  if(currentMonth<firstMonth) return 0;
   const key=monthKey(year,month)+'-openingOverride';
   try{
     const override=localStorage.getItem(key);
@@ -2305,10 +2309,6 @@ function monthOpeningBalance(year,month){
     // the user explicitly corrected that month's opening in the balance editor.
     if(override!==null&&Number.isFinite(Number(override))&&(isFirstMonth||isManual)) return Number(override);
   }catch(error){}
-  const firstMonth=new Date(2026,9,1);
-  const currentMonth=new Date(year,month,1);
-  // There is no recorded opening balance before tracking began on 13 Oct 2026.
-  if(currentMonth<firstMonth) return 0;
   // Only honor the legacy global starting balance when the user explicitly
   // saved a balance in the balance editor. Older versions seeded $200 here.
   let baseDeposit=0;
