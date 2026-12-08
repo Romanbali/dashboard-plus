@@ -1362,6 +1362,11 @@ body{color:#f6f5ff!important}
   content:none!important;
   display:none!important;
 }
+
+/* Month-only interface: the period selector has been removed entirely. */
+.period-switch{display:none!important}
+.month-navigation{top:1.5%!important;height:5.2%!important}
+@media(max-width:600px){.month-navigation{top:1.5%!important;height:5.2%!important}}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
@@ -1877,10 +1882,6 @@ body{color:#f6f5ff!important}
     <button class="month-arrow" id="previousMonth" type="button" aria-label="Previous month">‹</button>
     <h1 class="month" id="monthTitle"></h1>
     <button class="month-arrow" id="nextMonth" type="button" aria-label="Next month">›</button>
-  </div>
-  <div class="period-switch" role="group" aria-label="Период графика">
-    <button type="button" id="monthViewButton" class="period-option active" aria-pressed="true">Месяц</button>
-    <button type="button" id="yearViewButton" class="period-option" aria-pressed="false">Год</button>
   </div>
 
   <div class="chart">
@@ -3127,8 +3128,6 @@ function renderAnnualView(){
   document.getElementById('nextMonth').setAttribute('aria-disabled',String(viewYear>=2100));
 }
 
-document.getElementById('monthViewButton').addEventListener('click',()=>setPeriodView(false));
-document.getElementById('yearViewButton').addEventListener('click',()=>setPeriodView(true));
 document.getElementById('previousMonth').addEventListener('click',()=>{
   if(isYearView){if(viewYear>2026){viewYear--;document.getElementById('monthTitle').textContent=String(viewYear);document.title=viewYear+' · Dashboard Plus';renderAnnualView();}}
   else changeMonth(-1);
