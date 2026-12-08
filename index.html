@@ -1953,7 +1953,7 @@ if(window.visualViewport){
   window.visualViewport.addEventListener('scroll',updateVisibleViewport);
 }
 window.addEventListener('resize',updateVisibleViewport);
-let startingDeposit=200;
+let startingDeposit=0;
 try{
   const savedStart=localStorage.getItem('dashboardPlusStartingDeposit');
   if(savedStart!==null&&Number.isFinite(Number(savedStart))) startingDeposit=Number(savedStart);
@@ -2307,15 +2307,13 @@ function monthOpeningBalance(year,month){
   }catch(error){}
   const firstMonth=new Date(2026,9,1);
   const currentMonth=new Date(year,month,1);
-  let baseDeposit=200;
+  // Start from zero unless the user explicitly saved a starting balance.
+  let baseDeposit=0;
   try{
-    const savedBase=localStorage.getItem('dashboardPlusBaseDeposit');
-    if(savedBase!==null&&Number.isFinite(Number(savedBase))) baseDeposit=Number(savedBase);
-    else{
-      const legacyBase=localStorage.getItem('dashboardPlusStartingDeposit');
-      if(legacyBase!==null&&Number.isFinite(Number(legacyBase))) baseDeposit=Number(legacyBase);
-      localStorage.setItem('dashboardPlusBaseDeposit',String(baseDeposit));
-    }
+    const legacyBase=localStorage.getItem('dashboardPlusStartingDeposit');
+    if(legacyBase!==null&&Number.isFinite(Number(legacyBase))) baseDeposit=Number(legacyBase);
+    // This key was automatically seeded with $200 by older versions.
+    localStorage.removeItem('dashboardPlusBaseDeposit');
   }catch(error){}
   if(currentMonth<=firstMonth) return baseDeposit;
   const previousMonth=new Date(year,month-1,1);
@@ -2922,7 +2920,15 @@ function calculateAnnualSummary(year){
     depositCount+=data.depositCount;
     withdrawalCount+=data.withdrawalCount;
     daysIncluded+=limit;
-    points.push({x:20+920*(month+1)/12,balance:runningBalance,earned:limit>0?Math.round((data.withdrawals-data.deposits)*100)/100:null});
+    const openingOverrideKey=monthKey(year,month)+'-openingOverride-manual';
+    let hasManualOpening=false;
+    try{hasManualOpening=localStorage.getItem(openingOverrideKey)==='1';}catch(error){}
+    points.push({
+      x:20+920*(month+1)/12,
+      balance:runningBalance,
+      earned:limit>0?Math.round((data.withdrawals-data.deposits)*100)/100:null,
+      balanceEntered:limit>0&&(Math.abs(data.dailyNet)>0||data.depositCount>0||data.withdrawalCount>0||hasManualOpening)
+    });
   }
   return {
     points,opening:annualOpeningBalance(year,now),closing:runningBalance,
@@ -2980,9 +2986,8 @@ function renderAnnualView(){
   document.getElementById('yearBalanceLine').setAttribute('d',curvePath(balanceChartPoints,0,12));
   const balanceFormat=n=>String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
   document.getElementById('yearBalancePoints').innerHTML=balanceChartPoints.slice(1).map((p,index)=>{
-    // January and February 2026 contain legacy balance values; keep the
-    // balance curve intact but don't show those two misleading annotations.
-    if(viewYear===2026&&index<2)return '';
+    // Show closing balances only for months with user-entered balance activity.
+    if(!data.points[index]?.balanceEntered)return '';
     const value=balanceValues[index+1];
     const labelY=p.y<38?p.y+19:p.y-11;
     return '<circle cx="'+p.x+'" cy="'+p.y+'" r="5"/><text x="'+p.x+'" y="'+labelY+'">'+balanceFormat(value)+'</text>';
