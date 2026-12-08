@@ -168,22 +168,25 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .stage.year-view .month-navigation{top:2%;height:5%}
 .stage.year-view .month-navigation .month{font-size:clamp(25px,6vw,54px);line-height:1.15}
 .stage.year-view .period-switch{top:9.2%}
-.stage.year-view .chart{top:17%;height:45%}
+.stage.year-view .chart{top:17%;height:22%}
 .stage.year-view .wallet-dock{top:60%!important;bottom:auto!important}
 .stage.year-view .forecast-value{top:27%!important;font-size:clamp(12px,3vw,24px)}
 .stage.year-view .transaction-stats-heading>span:first-child{font-size:9px}
 .stage.year-view .transaction-stats{padding-top:14px}
 #yearAxis{display:none}
 .stage.year-view #yearAxis{display:block}
+#yearBalanceChart{display:none}
+.stage.year-view #yearBalanceChart{display:block;position:absolute;z-index:2;left:2.7%;width:94.6%;top:34%;height:12%;overflow:visible;pointer-events:none}
+#yearBalanceChart svg{width:100%;height:100%;overflow:visible}
+#yearBalanceChart .year-balance-line{fill:none;stroke:#39cfff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:9 6;filter:drop-shadow(0 0 5px rgba(57,207,255,.75))}
+#yearBalancePoints circle{fill:#39cfff;stroke:#071522;stroke-width:2.5px;filter:drop-shadow(0 0 4px rgba(57,207,255,.85))}
+#yearBalancePoints text{fill:#8ee8ff;font:700 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-anchor:middle;paint-order:stroke;stroke:rgba(5,12,24,.94);stroke-width:4px;stroke-linejoin:round}
+
 #yearLabels{display:none}
 .stage.year-view #yearLabels{position:absolute;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));left:2.7%;width:94.6%;top:24.5%;height:20px;align-items:center;text-align:center;color:rgba(231,239,255,.7);font-size:clamp(8px,2vw,13px);letter-spacing:-.03em;pointer-events:none}
 #yearAxis text{fill:rgba(231,239,255,.62);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-anchor:middle}
 #yearAxis line{stroke:rgba(210,230,255,.12);stroke-width:1}
 #yearAxis circle{fill:#d6ff22;stroke:rgba(214,255,34,.28);stroke-width:4}
-#yearBalanceLine{display:none;fill:none;stroke:#39cfff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:9 6;filter:drop-shadow(0 0 5px rgba(57,207,255,.75))}
-.stage.year-view #yearBalanceLine{display:block}
-#yearBalancePoints circle{fill:#39cfff;stroke:#071522;stroke-width:2.5px;filter:drop-shadow(0 0 4px rgba(57,207,255,.85))}
-#yearBalancePoints text{fill:#8ee8ff;font:700 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-anchor:middle;paint-order:stroke;stroke:rgba(5,12,24,.94);stroke-width:4px;stroke-linejoin:round}
 
 #yearAxis .year-earned-chip{fill:rgba(12,20,35,.96);stroke:rgba(214,255,34,.48);stroke-width:1.5px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
 #yearAxis .year-earned-label{fill:#f8fbff;font:800 26px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.5px;text-anchor:middle}
@@ -191,7 +194,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 @media(max-width:600px){
  .stage.year-view .month-navigation{top:2.4%;height:5%}
  .stage.year-view .period-switch{top:9.5%}
- .stage.year-view .chart{top:18%;height:44%}
+ .stage.year-view .chart{top:18%;height:22%}
  .stage.year-view .wallet-dock{top:60%!important}
  .stage.year-view .forecast-value{top:27%!important}
  .stage.year-view #yearLabels{top:24.5%;font-size:9px}
@@ -1799,16 +1802,20 @@ body{color:#f6f5ff!important}
       <path class="glow" d="M0 146 C55 110 68 70 150 70 C230 70 255 150 335 157 C415 165 430 105 500 94 C550 86 570 107 610 95 C675 78 710 38 788 22"/>
       <path class="line" id="activeLine" d="M0 146 C55 110 68 70 150 70 C230 70 255 150 335 157 C415 165 430 105 500 94 C550 86 570 107 610 95 C675 78 710 38 788 22"/>
       <path class="future" d="M788 22 C824 19 836 61 870 58 C900 55 913 75 930 83 C941 88 950 86 960 87"/>
-      <line id="yearBalanceLane" x1="0" x2="960" y1="215" y2="215" stroke="rgba(57,207,255,.16)" stroke-width="1.5" stroke-dasharray="4 8"/>
-      <path id="yearBalanceLine" class="year-balance-line" d="" aria-label="Баланс по месяцам"/>
-      <g id="yearBalancePoints" aria-hidden="true"></g>
-      
+
       <circle class="marker-halo" cx="580" cy="30" r="19"/>
       <circle class="marker" cx="580" cy="30" r="8.5"/>
       <g id="negativePoints" aria-hidden="true"></g><g id="transactionPoints" aria-hidden="true"></g><g id="yearAxis" aria-hidden="true"></g><circle class="forecast-marker" id="forecastMarker" cx="940" cy="87" r="5"/>
     </svg>
   </div>
   <div id="yearLabels" aria-hidden="true"><span>Янв</span><span>Фев</span><span>Мар</span><span>Апр</span><span>Май</span><span>Июн</span><span>Июл</span><span>Авг</span><span>Сен</span><span>Окт</span><span>Ноя</span><span>Дек</span></div>
+  <div id="yearBalanceChart" aria-label="График баланса по месяцам">
+    <svg viewBox="0 0 960 160" preserveAspectRatio="none" role="img" aria-label="Баланс на конец каждого месяца">
+      <line x1="0" x2="960" y1="80" y2="80" stroke="rgba(57,207,255,.18)" stroke-width="1.5" stroke-dasharray="4 8"/>
+      <path id="yearBalanceLine" class="year-balance-line" d=""/>
+      <g id="yearBalancePoints" aria-hidden="true"></g>
+    </svg>
+  </div>
   <button class="pill" id="value" type="button" aria-label="Edit starting deposit" title="Edit starting deposit">$123</button>
   <div class="forecast-value" id="forecastValue" aria-label="Projected month-end balance">≈ $0</div>
   <div class="days-window" id="daysWindow" aria-label="Scroll dates horizontally">
@@ -2834,7 +2841,7 @@ function setPeriodView(yearMode){
   isYearView=Boolean(yearMode);
   const stage=document.querySelector('.stage');
   stage.classList.toggle('year-view',isYearView);
-  document.querySelector('.chart svg').setAttribute('viewBox',isYearView?'0 0 960 420':'0 0 960 240');
+  document.querySelector('.chart svg').setAttribute('viewBox','0 0 960 240');
   document.getElementById('monthViewButton').classList.toggle('active',!isYearView);
   document.getElementById('yearViewButton').classList.toggle('active',isYearView);
   document.getElementById('monthViewButton').setAttribute('aria-pressed',String(!isYearView));
@@ -2992,23 +2999,18 @@ function renderAnnualView(){
   const balanceValues=[data.opening,...data.points.map(p=>p.balance)];
   const balanceMin=Math.min(...balanceValues),balanceMax=Math.max(...balanceValues);
   const balanceRange=balanceMax-balanceMin;
-  // Place the account-balance series in its own lower chart lane,
-  // leaving the monthly net-result series above it.
+  // Render account balances in the separate lower area marked by the user.
   const balanceChartPoints=balanceValues.map((balance,index)=>({
     x:index===0?0:chartPointsYear[index].x,
-    y:balanceRange<0.01?300:365-130*(balance-balanceMin)/balanceRange
+    y:balanceRange<0.01?80:140-120*(balance-balanceMin)/balanceRange
   }));
-  document.getElementById('yearBalanceLine').setAttribute('transform','translate(0 0)');
-  document.getElementById('yearBalancePoints').setAttribute('transform','translate(0 0)');
-  const balanceLane=document.getElementById('yearBalanceLane');
-  if(balanceLane)balanceLane.setAttribute('y1','215');
   document.getElementById('yearBalanceLine').setAttribute('d',curvePath(balanceChartPoints,0,12));
   const balanceFormat=n=>String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
   document.getElementById('yearBalancePoints').innerHTML=balanceChartPoints.slice(1).map((p,index)=>{
     // Show closing balances only for months with user-entered balance activity.
     if(!data.points[index]?.balanceEntered)return '';
     const value=balanceValues[index+1];
-    const labelY=p.y>345?p.y-13:p.y+20;
+    const labelY=p.y<28?p.y+19:p.y-12;
     return '<circle cx="'+p.x+'" cy="'+p.y+'" r="5"/><text x="'+p.x+'" y="'+labelY+'">'+balanceFormat(value)+'</text>';
   }).join('');
   const now=data.now;
