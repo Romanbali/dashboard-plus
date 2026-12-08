@@ -1780,6 +1780,20 @@ body{color:#f6f5ff!important}
 @media(max-width:420px){
  .stage.year-view .wallet-dock{top:auto!important;bottom:2%!important}
 }
+
+/* Final annual balance placement: dedicated row in the empty space below the earnings chart. */
+.stage.year-view #yearBalanceChart{
+  display:block!important;
+  position:absolute!important;
+  z-index:20!important;
+  left:6.5%!important;
+  width:87%!important;
+  top:35.5%!important;
+  height:13.5%!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+}
+.stage.year-view #yearBalanceChart svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
 </style>
 </head>
 <body translate="no" class="notranslate"><div id="cloudAuth" hidden><section class="auth-card"><h2>Dashboard Plus</h2><p>Финансовая история хранится в облаке. Войдите в существующий аккаунт, чтобы восстановить её после очистки данных браузера.</p><label for="cloudUsername">Логин</label><input id="cloudUsername" value="roman" autocomplete="username"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password"><button id="cloudLogin" type="button">Войти по паролю</button><button id="cloudMagicLink" class="secondary" type="button">Получить ссылку для входа на почту</button><div id="authStatus" role="status"></div></section></div>
