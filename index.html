@@ -2990,17 +2990,35 @@ function calculateAnnualSummary(year){
       balanceEntered:limit>0&&(Math.abs(data.dailyNet)>0||data.depositCount>0||data.withdrawalCount>0||hasManualOpening)
     });
   }
-  // Project only the unfilled tail of the selected year from the last entered day.
-  // If no daily change has been entered, keep the existing flat balance baseline.
+  // When viewing a future year, reuse the latest entered daily change from
+  // the current year as the forecast trend for every day of the selected year.
+  if(year>now.year && lastFilledChange===null){
+    for(let month=0;month<=now.month;month++){
+      const limit=annualDaysToInclude(now.year,month,now);
+      const opening=monthOpeningBalance(now.year,month);
+      const data=annualMonthData(now.year,month,opening,limit);
+      const dailyValues=storedMonthAmounts(now.year,month);
+      for(let day=0;day<limit;day++){
+        const transactionChange=data.transactions.reduce((sum,t)=>sum+(t.day===day?(t.type==='deposit'?Number(t.amount)+(Number(t.bonusAmount)||0):-Number(t.amount)):0),0);
+        const change=Math.round(((Number(dailyValues[day])||0)+transactionChange)*100)/100;
+        if(Math.abs(change)>0.000001){
+          lastFilledChange=change;
+          lastFilledMonth=month;
+          lastFilledDay=day;
+        }
+      }
+    }
+  }
+  // Project the unfilled tail of the selected year from the latest entered daily change.
   let projectedClosing=runningBalance;
   if(lastFilledChange!==null && year>=now.year){
-    projectedClosing=lastFilledBalance;
-    for(let month=lastFilledMonth;month<12;month++){
+    projectedClosing=year>now.year?annualOpeningBalance(year,now):lastFilledBalance;
+    for(let month=year>now.year?0:lastFilledMonth;month<12;month++){
       const daysInMonth=new Date(year,month+1,0).getDate();
-      const firstDay=month===lastFilledMonth?lastFilledDay+1:0;
+      const firstDay=year>now.year?0:(month===lastFilledMonth?lastFilledDay+1:0);
       const lastDay=daysInMonth-1;
       for(let day=firstDay;day<=lastDay;day++) projectedClosing=Math.round((projectedClosing+lastFilledChange)*100)/100;
-      if(month>=lastFilledMonth) points[month].balance=projectedClosing;
+      points[month].balance=projectedClosing;
     }
   }
   return {
