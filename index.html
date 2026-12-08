@@ -3602,23 +3602,21 @@ dashboardStage.addEventListener('click',event=>{
         '<label>Выводы ($)<input type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" data-plan-field="withdrawals" data-plan-month="'+index+'" value="'+safe(monthPlan.withdrawals)+'"></label>'+
       '</div></article>';
   }).join('');
-  root.querySelectorAll('input[data-plan-field]').forEach(input=>{
-    input.addEventListener('change',()=>{
-      const updated=loadAnnualPlan(viewYear);
+  root.onchange=event=>{
+    const input=event.target;
+    const updated=loadAnnualPlan(viewYear);
+    if(input.id==='annualGoalInput'){
+      const value=input.value.trim();
+      updated.goalBalance=value!==''&&Number.isFinite(Number(value))?String(Math.max(0,Number(value))):'';
+    }else if(input.matches('input[data-plan-field]')){
       const index=Number(input.dataset.planMonth),field=input.dataset.planField;
       if(!Number.isInteger(index)||index<0||index>11||!['balance','deposits','withdrawals'].includes(field))return;
       const value=input.value.trim();
       updated.months[index][field]=value!==''&&Number.isFinite(Number(value))?String(Math.max(0,Number(value))):'';
-      if(!saveAnnualPlan(viewYear,updated))alert('Не удалось сохранить план. Проверьте память браузера.');
-      renderAnnualPlanner(data);
-    });
-  });
-  document.getElementById('annualGoalInput').addEventListener('change',event=>{
-    const updated=loadAnnualPlan(viewYear),value=event.target.value.trim();
-    updated.goalBalance=value!==''&&Number.isFinite(Number(value))?String(Math.max(0,Number(value))):'';
+    }else return;
     if(!saveAnnualPlan(viewYear,updated))alert('Не удалось сохранить план. Проверьте память браузера.');
     renderAnnualPlanner(data);
-  });
+  };
 }
 function renderAnnualView(){
   document.getElementById('monthTitle').textContent=String(viewYear);
