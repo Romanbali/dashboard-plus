@@ -1317,6 +1317,20 @@ body{color:#f6f5ff!important}
 .stage.year-view .wallet-dock{top:auto!important;bottom:1.5%!important}.stage.year-view .transaction-stats{padding-top:10px}.stage.year-view .transaction-stats-grid{gap:6px}.stage.year-view .transaction-stat{padding:9px 8px}.stage.year-view .bottom-actions{margin-top:9px}
 @media(max-height:720px){.stage.year-view .annual-planner{top:16%;bottom:34%}.stage.year-view .wallet-dock{bottom:1%!important}}
 @media(min-width:700px){.stage.year-view .annual-planner{left:12%;right:12%;max-width:900px;margin:auto}.annual-month-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Clean-slate annual tab: keep only the year navigation and period switch. */
+.stage.year-view .chart,
+.stage.year-view #yearLabels,
+.stage.year-view #yearBalanceChart,
+.stage.year-view .annual-planner,
+.stage.year-view .forecast-value,
+.stage.year-view .wallet-dock,
+.stage.year-view .days-window,
+.stage.year-view .edit-selection-button,
+.stage.year-view #value,
+.stage.year-view .bottom-actions{display:none!important}
+.stage.year-view .month-navigation{display:flex!important;visibility:visible!important;opacity:1!important}
+.stage.year-view .period-switch{display:flex!important;visibility:visible!important;opacity:1!important}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
@@ -1863,16 +1877,7 @@ body{color:#f6f5ff!important}
       <g id="yearBalancePoints" aria-hidden="true"></g>
     </svg>
   </div>
-<section class="annual-planner" id="annualPlanner" aria-label="Годовой финансовый план">
-<div class="annual-plan-hero"><div class="annual-plan-hero-top">
-<div><span class="annual-kicker">ФИНАНСОВАЯ ЦЕЛЬ</span><strong class="annual-goal-value" id="annualGoalValue">$0</strong></div>
-<label class="annual-goal-input-wrap">Цель на год <span>$ <input id="annualGoalInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Например, 50000" aria-label="Целевой баланс на конец года"></span></label>
-</div><div class="annual-progress-track"><div id="annualGoalProgress"></div></div>
-<div class="annual-plan-meta"><span id="annualCurrentBalance">Баланс сейчас · —</span><span id="annualGoalRemaining">Укажи цель года</span></div></div>
-<div class="annual-plan-summary"><div><span>ПЛАН ПОПОЛНЕНИЙ</span><strong id="annualPlannedDeposits">$0</strong></div><div><span>ПЛАН ВЫВОДОВ</span><strong id="annualPlannedWithdrawals">$0</strong></div><div><span>ПЛАНОВЫЙ БАЛАНС</span><strong id="annualPlannedBalance">$0</strong></div></div>
-<div class="annual-month-heading"><strong>Финансовый маршрут</strong><span>Факт и план · 12 месяцев</span></div>
-<div class="annual-month-grid" id="annualMonthGrid"></div>
-<p class="annual-plan-note">План сохраняется на этом устройстве и входит в резервную копию. Фактические данные берутся из истории календаря и операций.</p></section>
+
   <button class="pill" id="value" type="button" aria-label="Edit starting deposit" title="Edit starting deposit">$123</button>
   <div class="forecast-value" id="forecastValue" aria-label="Projected month-end balance">≈ $0</div>
   <div class="days-window" id="daysWindow" aria-label="Scroll dates horizontally">
@@ -3080,152 +3085,17 @@ function renderAnnualStats(data=calculateAnnualSummary(viewYear)){
   document.getElementById('statsDepositsCount').textContent=futureOnly?'Нет данных':operations(data.depositCount);
   document.getElementById('statsWithdrawalsCount').textContent=futureOnly?'Нет данных':operations(data.withdrawalCount);
 }
-function annualPlanStorageKey(year){return 'dashboardPlusAnnualPlan-'+year;}
-function loadAnnualPlan(year){
- const empty={goalBalance:'',months:Array.from({length:12},()=>({balance:'',deposits:'',withdrawals:''}))};
- try{const saved=JSON.parse(localStorage.getItem(annualPlanStorageKey(year))||'null');if(!saved||typeof saved!=='object')return empty;
-  const clean=v=>Number.isFinite(Number(v))&&v!==''?String(Math.max(0,Number(v))):'';
-  const months=Array.from({length:12},(_,i)=>{const m=Array.isArray(saved.months)?saved.months[i]:null;return {balance:clean(m&&m.balance),deposits:clean(m&&m.deposits),withdrawals:clean(m&&m.withdrawals)};});
-  return {goalBalance:clean(saved.goalBalance),months};
- }catch(error){return empty;}
-}
-function saveAnnualPlan(year,plan){try{localStorage.setItem(annualPlanStorageKey(year),JSON.stringify(plan));return true;}catch(error){console.error('Annual plan save failed',error);return false;}}
-function renderAnnualPlanner(data){
- const root=document.getElementById('annualPlanner');if(!root)return;
- const plan=loadAnnualPlan(viewYear),money=v=>String.fromCharCode(36)+Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2});
- const names=['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'];
- const now=data.now,elapsed=viewYear<now.year?12:viewYear>now.year?0:now.month+1,current=Number(data.latestBalance)||0,goal=Number(plan.goalBalance)||0;
- const progress=goal>0?Math.max(0,Math.min(100,current/goal*100)):0;
- const deposits=plan.months.reduce((a,m)=>a+(Number(m.deposits)||0),0),withdrawals=plan.months.reduce((a,m)=>a+(Number(m.withdrawals)||0),0);
- document.getElementById('annualGoalValue').textContent=goal>0?money(goal):'Цель не задана';
- document.getElementById('annualGoalInput').value=plan.goalBalance;document.getElementById('annualGoalProgress').style.width=progress.toFixed(1)+'%';
- document.getElementById('annualCurrentBalance').textContent=(viewYear>now.year?'Начальный баланс · ':viewYear<now.year?'Баланс на конец года · ':'Текущий баланс · ')+money(current);
- document.getElementById('annualGoalRemaining').textContent=goal>0?(current>=goal?'Цель достигнута':'До цели · '+money(goal-current)):'Укажи цель года';
- document.getElementById('annualPlannedDeposits').textContent=money(deposits);document.getElementById('annualPlannedWithdrawals').textContent=money(withdrawals);
- const lastBalanceTarget=plan.months.slice().reverse().find(m=>m.balance!=='');
- document.getElementById('annualPlannedBalance').textContent=lastBalanceTarget?money(lastBalanceTarget.balance):money((Number(data.opening)||0)+deposits-withdrawals);
- const grid=document.getElementById('annualMonthGrid');grid.replaceChildren();
- names.forEach((name,i)=>{
-  const p=data.points[i]||{},m=plan.months[i],hasFact=!!p.balanceEntered,isCurrent=i===now.month&&viewYear===now.year,isFuture=i>=elapsed;
-  const card=document.createElement('article');card.className='annual-month-card'+(isCurrent?' is-current':'')+(isFuture?' is-future':'');
-  const head=document.createElement('div');head.className='annual-month-card-head';const title=document.createElement('strong');title.textContent=name;const status=document.createElement('small');status.textContent=isCurrent?'ТЕКУЩИЙ':isFuture?'ПЛАН':'ИСТОРИЯ';head.append(title,status);card.append(head);
-  const facts=document.createElement('div');facts.className='annual-month-fact';const balance=document.createElement('span');balance.textContent='Баланс по факту ';const balanceValue=document.createElement('b');balanceValue.textContent=hasFact?money(p.recordedBalance):'Нет записей';balance.append(balanceValue);
-  const hasOps=!!(p.depositCount||p.withdrawalCount),ops=document.createElement('span');ops.textContent='Пополнения '+(hasOps?money(p.deposits):'—')+' · Выводы '+(hasOps?money(p.withdrawals):'—');facts.append(balance,ops);card.append(facts);
-  const inputs=document.createElement('div');inputs.className='annual-month-inputs';
-  [['balance','Целевой баланс ($)'],['deposits','Пополнения ($)'],['withdrawals','Выводы ($)']].forEach(([field,labelText])=>{const label=document.createElement('label');label.append(document.createTextNode(labelText));const input=document.createElement('input');input.type='number';input.min='0';input.step='0.01';input.inputMode='decimal';input.placeholder=field==='balance'?'—':'0';input.value=m[field];input.dataset.planField=field;input.dataset.planMonth=String(i);label.append(input);inputs.append(label);});
-  card.append(inputs);grid.append(card);
- });
- root.onchange=event=>{const input=event.target,updated=loadAnnualPlan(viewYear);
-  if(input.id==='annualGoalInput'){const v=input.value.trim();updated.goalBalance=v!==''&&Number.isFinite(Number(v))?String(Math.max(0,Number(v))):'';}
-  else if(input.dataset&&input.dataset.planField){const i=Number(input.dataset.planMonth),field=input.dataset.planField;if(!Number.isInteger(i)||i<0||i>11||!['balance','deposits','withdrawals'].includes(field))return;const v=input.value.trim();updated.months[i][field]=v!==''&&Number.isFinite(Number(v))?String(Math.max(0,Number(v))):'';}
-  else return;if(!saveAnnualPlan(viewYear,updated))alert('Не удалось сохранить план. Проверьте память браузера.');renderAnnualPlanner(data);
- };
-}
 function renderAnnualView(){
+  // The annual tab is intentionally an empty workspace for a clean-slate rebuild.
   document.getElementById('monthTitle').textContent=String(viewYear);
-  const data=calculateAnnualSummary(viewYear);
-  // Actual months show their recorded net result. Future months estimate
-  // withdrawals as 30% of the projected month-end account balance.
-  const forecastNow=data.now;
-  const forecastElapsedMonths=viewYear<forecastNow.year?12:viewYear>forecastNow.year?0:forecastNow.month+1;
-  const monthlyResults=data.points.map((p,index)=>index>=forecastElapsedMonths
-    ?Math.round(Math.max(0,Number(p.balance)||0)*0.30*100)/100
-    :p.earned);
-  const knownResults=monthlyResults.filter(value=>value!==null);
-  const min=Math.min(0,...knownResults),max=Math.max(0,...knownResults),range=max-min;
-  // Derive each point's SVG x-coordinate from the actual rendered month label.
-  const yearSvgForPoints=document.querySelector('.chart svg');
-  const yearSvgRectForPoints=yearSvgForPoints.getBoundingClientRect();
-  const monthLabelCenters=Array.from(document.querySelectorAll('#yearLabels span')).map(label=>{
-    const rect=label.getBoundingClientRect();
-    return (rect.left+rect.width/2-yearSvgRectForPoints.left)*960/yearSvgRectForPoints.width;
-  });
-  const chartPointsYear=[{x:0,earned:null,value:0},...monthlyResults.map((earned,index)=>({
-    x:monthLabelCenters[index],
-    earned,
-    value:earned===null?0:earned
-  }))].map(point=>({
-    ...point,
-    y:range<0.01?108:178-136*(point.value-min)/range
-  }));
-  // The second annual series shows the account balance, independently scaled
-  // so it remains readable alongside monthly net results.
-  const balanceValues=[data.opening,...data.points.map(p=>p.balance)];
-  const balanceMin=Math.min(...balanceValues),balanceMax=Math.max(...balanceValues);
-  const balanceRange=balanceMax-balanceMin;
-  // Render account balances in the separate lower area marked by the user.
-  const balanceChartPoints=balanceValues.map((balance,index)=>({
-    x:index===0?0:chartPointsYear[index].x,
-    y:balanceRange<0.01?80:140-120*(balance-balanceMin)/balanceRange
-  }));
-  const now=data.now;
-  const elapsedMonths=viewYear<now.year?12:viewYear>now.year?0:now.month+1;
-  document.getElementById('yearBalanceLine').setAttribute('d',elapsedMonths>0?curvePath(balanceChartPoints,0,elapsedMonths):'');
-  document.getElementById('yearBalanceFutureLine').setAttribute('d',elapsedMonths<12?curvePath(balanceChartPoints,elapsedMonths,12):'');
-  // Future months are muted; elapsed months retain the cyan balance guides.
-  document.getElementById('yearBalanceGuides').innerHTML=balanceChartPoints.slice(1).map((p,index)=>{
-    const futureMonth=index>=elapsedMonths;
-    return '<line class="'+(futureMonth?'future-month-guide':'')+'" x1="'+p.x+'" y1="0" x2="'+p.x+'" y2="'+(80+p.y*.5)+'"/>';
-  }).join('');
-  const balanceFormat=n=>String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-  document.getElementById('yearBalancePoints').innerHTML=balanceChartPoints.slice(1).map((p,index)=>{
-    const isForecast=index>=elapsedMonths;
-    // Actual months need entered data; forecast months always show their projected balance in gray.
-    if(!isForecast&&!data.points[index]?.balanceEntered)return '';
-    const value=balanceValues[index+1];
-    const labelY=p.y<28?p.y+19:p.y-12;
-    const pointClass=isForecast?' class="forecast-balance-point"':'';
-    const labelClass=isForecast?' class="forecast-balance-label"':'';
-    return '<circle'+pointClass+' cx="'+p.x+'" cy="'+p.y+'" r="5"/><text'+labelClass+' x="'+p.x+'" y="'+labelY+'">'+balanceFormat(value)+'</text>';
-  }).join('');
-  const elapsed=viewYear<now.year?12:viewYear>now.year?0:now.month+1;
-  const active=elapsed>0?curvePath(chartPointsYear,0,elapsed):'';
-  const future=elapsed<12?curvePath(chartPointsYear,elapsed,12):'';
-  document.getElementById('activeLine').setAttribute('d',active);
-  document.querySelector('svg path.glow').setAttribute('d',active);
-  document.querySelector('svg path.future').setAttribute('d',future);
-  document.getElementById('negativePoints').innerHTML='';
-  document.getElementById('transactionPoints').innerHTML='';
-  const marker=chartPointsYear[elapsed];
-  document.querySelector('.marker').setAttribute('cx',marker.x);
-  document.querySelector('.marker').setAttribute('cy',marker.y);
-  document.querySelector('.marker-halo').setAttribute('cx',marker.x);
-  document.querySelector('.marker-halo').setAttribute('cy',marker.y);
-  const end=chartPointsYear[12];
-  document.getElementById('forecastMarker').setAttribute('cx',end.x);
-  document.getElementById('forecastMarker').setAttribute('cy',end.y);
-  const format=n=>String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-  const forecast=document.getElementById('forecastValue');
-  if(viewYear>now.year) forecast.textContent='Начальный баланс · '+format(data.opening);
-  else if(viewYear===now.year) forecast.textContent='Баланс на '+now.day+' '+new Intl.DateTimeFormat('ru-RU',{month:'short'}).format(new Date(now.year,now.month,1)).replace('.','')+' · '+format(data.closing);
-  else forecast.textContent='Баланс на конец года · '+format(data.closing);
-  forecast.style.left='50%';forecast.style.top='27%';forecast.style.transform='translateX(-50%)';
-  renderAnnualStats(data);
-  renderAnnualPlanner(data);
-  const monthNames=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
-  const yearSvg=document.querySelector('.chart svg');
-  const yearSvgRect=yearSvg.getBoundingClientRect();
-  const yearLabelsRect=document.getElementById('yearLabels').getBoundingClientRect();
-  const labelY=Math.max(0,Math.min(240,(yearLabelsRect.top+yearLabelsRect.height/2-yearSvgRect.top)*240/yearSvgRect.height));
-  document.getElementById('yearAxis').innerHTML=monthNames.map((name,index)=>{
-    const p=chartPointsYear[index+1];
-    const guideEnd=Math.max(p.y, labelY);
-    const isForecast=index>=forecastElapsedMonths;
-    const amount=Number(monthlyResults[index])||0;
-    const compactAmount='$'+Math.round(Math.abs(amount)).toLocaleString('en-US');
-    const earned=isForecast?'≈ '+compactAmount:(p.earned===null?'—':'$'+Math.round(Math.abs(amount)).toLocaleString('en-US'));
-    const amountY=p.y<48?p.y+27:(index%2===0?p.y-12:p.y+25);
-    const guideClass=isForecast?'forecast-earned-guide':'';
-    const labelClass=isForecast?'year-earned-label forecast-earned-label':'year-earned-label';
-    return '<line class="'+guideClass+'" x1="'+p.x+'" y1="'+(p.y+4)+'" x2="'+p.x+'" y2="'+guideEnd+'" stroke="rgba(214,255,34,.24)" stroke-width="1" stroke-dasharray="2 5"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3"/><text class="'+labelClass+'" x="'+p.x+'" y="'+amountY+'">'+earned+'</text>';
-  }).join('');
   document.getElementById('previousMonth').setAttribute('aria-label','Предыдущий год');
-  document.getElementById('nextMonth').setAttribute('aria-label','Следующий год');
   document.getElementById('previousMonth').disabled=viewYear<=2026;
   document.getElementById('previousMonth').setAttribute('aria-disabled',String(viewYear<=2026));
+  document.getElementById('nextMonth').setAttribute('aria-label','Следующий год');
   document.getElementById('nextMonth').disabled=viewYear>=2100;
   document.getElementById('nextMonth').setAttribute('aria-disabled',String(viewYear>=2100));
 }
+
 document.getElementById('monthViewButton').addEventListener('click',()=>setPeriodView(false));
 document.getElementById('yearViewButton').addEventListener('click',()=>setPeriodView(true));
 document.getElementById('previousMonth').addEventListener('click',()=>{
