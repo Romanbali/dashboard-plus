@@ -198,6 +198,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 
 #yearAxis .year-earned-chip{fill:rgba(12,20,35,.96);stroke:rgba(214,255,34,.48);stroke-width:1.5px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
 #yearAxis .year-earned-label{fill:#f8fbff;font:800 26px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.5px;text-anchor:middle}
+#yearAxis .year-earned-chip.forecast-earned-chip{fill:rgba(35,40,50,.94);stroke:rgba(157,166,181,.5)}
+#yearAxis .year-earned-label.forecast-earned-label{fill:#aeb6c3}
 @media(max-width:600px){#yearAxis .year-earned-label{font-size:25px}}
 @media(max-width:600px){
  .stage.year-view .month-navigation{top:2.4%;height:5%}
@@ -3047,9 +3049,13 @@ function renderAnnualStats(data=calculateAnnualSummary(viewYear)){
 function renderAnnualView(){
   document.getElementById('monthTitle').textContent=String(viewYear);
   const data=calculateAnnualSummary(viewYear);
-  // Plot each month's own net result (withdrawals minus deposits), not the
-  // running account balance. Unknown future months sit on the zero baseline.
-  const monthlyResults=data.points.map(p=>p.earned);
+  // Actual months show their recorded net result. Future months estimate
+  // withdrawals as 30% of the projected month-end account balance.
+  const forecastNow=data.now;
+  const forecastElapsedMonths=viewYear<forecastNow.year?12:viewYear>forecastNow.year?0:forecastNow.month+1;
+  const monthlyResults=data.points.map((p,index)=>index>=forecastElapsedMonths
+    ?Math.round(Math.max(0,Number(p.balance)||0)*0.30*100)/100
+    :p.earned);
   const knownResults=monthlyResults.filter(value=>value!==null);
   const min=Math.min(0,...knownResults),max=Math.max(0,...knownResults),range=max-min;
   // Derive each point's SVG x-coordinate from the actual rendered month label.
@@ -3128,11 +3134,14 @@ function renderAnnualView(){
   document.getElementById('yearAxis').innerHTML=monthNames.map((name,index)=>{
     const p=chartPointsYear[index+1];
     const guideEnd=Math.max(p.y, labelY);
-    const earned=p.earned===null?'—':(p.earned>0?'+':p.earned<0?'−':'')+format(Math.abs(p.earned));
+    const isForecast=index>=forecastElapsedMonths;
+    const earned=(isForecast?'≈ ':'')+(p.earned===null?'—':(monthlyResults[index]>0?'+':monthlyResults[index]<0?'−':'')+format(Math.abs(monthlyResults[index])));
     const amountY=p.y<48?p.y+30:(index%2===0?p.y-16:p.y+30);
     const chipWidth=Math.max(58,earned.length*15+18);
     const chipY=amountY-22;
-    return '<line x1="'+p.x+'" y1="'+(p.y+4)+'" x2="'+p.x+'" y2="'+guideEnd+'" stroke="rgba(214,255,34,.34)" stroke-width="1.25" stroke-dasharray="3 4"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3.5"/><rect class="year-earned-chip" x="'+(p.x-chipWidth/2)+'" y="'+chipY+'" width="'+chipWidth+'" height="29" rx="10"/><text class="year-earned-label" x="'+p.x+'" y="'+amountY+'">'+earned+'</text>';
+    const chipClass=isForecast?'year-earned-chip forecast-earned-chip':'year-earned-chip';
+    const labelClass=isForecast?'year-earned-label forecast-earned-label':'year-earned-label';
+    return '<line x1="'+p.x+'" y1="'+(p.y+4)+'" x2="'+p.x+'" y2="'+guideEnd+'" stroke="rgba(214,255,34,.34)" stroke-width="1.25" stroke-dasharray="3 4"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3.5"/><rect class="'+chipClass+'" x="'+(p.x-chipWidth/2)+'" y="'+chipY+'" width="'+chipWidth+'" height="29" rx="10"/><text class="'+labelClass+'" x="'+p.x+'" y="'+amountY+'">'+earned+'</text>';
   }).join('');
   document.getElementById('previousMonth').setAttribute('aria-label','Предыдущий год');
   document.getElementById('nextMonth').setAttribute('aria-label','Следующий год');
