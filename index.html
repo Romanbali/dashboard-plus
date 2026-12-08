@@ -2938,11 +2938,14 @@ function calculateAnnualSummary(year){
     const entry=dailyByMonth[month];
     const actualDays=year<now.year?entry.days:annualDaysToInclude(year,month,now);
     let monthResult=entry.daily.slice(0,actualDays).reduce((sum,value)=>sum+(Number.isFinite(Number(value))?Number(value):0),0);
-    if(anchorMonth>=0&&year===now.year&&month>=anchorMonth){
-      const firstForecastDay=month===anchorMonth?anchorDay+1:0;
-      const daysInMonth=entry.days;
-      monthResult+=Math.max(0,daysInMonth-Math.max(actualDays,firstForecastDay))*forecastDaily;
-      if(month===anchorMonth&&actualDays<=anchorDay)monthResult+=Math.max(0,daysInMonth-anchorDay-1)*forecastDaily;
+    if(anchorMonth>=0&&year===now.year&&month===anchorMonth){
+      // Keep recorded values through the last filled day, then repeat that
+      // day's amount for every remaining day in this month.
+      monthResult=entry.daily.slice(0,anchorDay+1).reduce((sum,value)=>sum+(Number.isFinite(Number(value))?Number(value):0),0);
+      monthResult+=Math.max(0,entry.days-anchorDay-1)*forecastDaily;
+    }else if(anchorMonth>=0&&year===now.year&&month>anchorMonth){
+      // Later months are forecast from day one using the latest filled daily amount.
+      monthResult=entry.days*forecastDaily;
     }
     points[month].earned=year>now.year?null:Math.round(monthResult*100)/100;
     points[month].projected=year===now.year&&anchorMonth>=0&&month>=anchorMonth;
