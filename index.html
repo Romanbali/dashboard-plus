@@ -3136,7 +3136,12 @@ function renderAnnualView(){
     const guideEnd=Math.max(p.y, labelY);
     const isForecast=index>=forecastElapsedMonths;
     const amount=Number(monthlyResults[index])||0;
-    const compactAmount=amount>=1000?'
+    const compactAmount='$'+Math.round(Math.abs(amount)).toLocaleString('en-US');
+    const earned=isForecast?'≈ '+compactAmount:(p.earned===null?'—':'$'+Math.round(Math.abs(amount)).toLocaleString('en-US'));
+    const amountY=p.y<48?p.y+27:(index%2===0?p.y-12:p.y+25);
+    const guideClass=isForecast?'forecast-earned-guide':'';
+    const labelClass=isForecast?'year-earned-label forecast-earned-label':'year-earned-label';
+    return '<line class="'+guideClass+'" x1="'+p.x+'" y1="'+(p.y+4)+'" x2="'+p.x+'" y2="'+guideEnd+'" stroke="rgba(214,255,34,.24)" stroke-width="1" stroke-dasharray="2 5"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3"/><text class="'+labelClass+'" x="'+p.x+'" y="'+amountY+'">'+earned+'</text>';
   }).join('');
   document.getElementById('previousMonth').setAttribute('aria-label','Предыдущий год');
   document.getElementById('nextMonth').setAttribute('aria-label','Следующий год');
