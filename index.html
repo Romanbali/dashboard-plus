@@ -2980,6 +2980,9 @@ function renderAnnualView(){
   document.getElementById('yearBalanceLine').setAttribute('d',curvePath(balanceChartPoints,0,12));
   const balanceFormat=n=>String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
   document.getElementById('yearBalancePoints').innerHTML=balanceChartPoints.slice(1).map((p,index)=>{
+    // January and February 2026 contain legacy balance values; keep the
+    // balance curve intact but don't show those two misleading annotations.
+    if(viewYear===2026&&index<2)return '';
     const value=balanceValues[index+1];
     const labelY=p.y<38?p.y+19:p.y-11;
     return '<circle cx="'+p.x+'" cy="'+p.y+'" r="5"/><text x="'+p.x+'" y="'+labelY+'">'+balanceFormat(value)+'</text>';
