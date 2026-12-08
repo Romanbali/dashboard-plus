@@ -3020,7 +3020,7 @@ function calculateAnnualSummary(year){
     try{hasManualOpening=localStorage.getItem(openingOverrideKey)==='1';}catch(error){}
     points.push({
       x:20+920*(month+1)/12,
-      balance:runningBalance,
+      balance:runningBalance,recordedBalance:runningBalance,
       earned:limit>0?Math.round((data.withdrawals-data.deposits)*100)/100:null,
       deposits:data.deposits,bonus:data.bonus,withdrawals:data.withdrawals,
       depositCount:data.depositCount,withdrawalCount:data.withdrawalCount,daysIncluded:limit,
@@ -3102,13 +3102,14 @@ function renderAnnualPlanner(data){
  document.getElementById('annualCurrentBalance').textContent=(viewYear>now.year?'Начальный баланс · ':viewYear<now.year?'Баланс на конец года · ':'Текущий баланс · ')+money(current);
  document.getElementById('annualGoalRemaining').textContent=goal>0?(current>=goal?'Цель достигнута':'До цели · '+money(goal-current)):'Укажи цель года';
  document.getElementById('annualPlannedDeposits').textContent=money(deposits);document.getElementById('annualPlannedWithdrawals').textContent=money(withdrawals);
- document.getElementById('annualPlannedBalance').textContent=money((Number(data.opening)||0)+deposits-withdrawals);
+ const lastBalanceTarget=plan.months.slice().reverse().find(m=>m.balance!=='');
+ document.getElementById('annualPlannedBalance').textContent=lastBalanceTarget?money(lastBalanceTarget.balance):money((Number(data.opening)||0)+deposits-withdrawals);
  const grid=document.getElementById('annualMonthGrid');grid.replaceChildren();
  names.forEach((name,i)=>{
   const p=data.points[i]||{},m=plan.months[i],hasFact=!!p.balanceEntered,isCurrent=i===now.month&&viewYear===now.year,isFuture=i>=elapsed;
   const card=document.createElement('article');card.className='annual-month-card'+(isCurrent?' is-current':'')+(isFuture?' is-future':'');
   const head=document.createElement('div');head.className='annual-month-card-head';const title=document.createElement('strong');title.textContent=name;const status=document.createElement('small');status.textContent=isCurrent?'ТЕКУЩИЙ':isFuture?'ПЛАН':'ИСТОРИЯ';head.append(title,status);card.append(head);
-  const facts=document.createElement('div');facts.className='annual-month-fact';const balance=document.createElement('span');balance.textContent='Баланс по факту ';const balanceValue=document.createElement('b');balanceValue.textContent=hasFact?money(p.balance):'Нет записей';balance.append(balanceValue);
+  const facts=document.createElement('div');facts.className='annual-month-fact';const balance=document.createElement('span');balance.textContent='Баланс по факту ';const balanceValue=document.createElement('b');balanceValue.textContent=hasFact?money(p.recordedBalance):'Нет записей';balance.append(balanceValue);
   const hasOps=!!(p.depositCount||p.withdrawalCount),ops=document.createElement('span');ops.textContent='Пополнения '+(hasOps?money(p.deposits):'—')+' · Выводы '+(hasOps?money(p.withdrawals):'—');facts.append(balance,ops);card.append(facts);
   const inputs=document.createElement('div');inputs.className='annual-month-inputs';
   [['balance','Целевой баланс ($)'],['deposits','Пополнения ($)'],['withdrawals','Выводы ($)']].forEach(([field,labelText])=>{const label=document.createElement('label');label.append(document.createTextNode(labelText));const input=document.createElement('input');input.type='number';input.min='0';input.step='0.01';input.inputMode='decimal';input.placeholder=field==='balance'?'—':'0';input.value=m[field];input.dataset.planField=field;input.dataset.planMonth=String(i);label.append(input);inputs.append(label);});
