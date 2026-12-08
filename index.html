@@ -2307,6 +2307,8 @@ function monthOpeningBalance(year,month){
   }catch(error){}
   const firstMonth=new Date(2026,9,1);
   const currentMonth=new Date(year,month,1);
+  // There is no recorded opening balance before tracking began on 13 Oct 2026.
+  if(currentMonth<firstMonth) return 0;
   // Only honor the legacy global starting balance when the user explicitly
   // saved a balance in the balance editor. Older versions seeded $200 here.
   let baseDeposit=0;
@@ -2868,18 +2870,21 @@ function annualMonthData(year,month,openingBalance,daysToInclude){
   const key=monthKey(year,month);
   const daily=storedMonthAmounts(year,month);
   const limit=Math.max(0,Math.min(daily.length,Number(daysToInclude)||0));
+  // Tracking began on 13 October 2026. Earlier dates are outside the ledger
+  // and must not contribute to annual totals or closing balances.
+  const firstTrackedDay=year===2026?(month<9?limit:month===9?12:0):0;
   let transactions=[];
   try{
     const raw=JSON.parse(localStorage.getItem(key+'-transactions')||'[]');
     if(Array.isArray(raw)){
       transactions=raw.filter(t=>
-        t&&Number.isInteger(t.day)&&t.day>=0&&t.day<limit&&
+        t&&Number.isInteger(t.day)&&t.day>=firstTrackedDay&&t.day<limit&&
         (t.type==='deposit'||t.type==='withdrawal')&&
         Number.isFinite(Number(t.amount))&&Number(t.amount)>0
       );
     }
   }catch(error){}
-  const dailyNet=daily.slice(0,limit).reduce((sum,n)=>sum+(Number.isFinite(Number(n))?Number(n):0),0);
+  const dailyNet=daily.slice(firstTrackedDay,limit).reduce((sum,n)=>sum+(Number.isFinite(Number(n))?Number(n):0),0);
   let deposits=0,bonus=0,withdrawals=0,depositCount=0,withdrawalCount=0;
   transactions.forEach(t=>{
     if(t.type==='deposit'){
