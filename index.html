@@ -3043,7 +3043,6 @@ function renderAnnualView(){
     const labelY=p.y<28?p.y+19:p.y-12;
     return '<circle cx="'+p.x+'" cy="'+p.y+'" r="5"/><text x="'+p.x+'" y="'+labelY+'">'+balanceFormat(value)+'</text>';
   }).join('');
-  const now=data.now;
   const elapsed=viewYear<now.year?12:viewYear>now.year?0:now.month+1;
   const active=elapsed>0?curvePath(chartPointsYear,0,elapsed):'';
   const future=elapsed<12?curvePath(chartPointsYear,elapsed,12):'';
