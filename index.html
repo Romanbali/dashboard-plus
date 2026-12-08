@@ -1296,6 +1296,27 @@ body{color:#f6f5ff!important}
 .day .calendar-transaction.deposit{color:#54f0b3!important}
 .day .calendar-transaction.withdrawal{color:#d9a0ff!important}
 .day .calendar-transaction.bonus{color:#d7ff35!important;text-shadow:0 0 5px rgba(215,255,53,.42)!important}
+.stage.year-view .chart,.stage.year-view #yearLabels,.stage.year-view #yearBalanceChart,.stage.year-view .forecast-value{display:none!important}
+.stage.year-view .annual-planner{display:block;position:absolute;z-index:3;left:4%;right:4%;top:16.5%;bottom:30%;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 14px;color:#f4f5fb;scrollbar-width:thin;scrollbar-color:rgba(212,255,0,.35) transparent}
+.annual-planner{display:none}.annual-plan-hero{padding:15px;border:1px solid rgba(212,255,0,.26);border-radius:19px;background:linear-gradient(145deg,rgba(30,34,43,.97),rgba(13,15,23,.97))}
+.annual-plan-hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.annual-kicker{display:block;color:#a9adba;font-size:9px;font-weight:800;letter-spacing:.16em;margin-bottom:5px}
+.annual-goal-value{display:block;color:#d4ff00;font-size:clamp(25px,7vw,38px);line-height:1.1;font-weight:800}.annual-goal-input-wrap{display:grid;gap:5px;color:#a9adba;font-size:10px;text-align:right}
+.annual-goal-input-wrap span{display:flex;align-items:center;gap:3px;padding:7px 9px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.055);color:#d4ff00;font-size:12px}
+.annual-goal-input-wrap input{width:92px;max-width:24vw;border:0;outline:0;background:transparent;color:#fff;font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.annual-progress-track{height:8px;margin-top:14px;border-radius:20px;background:rgba(255,255,255,.1);overflow:hidden}.annual-progress-track>div{height:100%;width:0;background:linear-gradient(90deg,#a7d900,#e0ff24);border-radius:20px}
+.annual-plan-meta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:#aeb2bf;font-size:10px}
+.annual-plan-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 15px}.annual-plan-summary>div{min-width:0;padding:10px 9px;border:1px solid rgba(255,255,255,.075);border-radius:12px;background:rgba(28,30,40,.92)}
+.annual-plan-summary span{display:block;color:#9297a6;font-size:8px;font-weight:800;letter-spacing:.07em;line-height:1.3}.annual-plan-summary strong{display:block;margin-top:5px;color:#f4f5fb;font-size:clamp(12px,3.2vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.annual-month-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 8px}.annual-month-heading strong{font-size:14px}.annual-month-heading span{font-size:9px;color:#9297a6}
+.annual-month-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.annual-month-card{min-width:0;padding:11px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(24,26,35,.94)}
+.annual-month-card.is-current{border-color:rgba(212,255,0,.42)}.annual-month-card.is-future{background:rgba(20,22,30,.72)}.annual-month-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.annual-month-card-head strong{font-size:12px;letter-spacing:.04em}.annual-month-card-head small{color:#d4ff00;font-size:8px}.annual-month-fact{display:grid;gap:4px;margin-bottom:9px;color:#aeb2bf;font-size:9px}.annual-month-fact b{color:#f4f5fb;font-size:11px}
+.annual-month-inputs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.annual-month-inputs label{display:grid;gap:4px;color:#9398a7;font-size:8px}.annual-month-inputs label:first-child{grid-column:1/-1}
+.annual-month-inputs input{width:100%;min-width:0;height:31px;padding:0 7px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.055);color:#f5f6fa;font:600 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;outline:none}
+.annual-month-inputs input:focus,.annual-goal-input-wrap span:focus-within{border-color:#d4ff00}.annual-plan-note{margin:10px 3px 0;color:#858a99;font-size:9px;line-height:1.45}
+.stage.year-view .wallet-dock{top:auto!important;bottom:1.5%!important}.stage.year-view .transaction-stats{padding-top:10px}.stage.year-view .transaction-stats-grid{gap:6px}.stage.year-view .transaction-stat{padding:9px 8px}.stage.year-view .bottom-actions{margin-top:9px}
+@media(max-height:720px){.stage.year-view .annual-planner{top:16%;bottom:34%}.stage.year-view .wallet-dock{bottom:1%!important}}
+@media(min-width:700px){.stage.year-view .annual-planner{left:12%;right:12%;max-width:900px;margin:auto}.annual-month-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1">
 <link rel="apple-touch-icon" href="./favicon.svg?v=1">
@@ -1842,6 +1863,16 @@ body{color:#f6f5ff!important}
       <g id="yearBalancePoints" aria-hidden="true"></g>
     </svg>
   </div>
+<section class="annual-planner" id="annualPlanner" aria-label="Годовой финансовый план">
+<div class="annual-plan-hero"><div class="annual-plan-hero-top">
+<div><span class="annual-kicker">ФИНАНСОВАЯ ЦЕЛЬ</span><strong class="annual-goal-value" id="annualGoalValue">$0</strong></div>
+<label class="annual-goal-input-wrap">Цель на год <span>$ <input id="annualGoalInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Например, 50000" aria-label="Целевой баланс на конец года"></span></label>
+</div><div class="annual-progress-track"><div id="annualGoalProgress"></div></div>
+<div class="annual-plan-meta"><span id="annualCurrentBalance">Баланс сейчас · —</span><span id="annualGoalRemaining">Укажи цель года</span></div></div>
+<div class="annual-plan-summary"><div><span>ПЛАН ПОПОЛНЕНИЙ</span><strong id="annualPlannedDeposits">$0</strong></div><div><span>ПЛАН ВЫВОДОВ</span><strong id="annualPlannedWithdrawals">$0</strong></div><div><span>ПЛАНОВЫЙ БАЛАНС</span><strong id="annualPlannedBalance">$0</strong></div></div>
+<div class="annual-month-heading"><strong>Финансовый маршрут</strong><span>Факт и план · 12 месяцев</span></div>
+<div class="annual-month-grid" id="annualMonthGrid"></div>
+<p class="annual-plan-note">План сохраняется на этом устройстве и входит в резервную копию. Фактические данные берутся из истории календаря и операций.</p></section>
   <button class="pill" id="value" type="button" aria-label="Edit starting deposit" title="Edit starting deposit">$123</button>
   <div class="forecast-value" id="forecastValue" aria-label="Projected month-end balance">≈ $0</div>
   <div class="days-window" id="daysWindow" aria-label="Scroll dates horizontally">
@@ -2989,8 +3020,10 @@ function calculateAnnualSummary(year){
     try{hasManualOpening=localStorage.getItem(openingOverrideKey)==='1';}catch(error){}
     points.push({
       x:20+920*(month+1)/12,
-      balance:runningBalance,
+      balance:runningBalance,recordedBalance:runningBalance,
       earned:limit>0?Math.round((data.withdrawals-data.deposits)*100)/100:null,
+      deposits:data.deposits,bonus:data.bonus,withdrawals:data.withdrawals,
+      depositCount:data.depositCount,withdrawalCount:data.withdrawalCount,daysIncluded:limit,
       balanceEntered:limit>0&&(Math.abs(data.dailyNet)>0||data.depositCount>0||data.withdrawalCount>0||hasManualOpening)
     });
   }
@@ -3027,7 +3060,8 @@ function calculateAnnualSummary(year){
   }
   return {
     points,opening:annualOpeningBalance(year,now),closing:year>=now.year?projectedClosing:runningBalance,
-    deposits,bonus,withdrawals,dailyNet,depositCount,withdrawalCount,daysIncluded,now
+    deposits,bonus,withdrawals,dailyNet,depositCount,withdrawalCount,daysIncluded,now,
+    latestBalance:lastFilledBalance===null?annualOpeningBalance(year,now):lastFilledBalance
   };
 }
 function renderAnnualStats(data=calculateAnnualSummary(viewYear)){
@@ -3045,6 +3079,47 @@ function renderAnnualStats(data=calculateAnnualSummary(viewYear)){
   const operations=count=>count+' '+(count===1?'операция':count>=2&&count<=4?'операции':'операций');
   document.getElementById('statsDepositsCount').textContent=futureOnly?'Нет данных':operations(data.depositCount);
   document.getElementById('statsWithdrawalsCount').textContent=futureOnly?'Нет данных':operations(data.withdrawalCount);
+}
+function annualPlanStorageKey(year){return 'dashboardPlusAnnualPlan-'+year;}
+function loadAnnualPlan(year){
+ const empty={goalBalance:'',months:Array.from({length:12},()=>({balance:'',deposits:'',withdrawals:''}))};
+ try{const saved=JSON.parse(localStorage.getItem(annualPlanStorageKey(year))||'null');if(!saved||typeof saved!=='object')return empty;
+  const clean=v=>Number.isFinite(Number(v))&&v!==''?String(Math.max(0,Number(v))):'';
+  const months=Array.from({length:12},(_,i)=>{const m=Array.isArray(saved.months)?saved.months[i]:null;return {balance:clean(m&&m.balance),deposits:clean(m&&m.deposits),withdrawals:clean(m&&m.withdrawals)};});
+  return {goalBalance:clean(saved.goalBalance),months};
+ }catch(error){return empty;}
+}
+function saveAnnualPlan(year,plan){try{localStorage.setItem(annualPlanStorageKey(year),JSON.stringify(plan));return true;}catch(error){console.error('Annual plan save failed',error);return false;}}
+function renderAnnualPlanner(data){
+ const root=document.getElementById('annualPlanner');if(!root)return;
+ const plan=loadAnnualPlan(viewYear),money=v=>String.fromCharCode(36)+Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2});
+ const names=['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'];
+ const now=data.now,elapsed=viewYear<now.year?12:viewYear>now.year?0:now.month+1,current=Number(data.latestBalance)||0,goal=Number(plan.goalBalance)||0;
+ const progress=goal>0?Math.max(0,Math.min(100,current/goal*100)):0;
+ const deposits=plan.months.reduce((a,m)=>a+(Number(m.deposits)||0),0),withdrawals=plan.months.reduce((a,m)=>a+(Number(m.withdrawals)||0),0);
+ document.getElementById('annualGoalValue').textContent=goal>0?money(goal):'Цель не задана';
+ document.getElementById('annualGoalInput').value=plan.goalBalance;document.getElementById('annualGoalProgress').style.width=progress.toFixed(1)+'%';
+ document.getElementById('annualCurrentBalance').textContent=(viewYear>now.year?'Начальный баланс · ':viewYear<now.year?'Баланс на конец года · ':'Текущий баланс · ')+money(current);
+ document.getElementById('annualGoalRemaining').textContent=goal>0?(current>=goal?'Цель достигнута':'До цели · '+money(goal-current)):'Укажи цель года';
+ document.getElementById('annualPlannedDeposits').textContent=money(deposits);document.getElementById('annualPlannedWithdrawals').textContent=money(withdrawals);
+ const lastBalanceTarget=plan.months.slice().reverse().find(m=>m.balance!=='');
+ document.getElementById('annualPlannedBalance').textContent=lastBalanceTarget?money(lastBalanceTarget.balance):money((Number(data.opening)||0)+deposits-withdrawals);
+ const grid=document.getElementById('annualMonthGrid');grid.replaceChildren();
+ names.forEach((name,i)=>{
+  const p=data.points[i]||{},m=plan.months[i],hasFact=!!p.balanceEntered,isCurrent=i===now.month&&viewYear===now.year,isFuture=i>=elapsed;
+  const card=document.createElement('article');card.className='annual-month-card'+(isCurrent?' is-current':'')+(isFuture?' is-future':'');
+  const head=document.createElement('div');head.className='annual-month-card-head';const title=document.createElement('strong');title.textContent=name;const status=document.createElement('small');status.textContent=isCurrent?'ТЕКУЩИЙ':isFuture?'ПЛАН':'ИСТОРИЯ';head.append(title,status);card.append(head);
+  const facts=document.createElement('div');facts.className='annual-month-fact';const balance=document.createElement('span');balance.textContent='Баланс по факту ';const balanceValue=document.createElement('b');balanceValue.textContent=hasFact?money(p.recordedBalance):'Нет записей';balance.append(balanceValue);
+  const hasOps=!!(p.depositCount||p.withdrawalCount),ops=document.createElement('span');ops.textContent='Пополнения '+(hasOps?money(p.deposits):'—')+' · Выводы '+(hasOps?money(p.withdrawals):'—');facts.append(balance,ops);card.append(facts);
+  const inputs=document.createElement('div');inputs.className='annual-month-inputs';
+  [['balance','Целевой баланс ($)'],['deposits','Пополнения ($)'],['withdrawals','Выводы ($)']].forEach(([field,labelText])=>{const label=document.createElement('label');label.append(document.createTextNode(labelText));const input=document.createElement('input');input.type='number';input.min='0';input.step='0.01';input.inputMode='decimal';input.placeholder=field==='balance'?'—':'0';input.value=m[field];input.dataset.planField=field;input.dataset.planMonth=String(i);label.append(input);inputs.append(label);});
+  card.append(inputs);grid.append(card);
+ });
+ root.onchange=event=>{const input=event.target,updated=loadAnnualPlan(viewYear);
+  if(input.id==='annualGoalInput'){const v=input.value.trim();updated.goalBalance=v!==''&&Number.isFinite(Number(v))?String(Math.max(0,Number(v))):'';}
+  else if(input.dataset&&input.dataset.planField){const i=Number(input.dataset.planMonth),field=input.dataset.planField;if(!Number.isInteger(i)||i<0||i>11||!['balance','deposits','withdrawals'].includes(field))return;const v=input.value.trim();updated.months[i][field]=v!==''&&Number.isFinite(Number(v))?String(Math.max(0,Number(v))):'';}
+  else return;if(!saveAnnualPlan(viewYear,updated))alert('Не удалось сохранить план. Проверьте память браузера.');renderAnnualPlanner(data);
+ };
 }
 function renderAnnualView(){
   document.getElementById('monthTitle').textContent=String(viewYear);
@@ -3126,6 +3201,7 @@ function renderAnnualView(){
   else forecast.textContent='Баланс на конец года · '+format(data.closing);
   forecast.style.left='50%';forecast.style.top='27%';forecast.style.transform='translateX(-50%)';
   renderAnnualStats(data);
+  renderAnnualPlanner(data);
   const monthNames=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
   const yearSvg=document.querySelector('.chart svg');
   const yearSvgRect=yearSvg.getBoundingClientRect();
