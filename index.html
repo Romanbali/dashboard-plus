@@ -2961,6 +2961,7 @@ function calculateAnnualSummary(year){
     if(limit>0)runningBalance=data.closing;
     // Inspect each tracked day to locate the most recent entered daily amount.
     const dailyValues=storedMonthAmounts(year,month);
+    scanBalance=opening;
     for(let day=0;day<limit;day++){
       const transactionChange=data.transactions.reduce((sum,t)=>sum+(t.day===day?(t.type==='deposit'?Number(t.amount)+(Number(t.bonusAmount)||0):-Number(t.amount)):0),0);
       const change=Math.round(((Number(dailyValues[day])||0)+transactionChange)*100)/100;
@@ -2997,7 +2998,7 @@ function calculateAnnualSummary(year){
     for(let month=lastFilledMonth;month<12;month++){
       const daysInMonth=new Date(year,month+1,0).getDate();
       const firstDay=month===lastFilledMonth?lastFilledDay+1:0;
-      const lastDay=month===now.month&&year===now.year?Math.min(now.day,daysInMonth)-1:daysInMonth-1;
+      const lastDay=daysInMonth-1;
       for(let day=firstDay;day<=lastDay;day++) projectedClosing=Math.round((projectedClosing+lastFilledChange)*100)/100;
       if(month>=lastFilledMonth) points[month].balance=projectedClosing;
     }
