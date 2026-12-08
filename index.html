@@ -2901,12 +2901,14 @@ function calculateAnnualSummary(year){
   const now=baliDateParts();
   let runningBalance=annualOpeningBalance(year,now);
   let deposits=0,bonus=0,withdrawals=0,dailyNet=0,depositCount=0,withdrawalCount=0,daysIncluded=0;
-  const points=[];
+  const points=[],dailyByMonth=[];
   for(let month=0;month<12;month++){
     const limit=annualDaysToInclude(year,month,now);
     // Never read an opening balance from a future month: it may contain future-day data.
     const opening=limit>0?monthOpeningBalance(year,month):runningBalance;
     const data=annualMonthData(year,month,opening,limit);
+    const daily=storedMonthAmounts(year,month);
+    dailyByMonth.push({daily,limit,days:daily.length});
     if(limit>0)runningBalance=data.closing;
     deposits+=data.deposits;
     bonus+=data.bonus;
@@ -2915,11 +2917,40 @@ function calculateAnnualSummary(year){
     depositCount+=data.depositCount;
     withdrawalCount+=data.withdrawalCount;
     daysIncluded+=limit;
-    points.push({x:20+920*(month+1)/12,balance:runningBalance,earned:limit>0?Math.round((data.withdrawals-data.deposits)*100)/100:null});
+    points.push({x:20+920*(month+1)/12,balance:runningBalance,earned:null});
+  }
+  // Find the most recent non-zero daily entry in the elapsed part of this year.
+  // From the following day onward, use that daily amount as the forecast rate.
+  let anchorMonth=-1,anchorDay=-1,forecastDaily=0;
+  if(year<=now.year){
+    for(let month=0;month<12;month++){
+      const entry=dailyByMonth[month];
+      const elapsedDays=year<now.year?entry.days:annualDaysToInclude(year,month,now);
+      for(let day=0;day<elapsedDays;day++){
+        const value=Number(entry.daily[day]);
+        if(Number.isFinite(value)&&value!==0){
+          anchorMonth=month;anchorDay=day;forecastDaily=value;
+        }
+      }
+    }
+  }
+  for(let month=0;month<12;month++){
+    const entry=dailyByMonth[month];
+    const actualDays=year<now.year?entry.days:annualDaysToInclude(year,month,now);
+    let monthResult=entry.daily.slice(0,actualDays).reduce((sum,value)=>sum+(Number.isFinite(Number(value))?Number(value):0),0);
+    if(anchorMonth>=0&&year===now.year&&month>=anchorMonth){
+      const firstForecastDay=month===anchorMonth?anchorDay+1:0;
+      const daysInMonth=entry.days;
+      monthResult+=Math.max(0,daysInMonth-Math.max(actualDays,firstForecastDay))*forecastDaily;
+      if(month===anchorMonth&&actualDays<=anchorDay)monthResult+=Math.max(0,daysInMonth-anchorDay-1)*forecastDaily;
+    }
+    points[month].earned=year>now.year?null:Math.round(monthResult*100)/100;
+    points[month].projected=year===now.year&&anchorMonth>=0&&month>=anchorMonth;
   }
   return {
     points,opening:annualOpeningBalance(year,now),closing:runningBalance,
-    deposits,bonus,withdrawals,dailyNet,depositCount,withdrawalCount,daysIncluded,now
+    deposits,bonus,withdrawals,dailyNet,depositCount,withdrawalCount,daysIncluded,now,
+    forecastDaily,anchorMonth,anchorDay
   };
 }
 function renderAnnualStats(data=calculateAnnualSummary(viewYear)){
