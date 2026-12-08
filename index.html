@@ -2945,10 +2945,13 @@ function renderAnnualView(){
     const rect=label.getBoundingClientRect();
     return (rect.left+rect.width/2-yearSvgRectForPoints.left)*960/yearSvgRectForPoints.width;
   });
+  // DEMO ONLY: placeholder monthly amounts for visual review; replace with real data later.
+  const demoMonthlyAmounts=[100,120,180,150,220,260,190,310,280,350,400,320];
   const chartPointsYear=balances.map((balance,index)=>({
     x:index===0?0:monthLabelCenters[index-1],
     y:range<0.01?108:178-136*(balance-min)/range,
-    balance
+    balance,
+    earned:index===0?null:demoMonthlyAmounts[index-1]
   }));
   const now=data.now;
   const elapsed=viewYear<now.year?12:viewYear>now.year?0:now.month+1;
@@ -2982,7 +2985,7 @@ function renderAnnualView(){
   document.getElementById('yearAxis').innerHTML=monthNames.map((name,index)=>{
     const p=chartPointsYear[index+1];
     const guideEnd=Math.max(p.y, labelY);
-    const earned=p.earned===null?'—':(p.earned>0?'+':'')+format(p.earned);
+    const earned=p.earned===null?'—':format(p.earned);
     const amountY=p.y<38?p.y+19:p.y-11;
     return '<line x1="'+p.x+'" y1="'+(p.y+4)+'" x2="'+p.x+'" y2="'+guideEnd+'" stroke="rgba(214,255,34,.34)" stroke-width="1.25" stroke-dasharray="3 4"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3.5"/><text class="year-earned-label" x="'+p.x+'" y="'+amountY+'" text-anchor="middle">'+earned+'</text>';
   }).join('');
