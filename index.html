@@ -2946,13 +2946,12 @@ function renderAnnualView(){
     const rect=label.getBoundingClientRect();
     return (rect.left+rect.width/2-yearSvgRectForPoints.left)*960/yearSvgRectForPoints.width;
   });
-  // DEMO ONLY: placeholder monthly amounts for visual review; replace with real data later.
-  const demoMonthlyAmounts=[100,120,180,150,220,260,190,310,280,350,400,320];
+  // Use the actual monthly net changes calculated from saved daily records.
   const chartPointsYear=balances.map((balance,index)=>({
     x:index===0?0:monthLabelCenters[index-1],
     y:range<0.01?108:178-136*(balance-min)/range,
     balance,
-    earned:index===0?null:demoMonthlyAmounts[index-1]
+    earned:index===0?null:data.points[index-1].earned
   }));
   const now=data.now;
   const elapsed=viewYear<now.year?12:viewYear>now.year?0:now.month+1;
