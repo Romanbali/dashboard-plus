@@ -1436,6 +1436,13 @@ body{color:#f6f5ff!important}
 .transaction-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .transaction-stat{min-width:0;display:flex;flex-direction:column;gap:3px;padding:7px 8px;border-radius:11px;background:rgba(255,255,255,.035)}
 .transaction-stat-label{font-size:clamp(10px,1.8vw,12px);color:rgba(239,240,248,.66);white-space:nowrap}
+.month-to-date-heading{margin-top:9px}
+.month-to-date-grid .transaction-stat{background:rgba(202,255,0,.055);border:1px solid rgba(202,255,0,.12)}
+.month-to-date-grid .deposit-stat strong{color:#d7ff35}
+.month-to-date-grid .withdrawal-stat strong{color:#ffb18f}
+.month-to-date-grid .net-stat strong{color:#f4f7ff}
+.month-to-date-grid .transaction-stat strong{font-size:clamp(13px,3.1vw,16px);font-variant-numeric:tabular-nums}
+.month-to-date-grid .transaction-stat small{font-size:clamp(8px,1.55vw,10px);white-space:nowrap}
 .transaction-stat strong{font-size:clamp(14px,2.7vw,19px);font-weight:700;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .transaction-stat small{font-size:clamp(8px,1.5vw,10px);color:rgba(239,240,248,.43);white-space:nowrap}
 .deposit-stat strong{color:#55e6c0}.deposit-bonus-meta{color:#caff00!important;font-weight:650}
@@ -1929,6 +1936,12 @@ body{color:#f6f5ff!important}
       <div class="transaction-stat withdrawal-stat"><span class="transaction-stat-label">Выводы</span><strong id="statsWithdrawals">$0</strong><small id="statsWithdrawalsCount">0 операций</small></div>
       <div class="transaction-stat net-stat"><span class="transaction-stat-label">Итого</span><strong id="statsNet">$0</strong><small>Выводы − пополнения</small></div>
     </div>
+    <div class="transaction-stats-heading month-to-date-heading"><span>С 1 ПО СЕГОДНЯ</span><span class="transaction-stats-period" id="monthToDatePeriod"></span></div>
+    <div class="transaction-stats-grid month-to-date-grid">
+      <div class="transaction-stat deposit-stat"><span class="transaction-stat-label">Заработано</span><strong id="monthEarned">$0</strong><small>Пополнения + бонусы</small></div>
+      <div class="transaction-stat withdrawal-stat"><span class="transaction-stat-label">Потеряно</span><strong id="monthLost">$0</strong><small>Выводы</small></div>
+      <div class="transaction-stat net-stat"><span class="transaction-stat-label">Чистый итог</span><strong id="monthNet">$0</strong><small>Заработано − потеряно</small></div>
+    </div>
   </section>
   <div class="bottom-actions" aria-label="Dashboard actions">
     <button type="button" id="topUpAction" class="action-button"><svg class="action-svg plus-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5v54M5 32h54"/></svg><span>Пополнить</span></button>
@@ -2350,6 +2363,11 @@ function renderTransactionStats(){
   if(isYearView){renderAnnualView();return;}
   const deposits=monthTransactions.filter(t=>t.type==='deposit');
   const withdrawals=monthTransactions.filter(t=>t.type==='withdrawal');
+  const nowParts=baliDateParts();
+  const isCurrentMonth=viewYear===nowParts.year&&viewMonth===nowParts.month;
+  const monthToDate=monthTransactions.filter(t=>!isCurrentMonth||t.day<nowParts.day);
+  const earnedToDate=monthToDate.filter(t=>t.type==='deposit').reduce((sum,t)=>sum+Number(t.amount||0)+Math.max(0,Number(t.bonusAmount)||0),0);
+  const lostToDate=monthToDate.filter(t=>t.type==='withdrawal').reduce((sum,t)=>sum+Number(t.amount||0),0);
   const depositTotal=deposits.reduce((sum,t)=>sum+Number(t.amount||0),0);
   const depositBonusTotal=deposits.reduce((sum,t)=>sum+Number(t.bonusAmount||0),0);
   const withdrawalTotal=withdrawals.reduce((sum,t)=>sum+Number(t.amount||0),0);
@@ -2363,6 +2381,10 @@ function renderTransactionStats(){
   document.querySelector('.net-stat small').textContent='Выводы − пополнения';
   document.getElementById('statsDepositsCount').textContent=operations(deposits.length);
   document.getElementById('statsWithdrawalsCount').textContent=operations(withdrawals.length);
+  document.getElementById('monthToDatePeriod').textContent=isCurrentMonth?'1–'+nowParts.day+' '+monthLabel():monthLabel();
+  document.getElementById('monthEarned').textContent=format(earnedToDate);
+  document.getElementById('monthLost').textContent=format(lostToDate);
+  document.getElementById('monthNet').textContent=(earnedToDate-lostToDate<0?'−':earnedToDate-lostToDate>0?'+':'')+format(Math.abs(earnedToDate-lostToDate));
 }
 function saveMonthData(){
   try{
