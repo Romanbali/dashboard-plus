@@ -3368,6 +3368,7 @@ dashboardStage.addEventListener('click',event=>{
    days.innerHTML='';
    buildMonthDays();
    choose(Math.min(selectedDay,amounts.length-1));
+   renderTransactionStats();
    await pushMonth();
   }else{
    startingDeposit=monthOpeningBalance(viewYear,viewMonth);
@@ -3381,6 +3382,7 @@ dashboardStage.addEventListener('click',event=>{
    if(Array.isArray(imported)&&imported.length===daysInViewMonth()&&imported.every(Number.isFinite))amounts=imported;
    const tx=JSON.parse(localStorage.getItem(monthKey()+'-transactions')||'[]');
    monthTransactions=Array.isArray(tx)?tx:[];
+   renderTransactionStats();
    const opening=Number(localStorage.getItem(monthKey()+'-openingOverride'));
    if(Number.isFinite(opening))startingDeposit=opening;
    if(cloudReady)await pushMonth();
