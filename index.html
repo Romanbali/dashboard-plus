@@ -2248,14 +2248,14 @@ document.getElementById('quickTransactionSave').addEventListener('click',()=>{
     closeQuickTransaction();
     choose(day);
   }else{
-    const previous={year:viewYear,month:viewMonth,amounts,transactions:monthTransactions,opening:startingDeposit};
+    const previous={year:viewYear,month:viewMonth,amounts,transactions:monthTransactions,opening:startingDeposit,todayDate,todayIndex};
     viewYear=targetYear;viewMonth=targetMonth-1;
     loadMonthData();
     loadMonthTransactions();
     startingDeposit=monthOpeningBalance(viewYear,viewMonth);
     monthTransactions.push(transaction);
     saveMonthTransactions();
-    viewYear=previous.year;viewMonth=previous.month;amounts=previous.amounts;monthTransactions=previous.transactions;startingDeposit=previous.opening;
+    viewYear=previous.year;viewMonth=previous.month;amounts=previous.amounts;monthTransactions=previous.transactions;startingDeposit=previous.opening;todayDate=previous.todayDate;todayIndex=previous.todayIndex;
     closeQuickTransaction();
     choose(selectedDay);
   }
