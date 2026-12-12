@@ -2260,7 +2260,7 @@ document.getElementById('quickTransactionSave').addEventListener('click',()=>{
     choose(selectedDay);
   }
   const hint=document.getElementById('transactionHint');
-  if(hint)hint.textContent=(quickTransactionType==='deposit'?'Пополнение':'Вывод')+' сохранено: '+String(targetDate).padStart(2,'0')+'.'+String(targetMonth).padStart(2,'0')+'.'+targetYear+', 
+  if(hint)hint.textContent=(quickTransactionType==='deposit'?'Пополнение':'Вывод')+' сохранено: '+String(targetDate).padStart(2,'0')+'.'+String(targetMonth).padStart(2,'0')+'.'+targetYear+', $'+amount.toLocaleString('en-US',{maximumFractionDigits:2});
 });
 document.getElementById('cancelDeposit').addEventListener('click',closeDepositEditor);
 document.querySelector('.deposit-dialog').addEventListener('click',event=>event.stopPropagation());
