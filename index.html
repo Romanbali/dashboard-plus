@@ -2047,6 +2047,8 @@ body{color:#f6f5ff!important}
   </section>
 </div>
 <script>
+let activeWalletId=localStorage.getItem('dashboardPlusActiveWalletId')||'main';
+function walletScopedKey(key){return activeWalletId==='main'?key:'dashboardPlusWallet-'+activeWalletId+'-'+key.slice('dashboardPlus'.length);}
 const days=document.getElementById('days');
 const value=document.getElementById('value');
 const depositBackdrop=document.getElementById('depositBackdrop');
@@ -2342,8 +2344,6 @@ let viewYear=initialBaliDate.year;
 let viewMonth=initialBaliDate.month;
 const novemberSeed=[15,15,15,15,-105,30,30,30,30,-93,30,-109,30,30,30,30,-95,15,15,15,15,15,15,15,15,15,15,15,15,15];
 let amounts=[];
-let activeWalletId=localStorage.getItem('dashboardPlusActiveWalletId')||'main';
-function walletScopedKey(key){return activeWalletId==='main'?key:'dashboardPlusWallet-'+activeWalletId+'-'+key.slice('dashboardPlus'.length);}
 let todayDate=initialBaliDate.day;
 let todayIndex=0;
 function monthKey(year=viewYear,month=viewMonth){const base='dashboardPlusDailyAmounts-'+year+'-'+String(month+1).padStart(2,'0');return activeWalletId==='main'?base:'dashboardPlusWallet-'+activeWalletId+'-'+base.slice('dashboardPlus'.length);}
