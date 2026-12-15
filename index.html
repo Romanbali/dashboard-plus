@@ -901,6 +901,7 @@ body{color:#f6f5ff!important}
 .settings-row small{display:block;margin-top:4px;color:rgba(255,255,255,.58);font-size:12px;line-height:1.35}
 .settings-row-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:rgba(207,255,0,.12);color:#cfff00;font-size:22px}
 .settings-message{margin:14px 2px 0;color:rgba(255,255,255,.56);font-size:12px;line-height:1.45}
+.wallet-list{display:grid;gap:8px;margin:10px 0 12px}.wallet-choice{width:100%;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:rgba(255,255,255,.045);color:#fff;text-align:left;font:inherit;display:flex;align-items:center;justify-content:space-between}.wallet-choice.active{border-color:rgba(207,255,0,.65);background:rgba(207,255,0,.09)}.wallet-choice small{display:block;margin-top:3px;color:rgba(255,255,255,.5);font-size:11px}.wallet-choice .wallet-check{color:#cfff00}.wallet-create{display:flex;gap:8px;margin:8px 0 18px}.wallet-create input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:#20202b;color:#fff;font:inherit}.wallet-create button{padding:0 14px;border:0;border-radius:12px;background:#cfff00;color:#111;font:inherit;font-weight:650}
 .settings-action{width:clamp(48px,9.5vw,66px);height:clamp(48px,9.5vw,66px);padding:0;display:grid;place-items:center;border:2px solid #cfff00;border-radius:50%;background:#08080b;color:#cfff00;box-shadow:none;cursor:pointer}
 .settings-action svg{width:54%;height:54%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .settings-action:active{filter:brightness(1.2);transform:scale(.96)}
@@ -1952,6 +1953,9 @@ body{color:#f6f5ff!important}
 <div class="settings-backdrop" id="settingsBackdrop" aria-hidden="true">
  <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="settings-heading"><h2 id="settingsTitle">Настройки</h2><button type="button" id="closeSettings" aria-label="Закрыть">×</button></div>
+  <div class="settings-section-title">Кошельки</div>
+  <div id="walletList" class="wallet-list"></div>
+  <div class="wallet-create"><input id="newWalletName" maxlength="48" placeholder="Название нового кошелька"><button type="button" id="createWallet">Добавить</button></div>
   <div class="settings-section-title">Данные</div>
   <button type="button" class="settings-row" id="exportData"><span><b>Экспорт данных</b><small>Скачать резервную копию календаря и операций</small></span><span class="settings-row-icon">↓</span></button>
   <button type="button" class="settings-row" id="importData"><span><b>Импорт данных</b><small>Восстановить данные из резервной копии</small></span><span class="settings-row-icon">↑</span></button>
@@ -2070,7 +2074,7 @@ if(window.visualViewport){
 window.addEventListener('resize',updateVisibleViewport);
 let startingDeposit=0;
 try{
-  const savedStart=localStorage.getItem('dashboardPlusStartingDeposit');
+  const savedStart=localStorage.getItem(walletScopedKey('dashboardPlusStartingDeposit'));
   if(savedStart!==null&&Number.isFinite(Number(savedStart))) startingDeposit=Number(savedStart);
 }catch(error){}
 function renderEditorTransactions(){
@@ -2319,7 +2323,7 @@ document.getElementById('saveDeposit').addEventListener('click',()=>{
     localStorage.setItem(monthKey()+'-openingOverride',String(startingDeposit));
     localStorage.setItem(monthKey()+'-openingOverride-manual','1');
     localStorage.setItem('dashboardPlusStartingDeposit',String(startingDeposit));
-    localStorage.removeItem('dashboardPlusBalanceOverrides');
+    localStorage.removeItem(walletScopedKey('dashboardPlusBalanceOverrides'));
   }catch(error){}
   closeDepositEditor();
   choose(selectedDay);
@@ -2338,9 +2342,11 @@ let viewYear=initialBaliDate.year;
 let viewMonth=initialBaliDate.month;
 const novemberSeed=[15,15,15,15,-105,30,30,30,30,-93,30,-109,30,30,30,30,-95,15,15,15,15,15,15,15,15,15,15,15,15,15];
 let amounts=[];
+let activeWalletId=localStorage.getItem('dashboardPlusActiveWalletId')||'main';
+function walletScopedKey(key){return activeWalletId==='main'?key:'dashboardPlusWallet-'+activeWalletId+'-'+key.slice('dashboardPlus'.length);}
 let todayDate=initialBaliDate.day;
 let todayIndex=0;
-function monthKey(year=viewYear,month=viewMonth){return 'dashboardPlusDailyAmounts-'+year+'-'+String(month+1).padStart(2,'0');}
+function monthKey(year=viewYear,month=viewMonth){const base='dashboardPlusDailyAmounts-'+year+'-'+String(month+1).padStart(2,'0');return activeWalletId==='main'?base:'dashboardPlusWallet-'+activeWalletId+'-'+base.slice('dashboardPlus'.length);}
 function monthLabel(year=viewYear,month=viewMonth){return new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'}).format(new Date(year,month,1));}
 function daysInViewMonth(){return new Date(viewYear,viewMonth+1,0).getDate();}
 function isCurrentViewMonth(){const now=baliDateParts();return now.year===viewYear&&now.month===viewMonth;}
@@ -2468,13 +2474,13 @@ function monthOpeningBalance(year,month){
   try{
     const firstMonthOverride=monthKey(2026,9)+'-openingOverride';
     const firstMonthWasManuallySet=localStorage.getItem(firstMonthOverride+'-manual')==='1';
-    const legacyBase=localStorage.getItem('dashboardPlusStartingDeposit');
+    const legacyBase=localStorage.getItem(walletScopedKey('dashboardPlusStartingDeposit'));
     if(firstMonthWasManuallySet&&legacyBase!==null&&Number.isFinite(Number(legacyBase))){
       baseDeposit=Number(legacyBase);
     }else if(legacyBase!==null&&Number(legacyBase)===200){
-      localStorage.removeItem('dashboardPlusStartingDeposit');
+      localStorage.removeItem(walletScopedKey('dashboardPlusStartingDeposit'));
     }
-    localStorage.removeItem('dashboardPlusBaseDeposit');
+    localStorage.removeItem(walletScopedKey('dashboardPlusBaseDeposit'));
   }catch(error){}
   if(currentMonth<=firstMonth) return baseDeposit;
   const previousMonth=new Date(year,month-1,1);
@@ -2593,7 +2599,7 @@ buildMonthDays();
 
 let balanceOverrides=Array(amounts.length).fill(null);
 try{
-  const savedOverrides=JSON.parse(localStorage.getItem('dashboardPlusBalanceOverrides')||'null');
+  const savedOverrides=JSON.parse(localStorage.getItem(walletScopedKey('dashboardPlusBalanceOverrides'))||'null');
   if(Array.isArray(savedOverrides)&&savedOverrides.length===amounts.length){
     const anchorIndex=savedOverrides.reduce((last,value,index)=>value!==null?index:last,-1);
     if(anchorIndex>=0){
@@ -2601,7 +2607,7 @@ try{
       const cumulative=amounts.slice(0,anchorIndex+1).reduce((sum,amount)=>sum+amount,0);
       if(Number.isFinite(anchorBalance)) startingDeposit=Math.round((anchorBalance-cumulative)*100)/100;
       localStorage.setItem('dashboardPlusStartingDeposit',String(startingDeposit));
-      localStorage.removeItem('dashboardPlusBalanceOverrides');
+      localStorage.removeItem(walletScopedKey('dashboardPlusBalanceOverrides'));
     }
   }
 }catch(error){}
@@ -3288,8 +3294,27 @@ dashboardStage.addEventListener('click',event=>{
  const message=document.getElementById('settingsMessage');
  const fileInput=document.getElementById('importFile');
  const close=()=>{backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');};
- document.getElementById('settingsAction').addEventListener('click',()=>{backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');message.textContent='Резервная копия включает все сохранённые месяцы и настройки баланса.';});
+ document.getElementById('settingsAction').addEventListener('click',()=>{backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');message.textContent='Все кошельки принадлежат одному аккаунту. Переключение не требует пароля.';renderWallets();});
  document.getElementById('closeSettings').addEventListener('click',close);
+ const walletList=document.getElementById('walletList');
+ const renderWallets=()=>{
+  const state=window.dashboardPlusWalletState?.();if(!state||!walletList)return;
+  walletList.replaceChildren();
+  state.wallets.forEach(wallet=>{
+   const button=document.createElement('button');button.type='button';button.className='wallet-choice'+(wallet.id===state.activeId?' active':'');
+   const label=document.createElement('span');label.textContent=wallet.name;
+   const sub=document.createElement('small');sub.textContent=wallet.id===state.activeId?'Активный кошелёк':'Переключиться без повторного входа';label.appendChild(sub);
+   const check=document.createElement('strong');check.className='wallet-check';check.textContent=wallet.id===state.activeId?'✓':'';button.append(label,check);
+   button.addEventListener('click',async()=>{try{await window.dashboardPlusSwitchWallet(wallet.id);renderWallets();message.textContent='Открыт кошелёк «'+wallet.name+'».';}catch(error){message.textContent='Не удалось переключить кошелёк: '+error.message;}});
+   walletList.appendChild(button);
+  });
+ };
+ window.addEventListener('dashboardPlusWalletsChanged',renderWallets);
+ document.getElementById('createWallet').addEventListener('click',async()=>{
+  const input=document.getElementById('newWalletName'),name=input.value.trim();if(!name){message.textContent='Введи название нового кошелька.';input.focus();return;}
+  try{await window.dashboardPlusCreateWallet(name);input.value='';renderWallets();message.textContent='Кошелёк «'+name+'» создан. Выбери его в списке.';}
+  catch(error){message.textContent='Не удалось создать кошелёк: '+error.message;}
+ });
  backdrop.addEventListener('click',event=>{if(event.target===backdrop)close();});
  document.getElementById('exportData').addEventListener('click',async()=>{
   try{
@@ -3342,28 +3367,28 @@ dashboardStage.addEventListener('click',event=>{
  let cloudReady=false, cloudUserId=null;
  window.dashboardPlusCloudExport=async()=>{
   if(!cloudReady||!cloudUserId)return [];
-  const {data,error}=await client.from('finance_months').select('year,month,daily_amounts,opening_balance,transactions,updated_at').eq('user_id',cloudUserId);
+  const {data,error}=await client.from('finance_months').select('wallet_id,year,month,daily_amounts,opening_balance,transactions,updated_at').eq('user_id',cloudUserId).eq('wallet_id',activeWalletId);
   if(error)throw error;return Array.isArray(data)?data:[];
  };
  window.dashboardPlusCloudImport=async(rows)=>{
   if(!cloudReady||!cloudUserId)throw new Error('Войдите в аккаунт, чтобы восстановить облачную копию.');
-  const payload=rows.map(row=>({user_id:cloudUserId,year:Number(row.year),month:Number(row.month),daily_amounts:row.daily_amounts,opening_balance:row.opening_balance,transactions:row.transactions||[]}));
+  const payload=rows.map(row=>({user_id:cloudUserId,wallet_id:row.wallet_id||activeWalletId,year:Number(row.year),month:Number(row.month),daily_amounts:row.daily_amounts,opening_balance:row.opening_balance,transactions:row.transactions||[]}));
   if(payload.some(row=>!Number.isInteger(row.year)||!Number.isInteger(row.month)||row.month<1||row.month>12||!Array.isArray(row.daily_amounts)))throw new Error('В облачной копии обнаружены некорректные месяцы.');
-  const {error}=await client.from('finance_months').upsert(payload,{onConflict:'user_id,year,month'});if(error)throw error;
+  const {error}=await client.from('finance_months').upsert(payload,{onConflict:'user_id,wallet_id,year,month'});if(error)throw error;
  };
  const setStatus=t=>status.textContent=t;
- function snapshot(){return {user_id:cloudUserId,year:viewYear,month:viewMonth+1,daily_amounts:amounts.slice(),opening_balance:Number(startingDeposit)||0,transactions:monthTransactions.map(t=>({...t}))};}
+ function snapshot(){return {user_id:cloudUserId,wallet_id:activeWalletId,year:viewYear,month:viewMonth+1,daily_amounts:amounts.slice(),opening_balance:Number(startingDeposit)||0,transactions:monthTransactions.map(t=>({...t}))};}
  async function pushMonth(){
   if(!cloudReady)return;
-  const {error}=await client.from('finance_months').upsert(snapshot(),{onConflict:'user_id,year,month'});
+  const {error}=await client.from('finance_months').upsert(snapshot(),{onConflict:'user_id,wallet_id,year,month'});
   if(error){console.error('Cloud save failed',error);setStatus('Ошибка облачного сохранения: '+error.message);}
   else setStatus('Синхронизация включена · данные сохранены в облаке');
  }
  async function pullMonth(){
   // Hydrate the complete cloud ledger before calculating this month's opening.
   const {data:ledger,error}=await client.from('finance_months')
-   .select('year,month,daily_amounts,opening_balance,transactions')
-   .eq('user_id',cloudUserId);
+   .select('wallet_id,year,month,daily_amounts,opening_balance,transactions')
+   .eq('user_id',cloudUserId).eq('wallet_id',activeWalletId);
   if(error)throw error;
   const rows=Array.isArray(ledger)?ledger:[];
   const firstMonthKey=new Date(2026,9,1).getTime();
@@ -3417,10 +3442,40 @@ dashboardStage.addEventListener('click',event=>{
    if(cloudReady)await pushMonth();
   }catch(error){setStatus('Ошибка синхронизации импортированных данных: '+error.message);}
  });
+ let walletProfiles=[{id:'main',name:'Основной'}];
+ async function loadWalletProfiles(){
+  let {data,error}=await client.from('finance_wallets').select('wallet_id,name').eq('user_id',cloudUserId).order('created_at',{ascending:true});
+  if(error)throw error;
+  if(!data||!data.some(w=>w.wallet_id==='main')){
+   const {error:insertError}=await client.from('finance_wallets').upsert({user_id:cloudUserId,wallet_id:'main',name:'Основной'},{onConflict:'user_id,wallet_id'});
+   if(insertError)throw insertError;
+   ({data,error}=await client.from('finance_wallets').select('wallet_id,name').eq('user_id',cloudUserId).order('created_at',{ascending:true}));
+   if(error)throw error;
+  }
+  walletProfiles=(data||[]).map(w=>({id:w.wallet_id,name:w.name}));
+  if(!walletProfiles.some(w=>w.id===activeWalletId))activeWalletId='main';
+  localStorage.setItem('dashboardPlusActiveWalletId',activeWalletId);
+  window.dispatchEvent(new CustomEvent('dashboardPlusWalletsChanged'));
+ }
+ window.dashboardPlusWalletState=()=>({wallets:walletProfiles.slice(),activeId:activeWalletId});
+ window.dashboardPlusCreateWallet=async(name)=>{
+  if(!cloudReady||!cloudUserId)throw new Error('Нет подключения к облаку.');
+  const clean=String(name||'').trim().slice(0,48);if(!clean)throw new Error('Введи название кошелька.');
+  const id='w_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+  const {error}=await client.from('finance_wallets').insert({user_id:cloudUserId,wallet_id:id,name:clean});if(error)throw error;
+  walletProfiles.push({id,name:clean});window.dispatchEvent(new CustomEvent('dashboardPlusWalletsChanged'));
+ };
+ window.dashboardPlusSwitchWallet=async(id)=>{
+  if(!walletProfiles.some(w=>w.id===id)||id===activeWalletId)return;
+  await pushMonth();activeWalletId=id;localStorage.setItem('dashboardPlusActiveWalletId',id);
+  loadMonthData();loadMonthTransactions();startingDeposit=monthOpeningBalance(viewYear,viewMonth);
+  selectedDay=todayIndex;days.innerHTML='';buildMonthDays();choose(selectedDay);scrollCalendarToToday(false);
+  await pullMonth();window.dispatchEvent(new CustomEvent('dashboardPlusWalletsChanged'));
+ };
  async function activateSession(session){
   if(!session?.user){authLayer.hidden=false;return;}
   authLayer.hidden=true;cloudReady=true;cloudUserId=session.user.id;
-  try{await pullMonth();setStatus('Синхронизация включена');}
+  try{await loadWalletProfiles();loadMonthData();loadMonthTransactions();startingDeposit=monthOpeningBalance(viewYear,viewMonth);await pullMonth();setStatus('Синхронизация включена');}
   catch(error){cloudReady=false;authLayer.hidden=false;setStatus('Не удалось загрузить данные из облака: '+error.message);}
  }
  document.getElementById('cloudLogin').addEventListener('click',async()=>{
