@@ -2324,7 +2324,7 @@ document.getElementById('saveDeposit').addEventListener('click',()=>{
     saveMonthData();
     localStorage.setItem(monthKey()+'-openingOverride',String(startingDeposit));
     localStorage.setItem(monthKey()+'-openingOverride-manual','1');
-    localStorage.setItem('dashboardPlusStartingDeposit',String(startingDeposit));
+    localStorage.setItem(walletScopedKey('dashboardPlusStartingDeposit'),String(startingDeposit));
     localStorage.removeItem(walletScopedKey('dashboardPlusBalanceOverrides'));
   }catch(error){}
   closeDepositEditor();
@@ -2606,7 +2606,7 @@ try{
       const anchorBalance=Number(savedOverrides[anchorIndex]);
       const cumulative=amounts.slice(0,anchorIndex+1).reduce((sum,amount)=>sum+amount,0);
       if(Number.isFinite(anchorBalance)) startingDeposit=Math.round((anchorBalance-cumulative)*100)/100;
-      localStorage.setItem('dashboardPlusStartingDeposit',String(startingDeposit));
+      localStorage.setItem(walletScopedKey('dashboardPlusStartingDeposit'),String(startingDeposit));
       localStorage.removeItem(walletScopedKey('dashboardPlusBalanceOverrides'));
     }
   }
