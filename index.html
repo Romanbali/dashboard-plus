@@ -2363,13 +2363,13 @@ function loadMonthData(){
     if(Array.isArray(parsed)&&parsed.length===count&&parsed.every(n=>Number.isFinite(n))){
       amounts=parsed;
       if(!hasUserEdits) localStorage.setItem(key+'-edited','1');
-    }else if(viewYear===2026&&viewMonth===10){
+    }else if(activeWalletId==='main'&&viewYear===2026&&viewMonth===10){
       const legacy=JSON.parse(localStorage.getItem('dashboardPlusDailyAmounts')||'null');
       amounts=Array.isArray(legacy)&&legacy.length===count&&legacy.every(n=>Number.isFinite(n))?legacy:novemberSeed.slice(0,count);
       localStorage.setItem(key,JSON.stringify(amounts));
       localStorage.setItem(key+'-edited','1');
     }else amounts=Array(count).fill(0);
-  }catch(error){amounts=(viewYear===2026&&viewMonth===10?novemberSeed.slice(0,count):Array(count).fill(0));}
+  }catch(error){amounts=(activeWalletId==='main'&&viewYear===2026&&viewMonth===10?novemberSeed.slice(0,count):Array(count).fill(0));}
   const now=baliDateParts();
   todayDate=isCurrentViewMonth()?now.day:(Date.UTC(viewYear,viewMonth,1)<Date.UTC(now.year,now.month,1)?count:1);
   todayIndex=Math.max(0,Math.min(count-1,todayDate-1));
@@ -2445,7 +2445,7 @@ function storedMonthAmounts(year,month){
       const parsed=JSON.parse(stored);
       if(Array.isArray(parsed)&&parsed.length===count&&parsed.every(Number.isFinite)) return parsed;
     }
-    if(year===2026&&month===10){
+    if(activeWalletId==='main'&&year===2026&&month===10){
       const legacy=JSON.parse(localStorage.getItem('dashboardPlusDailyAmounts')||'null');
       if(Array.isArray(legacy)&&legacy.length===count&&legacy.every(Number.isFinite)) return legacy;
       return novemberSeed.slice(0,count);
