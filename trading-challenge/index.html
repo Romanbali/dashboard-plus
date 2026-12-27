@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#167a48">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Торговый челлендж</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#17202a;background:#f4f6f8}
+*{box-sizing:border-box}body{margin:0;padding:16px}.app{max-width:620px;margin:0 auto}
+.card{background:#fff;border:1px solid #e1e5e9;border-radius:16px;padding:18px;margin-bottom:14px}
+h1{font-size:25px;margin:0 0 7px}h2{font-size:17px;margin:0 0 14px}
+.sub,.note{color:#65717d;font-size:13px;line-height:1.5}.goal{font-size:30px;font-weight:750;margin:12px 0;color:#16834a}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.stat{background:#f2f4f6;border-radius:12px;padding:13px}.stat small{display:block;color:#65717d}.stat strong{font-size:25px;display:block;margin-top:5px}
+.bar{height:10px;background:#e7ebef;border-radius:20px;overflow:hidden}.fill{height:100%;background:#16a05a;width:0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #edf0f2;font-size:14px}.row:last-child{border:0}
+.big{font-size:30px;font-weight:750;margin:6px 0 16px}
+button{border:0;border-radius:11px;padding:14px 16px;font-weight:700;font-size:15px;cursor:pointer}
+.primary{background:#167a48;color:white;width:100%;margin-top:16px}.secondary{background:#edf0f2;color:#27313a;width:100%}
+button:disabled{opacity:.5;cursor:not-allowed}
+.status{font-size:12px;color:#65717d;margin-top:9px}
+@media(max-width:420px){body{padding:12px}.card{padding:15px}.goal{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="card">
+<h1>Торговый челлендж</h1>
+<div class="sub">Выплата 92% · 5 перекрытий · шаг ставки $1</div>
+<div class="goal">$2 500 → $10 000</div>
+<div class="stats">
+<div class="stat"><small>Выполнено побед</small><strong id="winsDone">0</strong><small id="winsTotalLabel">из —</small></div>
+<div class="stat"><small>Осталось побед</small><strong id="winsLeft">—</strong><small>до цели</small></div>
+</div>
+<div class="row"><span>Общий прогресс</span><b id="percent">0%</b></div><div class="bar"><div class="fill" id="fill"></div></div>
+</section>
+<section class="card" id="stageCard">
+<h2 id="stageHeading">Текущий этап</h2><div class="big" id="stake"></div>
+<div class="row"><span>Баланс на начало этапа</span><b id="balance"></b></div>
+<div class="row"><span>Побед до следующего этапа</span><b id="stageWins"></b></div>
+<div class="row"><span>Прибыль за победу</span><b id="profit"></b></div>
+<div class="row"><span>Порог следующего этапа</span><b id="target"></b></div>
+<h2 style="margin-top:18px">Пять перекрытий</h2><div id="recoveries"></div>
+<button class="primary" id="complete">Давай дальше</button>
+<div class="status" id="notifyStatus">Уведомления пока не включены.</div>
+<p class="note" id="instruction">После завершения этапа нажми «Давай дальше». Приложение отметит этап и отправит уведомление с суммами следующего этапа.</p>
+</section>
+<section class="card"><div class="row"><span>Всего этапов</span><b id="stageCount"></b></div><div class="row"><span>Завершено этапов</span><b id="stageDone"></b></div><button class="secondary" id="reset">Сбросить прогресс</button></section>
+<p class="note">Уведомление создаётся при нажатии кнопки, пока приложение открыто. Для автоматических push-уведомлений, когда браузер полностью закрыт, потребуется подключить сервер push-рассылки и разместить приложение на HTTPS. Прогресс сохраняется на этом устройстве.</p>
+</div>
+<script>
+const START=2500, GOAL=10000, PAYOUT=.92;
+const base=[31.31,65.35,136.40,284.73,594.20];
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cents=n=>Math.ceil(n*100-1e-8);
+function recoveries(stake){return base.map(v=>cents(v*stake/15)/100);}
+function threshold(stake){return 2*(stake+recoveries(stake).reduce((a,b)=>a+b,0));}
+const stages=[];let balance=START;
+for(let stake=16;stake<=66;stake++){
+ const nextThreshold=stake===66?GOAL:threshold(stake+1);
+ const wins=Math.max(0,Math.ceil((nextThreshold-balance)/(stake*PAYOUT)-1e-10));
+ stages.push({stake,balance,wins,profit:stake*PAYOUT,target:nextThreshold,recovery:recoveries(stake)});
+ balance+=wins*stake*PAYOUT;
+}
+const total=stages.reduce((s,x)=>s+x.wins,0);
+let completed=Math.min(Number(localStorage.getItem('challengeCompleted')||0),stages.length);
+const el=id=>document.getElementById(id);let registration=null;
+async function setupSW(){if('serviceWorker'in navigator&&location.protocol!=='file:'){try{registration=await navigator.serviceWorker.register('./sw.js');}catch(e){el('notifyStatus').textContent='Не удалось подключить Service Worker. Нужен HTTPS-хостинг.';}}}
+async function askPermission(){if(!('Notification'in window)){el('notifyStatus').textContent='Этот браузер не поддерживает уведомления.';return false;}if(Notification.permission==='granted')return true;if(Notification.permission==='denied'){el('notifyStatus').textContent='Уведомления заблокированы в настройках браузера.';return false;}return (await Notification.requestPermission())==='granted';}
+async function notifyStage(stage){const allowed=await askPermission();if(!allowed){el('notifyStatus').textContent='Разреши уведомления в браузере, чтобы получать карточки этапов.';return;}const lines=[`Первая ставка: ${money(stage.stake)}`,...stage.recovery.map((v,i)=>`${i+1}-е перекрытие: ${money(v)}`)];const title=`Челлендж · ставка ${money(stage.stake)}`;const body=lines.join('\n');try{if(registration&&registration.showNotification){await registration.showNotification(title,{body,tag:'challenge-stage',renotify:true});}else{new Notification(title,{body});}el('notifyStatus').textContent='Уведомление отправлено на это устройство.';}catch(e){el('notifyStatus').textContent='Не удалось показать уведомление. Проверь разрешения браузера.';}}
+function render(){const done=stages.slice(0,completed).reduce((s,x)=>s+x.wins,0);const left=total-done,finished=completed>=stages.length;el('winsDone').textContent=done;el('winsLeft').textContent=left;el('winsTotalLabel').textContent='из '+total;el('percent').textContent=Math.round(done/total*100)+'%';el('fill').style.width=(done/total*100)+'%';el('stageCount').textContent=stages.length;el('stageDone').textContent=completed;if(finished){el('stageHeading').textContent='Челлендж завершён';el('stake').textContent='Цель достигнута!';el('balance').textContent=money(GOAL);el('stageWins').textContent='—';el('profit').textContent='—';el('target').textContent=money(GOAL);el('recoveries').innerHTML='';el('complete').disabled=true;el('complete').textContent='Все этапы завершены';el('instruction').textContent='Все этапы отмечены. Цель $10 000 достигнута.';return;}const s=stages[completed];el('stageHeading').textContent=`Текущий этап ${completed+1} из ${stages.length}`;el('stake').textContent='Ставка '+money(s.stake);el('balance').textContent=money(s.balance);el('stageWins').textContent=s.wins+' побед';el('profit').textContent=money(s.profit);el('target').textContent=money(s.target);el('recoveries').innerHTML=s.recovery.map((v,i)=>`<div class="row"><span>${i+1}-е перекрытие</span><b>${money(v)}</b></div>`).join('');el('complete').disabled=false;el('complete').textContent='Давай дальше';}
+el('complete').addEventListener('click',async()=>{if(completed>=stages.length)return;completed++;localStorage.setItem('challengeCompleted',String(completed));render();if(completed<stages.length)await notifyStage(stages[completed]);else if('Notification'in window&&Notification.permission==='granted'){if(registration)registration.showNotification('Челлендж завершён',{body:'Цель $10 000 достигнута!',tag:'challenge-stage'});else new Notification('Челлендж завершён',{body:'Цель $10 000 достигнута!'});}});
+el('reset').addEventListener('click',()=>{if(confirm('Сбросить все отметки челленджа?')){completed=0;localStorage.setItem('challengeCompleted','0');render();}});
+setupSW();render();
+</script>
+</body></html>
