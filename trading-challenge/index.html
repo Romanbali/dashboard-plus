@@ -7,35 +7,51 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Торговый челлендж</title>
 <style>
-:root{font-family:Arial,sans-serif;color:#17202a;background:#f4f6f8}
-*{box-sizing:border-box}body{margin:0;padding:16px}.app{max-width:620px;margin:0 auto}
-.card{background:#fff;border:1px solid #e1e5e9;border-radius:16px;padding:18px;margin-bottom:14px}
-h1{font-size:25px;margin:0 0 7px}h2{font-size:17px;margin:0 0 14px}
-.sub,.note{color:#65717d;font-size:13px;line-height:1.5}.goal{font-size:30px;font-weight:750;margin:12px 0;color:#16834a}
-.bar{height:10px;background:#e7ebef;border-radius:20px;overflow:hidden}.fill{height:100%;background:#16a05a;width:0}
-.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #edf0f2;font-size:14px}.row:last-child{border:0}\n.step{padding:10px 0;border-bottom:1px solid #edf0f2;font-size:14px}.step:last-child{border:0}.step.current{font-weight:700;color:#167a48}.goal{margin:0 0 12px}
-.big{font-size:30px;font-weight:750;margin:6px 0 16px}
-button{border:0;border-radius:11px;padding:14px 16px;font-weight:700;font-size:15px;cursor:pointer}
-.primary{background:#167a48;color:white;width:100%;margin-top:16px}.secondary{background:#edf0f2;color:#27313a;width:100%}
-button:disabled{opacity:.5;cursor:not-allowed}
-.status{font-size:12px;color:#65717d;margin-top:9px}
-@media(max-width:420px){body{padding:12px}.card{padding:15px}.goal{font-size:27px}}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#18251f;background:#f3f6f3;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;padding:22px 14px 36px;background:linear-gradient(180deg,#eaf2ec 0,#f4f6f4 220px);min-height:100vh}
+.app{max-width:560px;margin:0 auto}
+.card{background:#fff;border:1px solid #e3ebe5;border-radius:22px;padding:22px;margin-bottom:14px;box-shadow:0 8px 24px rgba(25,61,39,.055)}
+.goal{font-size:clamp(29px,8vw,39px);font-weight:800;letter-spacing:-1.7px;color:#176b43;margin:0 0 17px;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:#e8eee9;border-radius:30px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#238653,#50b77a);border-radius:30px;transition:width .35s ease}
+#percent{display:block;text-align:right;color:#66766c;font-size:13px;font-weight:700;margin-top:9px}
+.big{font-size:clamp(21px,6vw,27px);font-weight:800;letter-spacing:-.6px;line-height:1.25;margin:0 0 16px;color:#18251f}
+#recoveries{display:flex;flex-wrap:wrap;gap:7px}
+#recoveries:empty{display:none}
+.recovery{padding:8px 10px;background:#edf5ef;color:#246344;border-radius:10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+button{font:inherit;border:0;border-radius:13px;padding:15px 18px;font-size:15px;font-weight:750;cursor:pointer;transition:transform .12s ease,opacity .12s ease}
+button:active{transform:scale(.985)}
+.primary{background:#176b43;color:white;width:100%;margin-top:19px;box-shadow:0 5px 12px rgba(23,107,67,.18)}
+.secondary{background:#f0f3f0;color:#59665e;width:100%;margin-top:12px;font-size:13px;padding:12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+#steps{display:flex;flex-direction:column;gap:8px}
+.steps-title{font-size:15px;font-weight:800;margin:0 0 10px;color:#28372e}
+.step{display:grid;grid-template-columns:60px 1fr auto;align-items:center;gap:8px;padding:12px 13px;border:1px solid #edf0ed;border-radius:13px;background:#fbfcfb;font-size:12px;color:#69766e;font-variant-numeric:tabular-nums}
+.step.current{background:#edf6ef;border-color:#cfe4d4;color:#205d3c}
+.step-name{font-weight:800;color:#34463a;font-size:13px}
+.step.current .step-name{color:#176b43}
+.step-count{white-space:nowrap}
+.step-range{font-weight:750;color:#27382d;white-space:nowrap}
+.step.current .step-range{color:#176b43}
+.status{font-size:12px;color:#758078;text-align:center;margin:8px 0}
+@media(max-width:390px){body{padding:14px 10px 28px}.card{padding:17px;border-radius:18px}.step{grid-template-columns:53px 1fr;gap:5px;padding:11px 10px}.step-range{grid-column:2;white-space:normal}.step-count{justify-self:end}}
 </style>
 </head>
 <body>
 <div class="app">
 <section class="card">
-<div class="goal">$2 500 → $10 000</div>
+<div class="goal">$2,500 <span style="color:#9aada0;font-weight:500">→</span> $10,000</div>
 <div class="bar"><div class="fill" id="fill"></div></div>
 <div class="sub" id="percent">0%</div>
 </section>
 <section class="card">
 <div class="big" id="stake"></div>
-<div class="row"><span id="recoveries"></span></div>
+<div id="recoveries"></div>
 <button class="primary" id="complete">Следующий шаг</button>
 </section>
 <section class="card">
-<div id="steps"></div>
+<div class="steps-title">План шагов</div><div id="steps"></div>
 <button class="secondary" id="reset">Сбросить прогресс</button>
 </section>
 <div class="status" id="notifyStatus"></div>
@@ -60,7 +76,7 @@ const el=id=>document.getElementById(id);let registration=null;
 async function setupSW(){if('serviceWorker'in navigator&&location.protocol!=='file:'){try{registration=await navigator.serviceWorker.register('./sw.js');}catch(e){el('notifyStatus').textContent='Не удалось подключить Service Worker. Нужен HTTPS-хостинг.';}}}
 async function askPermission(){if(!('Notification'in window)){el('notifyStatus').textContent='Этот браузер не поддерживает уведомления.';return false;}if(Notification.permission==='granted')return true;if(Notification.permission==='denied'){el('notifyStatus').textContent='Уведомления заблокированы в настройках браузера.';return false;}return (await Notification.requestPermission())==='granted';}
 async function notifyStage(stage){const allowed=await askPermission();if(!allowed){el('notifyStatus').textContent='Разреши уведомления в браузере, чтобы получать карточки этапов.';return;}const title=[`Ставка ${money(stage.stake)}`,...stage.recovery.map(money)].join(' · ');const body='';try{if(registration&&registration.showNotification){await registration.showNotification(title,{body,tag:'challenge-stage',renotify:true});}else{new Notification(title,{body});}el('notifyStatus').textContent='Уведомление отправлено на это устройство.';}catch(e){el('notifyStatus').textContent='Не удалось показать уведомление. Проверь разрешения браузера.';}}
-function render(){const done=stages.slice(0,completed).reduce((s,x)=>s+x.wins,0);const pct=Math.min(100,done/total*100);el('percent').textContent=Math.round(pct)+'%';el('fill').style.width=pct+'%';const s=stages[Math.min(completed,stages.length-1)];if(completed>=stages.length){el('stake').textContent='Цель достигнута';el('recoveries').textContent='';el('complete').disabled=true;el('complete').textContent='Готово';}else{el('stake').textContent='Ставка '+money(s.stake)+' · '+s.recovery.map(money).join(' · ');el('recoveries').textContent='';el('complete').disabled=false;el('complete').textContent='Следующий шаг';}let html='';let running=START;stages.forEach((x,i)=>{const end=running+x.wins*x.profit;html+=`<div class="step ${i===completed?'current':''}">Шаг ${i+1} · ${x.wins} сделок · ${money(running)} → ${money(end)}</div>`;running=end;});el('steps').innerHTML=html;}
+function render(){const done=stages.slice(0,completed).reduce((s,x)=>s+x.wins,0);const pct=Math.min(100,done/total*100);el('percent').textContent=Math.round(pct)+'%';el('fill').style.width=pct+'%';const s=stages[Math.min(completed,stages.length-1)];if(completed>=stages.length){el('stake').textContent='Цель достигнута';el('recoveries').textContent='';el('complete').disabled=true;el('complete').textContent='Готово';}else{el('stake').textContent='Ставка '+money(s.stake);el('recoveries').innerHTML=s.recovery.map((v,i)=>'<span class="recovery">'+(i+1)+': '+money(v)+'</span>').join('');el('complete').disabled=false;el('complete').textContent='Следующий шаг';}let html='';let running=START;stages.forEach((x,i)=>{const end=running+x.wins*x.profit;html+=`<div class="step ${i===completed?'current':''}"><span class="step-name">Шаг ${i+1}</span><span class="step-count">${x.wins} сделок</span><span class="step-range">${money(running)} → ${money(end)}</span></div>`;running=end;});el('steps').innerHTML=html;}
 el('complete').addEventListener('click',async()=>{if(completed>=stages.length)return;completed++;localStorage.setItem('challengeCompleted',String(completed));render();if(completed<stages.length)await notifyStage(stages[completed]);else if('Notification'in window&&Notification.permission==='granted'){if(registration)registration.showNotification('Челлендж завершён',{body:'Цель $10 000 достигнута!',tag:'challenge-stage'});else new Notification('Челлендж завершён',{body:'Цель $10 000 достигнута!'});}});
 el('reset').addEventListener('click',()=>{if(confirm('Сбросить все отметки челленджа?')){completed=0;localStorage.setItem('challengeCompleted','0');render();}});
 setupSW();render();
