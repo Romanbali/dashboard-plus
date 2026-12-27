@@ -1,0 +1,9 @@
+{
+  "name": "Торговый челлендж",
+  "short_name": "Челлендж",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#167a48",
+  "icons": []
+}
