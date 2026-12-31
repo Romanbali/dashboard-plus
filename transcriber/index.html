@@ -21,7 +21,7 @@ textarea{width:100%;min-height:300px;resize:vertical;background:#111217;color:#f
 <div class="top"><div class="logo">R</div><div><b>ROMAN TOOLS</b><div class="hint">Локальная обработка аудио</div></div><span class="pill" style="margin-left:auto">Whisper AI</span></div>
 <h1>Расшифровка аудио</h1><p class="sub">Преобразуй запись в текст прямо в браузере. Файл не загружается на сервер: распознавание выполняется на твоём устройстве.</p>
 <section class="panel">
-<label for="audio">1. Выбери аудиофайл</label><input class="file" id="audio" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,audio/mpeg,audio/mp3,audio/wav,audio/mp4,audio/ogg,audio/*">
+<label for="audio">1. Выбери аудиофайл</label><input class="file" id="audio" type="file" accept="audio/*">
 <p class="hint" id="fileinfo">Поддерживаются MP3, WAV, M4A, OGG и другие форматы, которые открывает браузер.</p>
 <div class="row" style="margin-top:18px"><div><label for="lang">Язык записи</label><select id="lang"><option value="russian" selected>Русский</option><option value="english">Английский</option><option value="auto">Автоопределение</option><option value="indonesian">Индонезийский</option><option value="ukrainian">Украинский</option><option value="spanish">Испанский</option></select></div><div><label for="model">Модель</label><select id="model"><option value="onnx-community/whisper-tiny" selected>Whisper Tiny — быстрее</option><option value="onnx-community/whisper-base">Whisper Base — точнее</option><option value="onnx-community/whisper-small">Whisper Small — наиболее точная из списка</option></select></div></div>
 <button class="primary" id="go" disabled>Начать расшифровку</button>
